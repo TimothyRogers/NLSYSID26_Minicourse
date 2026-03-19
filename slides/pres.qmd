@@ -1,0 +1,24 @@
+---
+title: "NLSYSID Mini-course 2026"
+author: "Tim Rogers, Max Champneys"
+format: 
+    revealjs:
+        theme: default
+        logo: "drg-logo.png"
+        slide-number: true
+---
+
+# Monday
+
+## Welcome
+
+```{python}
+print("hello world")
+```
+
+
+# Tuesday
+
+## Welcome
+
+
