@@ -8,17 +8,172 @@ format:
         slide-number: true
 ---
 
-# Monday
+<!-- 
+Monday 
 
-## Welcome
+Introduction to NLSI 
+- overview of techniques 
+- some expostion on techniques that we like
+- something of a primer on stuff we will need for SOTA stuff  
 
-```{python}
-print("hello world")
-```
+5hrs content in total
+-->
+
+<!-- Introduction session (1 hr) -->
+
+# Introduction (Tim + Max)
+
+## Structure of the mini-course
+- Day 1: high level overview +
+- Day 2: towards the SOTA and practical advice 
+- Day 3: Exam! - only joking
+
+## How to follow along
+- access the notebook (collab, QR link)
+- download the resources (script in the collab) 
+- run the notebook + follow along the slides
+- opportunities to  
+
+## Why do system ID?
+- Reality is dynamical
+
+## What makes dynamical systems hard?
+- Not static
+- too much / too little data
+- too much noise
+
+## Measuring success/failure?
+- Metrics (error / UQ / bounds)
+- MPO vs. OSA
+
+## Linear vs nonlinear dynamics
+- Linear easy
+- Nonlinear probably hard
+
+## Convolution and FRFs etc
+- What is an FRF?
+
+## Examples of easy vs hard problems
+-
+
+## Uncertainty and Bayes!
+- We need inference for later
 
 
-# Tuesday
+<!-- Overview of Main Techniques (1hr) -->
 
-## Welcome
+# Overview of approaches to NLSID (Max)
+
+## From operators to regression
+
+## White/grey/black approaches
+
+## Auto regression / FIR
+
+## Neural network stuff 
+
+## State space 
+
+## Equation discovery
 
 
+<!-- Time Delayed Embeddings (1hr) -->
+
+# Autoregressive / Time-delay embedding methods (Max)
+
+## ARX
+
+## Polynomial NARX
+
+## NN NARX
+
+## GP-NARX
+
+## NFIR
+
+## A side note on DMD/Koopmania
+
+
+<!-- Neural network options (1.5hrs) -->
+
+# Neural networks (Tim)
+
+## Beyond NARX - recurrent structures
+
+## Operator learning
+
+## Transformers etc.
+- Do we believe that transformers can generalise across dynamics?
+
+## Neural ODE type models
+
+## An aside on PINNs
+- ...they can get in the BINNs
+
+
+<!-- SINDy et al (1hr) -->
+
+# Equation discovery (Max)
+
+## SINDy
+
+## E-SINDy 
+
+## Bayes sparsity promoting 
+
+## BINDy
+
+## Symbolic regression
+
+## Problems!
+
+
+<!-- 
+Tuesday 
+
+Towards the SOTA in NLSID (a biased sheffield perspective) 
+Practical advice for doing NLSID in the wild!
+
+4hrs total content
+-->
+
+<!-- Old skool, still cool (1hr) -->
+
+# Very old school stuff that's still good!
+
+## Restoring forces
+
+## knowing the physics???
+
+
+<!-- Tim in the state space (2hrs) -->
+
+# SSMs
+	
+## White boxes
+
+## Parameter learning methods 
+
+## State augmentation
+
+## Filtering/smoothing (this comes first)
+
+## Latent restoring force?
+
+## Polynomial NLSSM
+
+## GPSSM 
+
+## Neural ODE redux 
+
+## Probabilistic ODE solvers 
+
+
+
+<!-- Practical advice for NLSID in the wild (1hr) -->
+
+# Model choice and decisions
+
+## How to choose an approach?
+
+## Any questions?
