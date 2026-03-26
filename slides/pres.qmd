@@ -41,28 +41,33 @@ Introduction to NLSI
 - Not static
 - too much / too little data
 - too much noise
+- nonlinearity 
 
 ## Measuring success/failure?
 - Metrics (error / UQ / bounds)
 - MPO vs. OSA
 
-## Linear vs nonlinear dynamics
-- Linear easy
-- Nonlinear probably hard
+## Benchmark systems - why we are here!
 
-## Convolution and FRFs etc
-- What is an FRF?
+- Overview of some systems
+- The nonlinear benchmark data loader (thanks to Gerben!)
 
-## Examples of easy vs hard problems
--
+```{python}
+# load the data
 
-## Uncertainty and Bayes!
-- We need inference for later
+import nonlinear_benchmark_loader as nlb
+import matplotlib.pyplot as plt
+
+train, test = nlb.silverbox()
+
+plt.figure()
+plt.plot(train.y)
+```
 
 
-<!-- Overview of Main Techniques (1hr) -->
+<!-- Overview of Main Techniques - Tim, (1hr) -->
 
-# Overview of approaches to NLSID (Max)
+# Overview of approaches to NLSID 
 
 ## From operators to regression
 
@@ -77,11 +82,32 @@ Introduction to NLSI
 ## Equation discovery
 
 
-<!-- Time Delayed Embeddings (1hr) -->
+<!-- Time Delayed Embeddings - Max, (1hr) -->
 
-# Autoregressive / Time-delay embedding methods (Max)
+# Autoregressive / Time-delay embedding methods
+
+## The Hankel matrix trick
+
+```{python}
+from utils import hank
+
+Hy = hank(train.y, lags=3)
+Hu = hank(train.u, lags=3)
+H = np.stack([Hy, Hu])
+
+```
 
 ## ARX
+
+```{python}
+
+alpha = np.linalg.solve(H, train.y)
+
+H_hat = alpha @ H
+
+# and so on
+```
+
 
 ## Polynomial NARX
 
@@ -94,7 +120,7 @@ Introduction to NLSI
 ## A side note on DMD/Koopmania
 
 
-<!-- Neural network options (1.5hrs) -->
+<!-- Neural network options - Max, (1hr) -->
 
 # Neural networks (Tim)
 
@@ -111,9 +137,9 @@ Introduction to NLSI
 - ...they can get in the BINNs
 
 
-<!-- SINDy et al (1hr) -->
+<!-- SINDy et al. - Max, (1hr) -->
 
-# Equation discovery (Max)
+# Equation discovery
 
 ## SINDy
 
@@ -137,7 +163,7 @@ Practical advice for doing NLSID in the wild!
 4hrs total content
 -->
 
-<!-- Old skool, still cool (1hr) -->
+<!-- Old skool, still cool - Tim, (1hr) -->
 
 # Very old school stuff that's still good!
 
@@ -146,7 +172,7 @@ Practical advice for doing NLSID in the wild!
 ## knowing the physics???
 
 
-<!-- Tim in the state space (2hrs) -->
+<!-- Tim in the state space - Tim, (2hrs) -->
 
 # SSMs
 	
@@ -170,7 +196,7 @@ Practical advice for doing NLSID in the wild!
 
 
 
-<!-- Practical advice for NLSID in the wild (1hr) -->
+<!-- Practical advice for NLSID in the wild - Max + Tim (1hr) -->
 
 # Model choice and decisions
 
