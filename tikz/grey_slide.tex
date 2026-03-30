@@ -1,0 +1,11 @@
+\documentclass[convert={density=300,size=1080x800,outext=.png}]{standalone}
+
+\usepackage{tikz}
+
+\begin{document}
+    \begin{tikzpicture}
+	{\draw[shading=axis,shading angle=90,right color=black!90,left color=white, draw=white](-5,-1)--(-5,0)--(5,0)--(5,-1);}
+	\node[align=center,black] (MD) at (-4,-0.5) {Models};
+	\node[align=center,white] (DD) at (4.2,-0.5) {Data};
+	\end{tikzpicture}
+\end{document}

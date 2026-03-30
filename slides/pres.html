@@ -30,6 +30,7 @@
     }
   </style>
   <link rel="stylesheet" href="pres_files/libs/revealjs/dist/theme/quarto-534cd8e3a96973385dffff3f4709048d.css">
+  <link rel="stylesheet" href="styles.css">
   <link href="pres_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="pres_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="pres_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -138,26 +139,294 @@ Tim Rogers, Max Champneys
 </div>
 
 </section>
+<section class="slide level2">
+
+<!-- 
+Monday 
+
+Introduction to NLSI 
+- overview of techniques 
+- some expostion on techniques that we like
+- something of a primer on stuff we will need for SOTA stuff  
+
+5hrs content in total
+-->
+<!-- Introduction session (1 hr) -->
+</section>
 <section>
-<section id="monday" class="title-slide slide level1 center">
-<h1>Monday</h1>
+<section id="introduction-tim-max" class="title-slide slide level1 center">
+<h1>Introduction (Tim + Max)</h1>
 
 </section>
-<section id="welcome" class="slide level2">
-<h2>Welcome</h2>
-<div id="2f571c6d" class="cell" data-execution_count="1">
-<div class="cell-output cell-output-stdout">
-<pre><code>hello world</code></pre>
+<section id="structure-of-the-mini-course" class="slide level2">
+<h2>Structure of the mini-course</h2>
+<ul>
+<li>Day 1: high level overview +</li>
+<li>Day 2: towards the SOTA and practical advice</li>
+<li>Day 3: Exam! - only joking</li>
+</ul>
+</section>
+<section id="how-to-follow-along" class="slide level2">
+<h2>How to follow along</h2>
+<ul>
+<li>access the notebook (collab, QR link)</li>
+<li>download the resources (script in the collab)</li>
+<li>run the notebook + follow along the slides</li>
+<li>opportunities to</li>
+</ul>
+</section>
+<section id="why-do-system-id" class="slide level2">
+<h2>Why do system ID?</h2>
+<ul>
+<li>Reality is dynamical</li>
+</ul>
+</section>
+<section id="what-makes-dynamical-systems-hard" class="slide level2">
+<h2>What makes dynamical systems hard?</h2>
+<ul>
+<li>Not static</li>
+<li>too much / too little data</li>
+<li>too much noise</li>
+<li>nonlinearity</li>
+</ul>
+</section>
+<section id="measuring-successfailure" class="slide level2">
+<h2>Measuring success/failure?</h2>
+<ul>
+<li>Metrics (error / UQ / bounds)</li>
+<li>MPO vs.&nbsp;OSA</li>
+</ul>
+</section>
+<section id="benchmark-systems---why-we-are-here" class="slide level2">
+<h2>Benchmark systems - why we are here!</h2>
+<ul>
+<li>Overview of some systems</li>
+<li>The nonlinear benchmark data loader (thanks to Gerben!)</li>
+</ul>
+<div id="294d2420" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="pres_files/figure-revealjs/cell-3-output-1.png" width="805" height="411"></p>
+</figure>
 </div>
 </div>
+</div>
+<!-- Overview of Main Techniques - Tim, (1hr) -->
 </section></section>
 <section>
-<section id="tuesday" class="title-slide slide level1 center">
-<h1>Tuesday</h1>
+<section id="overview-of-approaches-to-nlsid" class="title-slide slide level1 center">
+<h1>Overview of approaches to NLSID</h1>
 
 </section>
-<section id="welcome-1" class="slide level2">
-<h2>Welcome</h2>
+<section id="from-operators-to-regression" class="slide level2">
+<h2>From Operators to Regression</h2>
+<ul>
+<li>We are interested in dynamic systems <span class="math display">\[ \dot{x} = f(x, u) \]</span></li>
+<li>…but we observed sequences of values <span class="math inline">\(\{y_t=g(x_t)\}_{t=1}^T\)</span></li>
+</ul>
+<div class="fragment only-center" data-fragment-index="0">
+<div id="873e58c3" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="pres_files/figure-revealjs/cell-4-output-1.png" class="quarto-figure quarto-figure-center" width="950" height="422"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment only" data-fragment-index="1">
+<ul>
+<li>We need to turn these data into something we can regress on.</li>
+</ul>
+</div>
+<div class="fragment only-center" data-fragment-index="2">
+<div id="0cceb5ad" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="pres_files/figure-revealjs/cell-5-output-1.png" class="quarto-figure quarto-figure-center" width="337" height="320"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="whitegreyblack-approaches" class="slide level2">
+<h2>White/grey/black approaches</h2>
+<ul>
+<li>🚀 If we know something about the process we should use it.</li>
+<li>When our model of the system is entirely physical <span class="math display">\[ y(t) = f(u(t), y(0); \theta) \]</span> the only unknown is the parameters <span class="math inline">\(\theta\)</span>.</li>
+</ul>
+<div class="fragment">
+<ul>
+<li>But we don’t always know this so sit on a scale:</li>
+</ul>
+<div class="center">
+<p><img data-src="imgs/grey_slide.png"></p>
+</div>
+</div>
+<div class="fragment">
+<ul>
+<li>Let’s now think about what data-driven models are available</li>
+</ul>
+</div>
+</section>
+<section id="auto-regression-fir" class="slide level2">
+<h2>Auto regression &amp; FIR</h2>
+</section>
+<section id="neural-network-stuff" class="slide level2">
+<h2>Neural network stuff</h2>
+</section>
+<section id="state-space" class="slide level2">
+<h2>State space</h2>
+</section>
+<section id="equation-discovery" class="slide level2">
+<h2>Equation discovery</h2>
+<!-- Time Delayed Embeddings - Max, (1hr) -->
+</section></section>
+<section>
+<section id="autoregressive-time-delay-embedding-methods" class="title-slide slide level1 center">
+<h1>Autoregressive / Time-delay embedding methods</h1>
+
+</section>
+<section id="the-hankel-matrix-trick" class="slide level2">
+<h2>The Hankel matrix trick</h2>
+</section>
+<section id="arx" class="slide level2">
+<h2>ARX</h2>
+</section>
+<section id="polynomial-narx" class="slide level2">
+<h2>Polynomial NARX</h2>
+</section>
+<section id="nn-narx" class="slide level2">
+<h2>NN NARX</h2>
+</section>
+<section id="gp-narx" class="slide level2">
+<h2>GP-NARX</h2>
+</section>
+<section id="nfir" class="slide level2">
+<h2>NFIR</h2>
+</section>
+<section id="a-side-note-on-dmdkoopmania" class="slide level2">
+<h2>A side note on DMD/Koopmania</h2>
+<!-- Neural network options - Max, (1hr) -->
+</section></section>
+<section>
+<section id="neural-networks-tim" class="title-slide slide level1 center">
+<h1>Neural networks (Tim)</h1>
+
+</section>
+<section id="beyond-narx---recurrent-structures" class="slide level2">
+<h2>Beyond NARX - recurrent structures</h2>
+</section>
+<section id="operator-learning" class="slide level2">
+<h2>Operator learning</h2>
+</section>
+<section id="transformers-etc." class="slide level2">
+<h2>Transformers etc.</h2>
+<ul>
+<li>Do we believe that transformers can generalise across dynamics?</li>
+</ul>
+</section>
+<section id="neural-ode-type-models" class="slide level2">
+<h2>Neural ODE type models</h2>
+</section>
+<section id="an-aside-on-pinns" class="slide level2">
+<h2>An aside on PINNs</h2>
+<ul>
+<li>…they can get in the BINNs</li>
+</ul>
+<!-- SINDy et al. - Max, (1hr) -->
+</section></section>
+<section>
+<section id="equation-discovery-1" class="title-slide slide level1 center">
+<h1>Equation discovery</h1>
+
+</section>
+<section id="sindy" class="slide level2">
+<h2>SINDy</h2>
+</section>
+<section id="e-sindy" class="slide level2">
+<h2>E-SINDy</h2>
+</section>
+<section id="bayes-sparsity-promoting" class="slide level2">
+<h2>Bayes sparsity promoting</h2>
+</section>
+<section id="bindy" class="slide level2">
+<h2>BINDy</h2>
+</section>
+<section id="symbolic-regression" class="slide level2">
+<h2>Symbolic regression</h2>
+</section>
+<section id="problems" class="slide level2">
+<h2>Problems!</h2>
+<!-- 
+Tuesday 
+
+Towards the SOTA in NLSID (a biased sheffield perspective) 
+Practical advice for doing NLSID in the wild!
+
+4hrs total content
+-->
+<!-- Old skool, still cool - Tim, (1hr) -->
+</section></section>
+<section>
+<section id="very-old-school-stuff-thats-still-good" class="title-slide slide level1 center">
+<h1>Very old school stuff that’s still good!</h1>
+
+</section>
+<section id="restoring-forces" class="slide level2">
+<h2>Restoring forces</h2>
+</section>
+<section id="knowing-the-physics" class="slide level2">
+<h2>knowing the physics???</h2>
+<!-- Tim in the state space - Tim, (2hrs) -->
+</section></section>
+<section>
+<section id="ssms" class="title-slide slide level1 center">
+<h1>SSMs</h1>
+
+</section>
+<section id="white-boxes" class="slide level2">
+<h2>White boxes</h2>
+</section>
+<section id="parameter-learning-methods" class="slide level2">
+<h2>Parameter learning methods</h2>
+</section>
+<section id="state-augmentation" class="slide level2">
+<h2>State augmentation</h2>
+</section>
+<section id="filteringsmoothing-this-comes-first" class="slide level2">
+<h2>Filtering/smoothing (this comes first)</h2>
+</section>
+<section id="latent-restoring-force" class="slide level2">
+<h2>Latent restoring force?</h2>
+</section>
+<section id="polynomial-nlssm" class="slide level2">
+<h2>Polynomial NLSSM</h2>
+</section>
+<section id="gpssm" class="slide level2">
+<h2>GPSSM</h2>
+</section>
+<section id="neural-ode-redux" class="slide level2">
+<h2>Neural ODE redux</h2>
+</section>
+<section id="probabilistic-ode-solvers" class="slide level2">
+<h2>Probabilistic ODE solvers</h2>
+<!-- Practical advice for NLSID in the wild - Max + Tim (1hr) -->
+</section></section>
+<section>
+<section id="model-choice-and-decisions" class="title-slide slide level1 center">
+<h1>Model choice and decisions</h1>
+
+</section>
+<section id="how-to-choose-an-approach" class="slide level2">
+<h2>How to choose an approach?</h2>
+</section>
+<section id="any-questions" class="slide level2">
+<h2>Any questions?</h2>
 
 </section></section>
     </div>

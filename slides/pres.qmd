@@ -6,6 +6,7 @@ format:
         theme: default
         logo: "drg-logo.png"
         slide-number: true
+        css: styles.css
 ---
 
 <!-- 
@@ -22,6 +23,17 @@ Introduction to NLSI
 <!-- Introduction session (1 hr) -->
 
 # Introduction (Tim + Max)
+```{python}
+# Imports!!!
+from jax import numpy as jnp
+from jax.random import key
+import diffrax
+
+import nonlinear_benchmarks as nlb
+import matplotlib.pyplot as plt
+
+from utils import multisine, van_loan
+```
 
 ## Structure of the mini-course
 - Day 1: high level overview +
@@ -55,13 +67,12 @@ Introduction to NLSI
 ```{python}
 # load the data
 
-import nonlinear_benchmark_loader as nlb
-import matplotlib.pyplot as plt
 
-train, test = nlb.silverbox()
+
+train_val, test = nlb.Silverbox()
 
 plt.figure()
-plt.plot(train.y)
+plt.plot(train_val.y)
 ```
 
 
@@ -69,11 +80,108 @@ plt.plot(train.y)
 
 # Overview of approaches to NLSID 
 
-## From operators to regression
+## From Operators to Regression
+
+- We are interested in dynamic systems $$ \dot{x} = f(x, u) $$
+- ...but we observed sequences of values $\{y_t=g(x_t)\}_{t=1}^T$
+
+:::{.fragment .only-center fragment-index=0 }
+```{python}
+# | fig-align: center
+# Simple linear oscillator
+wn = 30
+zeta = 0.005
+F = jnp.array([[0, 1], [-(wn**2), -2 * wn * zeta]])
+A, B = van_loan(F, G=jnp.array([[0.0, 1.0]]).T, dt=0.01)
+
+prng = key(0)
+u = multisine(prng, 1.0, 200.0, 500)
+
+
+def lin_sys(t, y, args):
+    return F @ y + jnp.array([[0.0, 1.0]]).T @ u(t) * 100
+
+
+tend = 5.0
+term = diffrax.ODETerm(lin_sys)
+solver = diffrax.Dopri5()
+saveat = diffrax.SaveAt(ts=jnp.linspace(0, tend, int(tend * 100) + 1))
+y0 = jnp.array([0.0, 0.0])
+sol = diffrax.diffeqsolve(
+    term, solver, dt0=0.0005, t0=0.0, t1=tend, y0=y0, saveat=saveat, max_steps=int(1e6)
+)
+
+# Create the figure
+fig = plt.figure(figsize=(10, 4.5))
+
+
+gs = fig.add_gridspec(2, 3)
+
+ax1 = fig.add_subplot(gs[0, 0:2])
+ax1.plot(sol.ts, u(sol.ts))
+ax1.set_xlabel("t")
+ax1.set_ylabel("u")
+
+ax2 = fig.add_subplot(gs[1, 0:2])
+ax2.plot(sol.ts, sol.ys[:, 0])
+ax2.set_xlabel("t")
+ax2.set_ylabel("y")
+
+ax3 = fig.add_subplot(gs[0:2, 2])
+ax3.plot(u(sol.ts), sol.ys[:, 0])
+ax3.set_xlabel("u")
+ax3.set_ylabel("y")
+
+plt.tight_layout()
+plt.show()
+```
+:::
+
+:::{.fragment .only fragment-index=1}
+- We need to turn these data into something we can regress on.
+
+:::
+
+:::{.fragment .only-center fragment-index=2}
+```{python}
+# | fig-align: center
+
+
+yddot = (F @ sol.ys.T)[1, :]
+# Create the figure
+fig = plt.figure(figsize=(12, 4))
+ax = fig.add_subplot(projection="3d")
+ax.scatter(sol.ys[:, 0], sol.ys[:, 1], yddot)
+ax.set_xlabel("y")
+ax.set_ylabel("dy/dt")
+ax.set_zlabel("$\ddot{y}$")
+
+plt.show()
+```
+::: 
+
 
 ## White/grey/black approaches
+- 🚀 If we know something about the process we should use it.
+- When our model of the system is entirely physical $$ y(t) = f(u(t), y(0); \theta) $$ the only unknown is the parameters $\theta$.
 
-## Auto regression / FIR
+:::{.fragment}
+- But we don't always know this so sit on a scale:
+
+::::{.center}
+![](imgs/grey_slide.png)
+::::
+:::
+
+:::{.fragment}
+- Let's now think about what data-driven models are available
+:::
+
+## Auto regression & FIR
+
+
+
+
 
 ## Neural network stuff 
 
@@ -89,11 +197,11 @@ plt.plot(train.y)
 ## The Hankel matrix trick
 
 ```{python}
-from utils import hank
+# from utils import hank
 
-Hy = hank(train.y, lags=3)
-Hu = hank(train.u, lags=3)
-H = np.stack([Hy, Hu])
+# Hy = hank(train.y, lags=3)
+# Hu = hank(train.u, lags=3)
+# H = np.stack([Hy, Hu])
 
 ```
 
@@ -101,9 +209,9 @@ H = np.stack([Hy, Hu])
 
 ```{python}
 
-alpha = np.linalg.solve(H, train.y)
+# alpha = np.linalg.solve(H, train.y)
 
-H_hat = alpha @ H
+# H_hat = alpha @ H
 
 # and so on
 ```
