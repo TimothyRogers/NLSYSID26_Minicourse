@@ -5,6 +5,8 @@ from jax.lax import cond
 from jax.scipy.linalg import expm
 from jax.random import PRNGKey, key, normal, split, uniform
 
+import diffrax
+
 
 def multisine(
     prng: PRNGKey,
@@ -82,3 +84,35 @@ def van_loan(
                 Phi[2 * Dx : 3 * Dx, 3 * Dx :],
                 Phi[:Dx, Dx : 2 * Dx] @ Phi[:Dx, :Dx].T,
             )
+
+
+def sim_linear_osc(
+    t,
+    wn,
+    zeta,
+    u,
+    y0=jnp.array([0.0, 0.0]),
+):
+    # Simple linear oscillator
+    F = jnp.array([[0, 1], [-(wn**2), -2 * wn * zeta]])
+    G = jnp.array([[0.0, 1.0]]).T
+
+    def lin_sys(t, y, args):
+        return F @ y + G @ u(t)
+
+    tend = t[-1]
+    term = diffrax.ODETerm(lin_sys)
+    solver = diffrax.Dopri5()
+    saveat = diffrax.SaveAt(ts=t)
+    sol = diffrax.diffeqsolve(
+        term,
+        solver,
+        dt0=0.0005,
+        t0=0.0,
+        t1=tend,
+        y0=y0,
+        saveat=saveat,
+        max_steps=int(1e6),
+    )
+
+    return sol

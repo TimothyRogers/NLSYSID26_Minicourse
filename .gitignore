@@ -209,3 +209,4 @@ __marimo__/
 # Project Specifics
 slides/pres_files/*
 uv.lock
+.DS_Store

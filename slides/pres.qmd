@@ -7,6 +7,10 @@ format:
         logo: "drg-logo.png"
         slide-number: true
         css: styles.css
+        smaller: true
+        scrollable: true
+        self-contained-math: true
+        html-math-method: mathjax
 ---
 
 <!-- 
@@ -26,13 +30,16 @@ Introduction to NLSI
 ```{python}
 # Imports!!!
 from jax import numpy as jnp
+from jax.lax import scan
 from jax.random import key
 import diffrax
+
+import numpy as np
 
 import nonlinear_benchmarks as nlb
 import matplotlib.pyplot as plt
 
-from utils import multisine, van_loan
+from utils import multisine, van_loan, sim_linear_osc
 ```
 
 ## Structure of the mini-course
@@ -162,10 +169,10 @@ plt.show()
 
 
 ## White/grey/black approaches
-- 🚀 If we know something about the process we should use it.
+- 🔥 If we know something about the process we should use it.
 - When our model of the system is entirely physical $$ y(t) = f(u(t), y(0); \theta) $$ the only unknown is the parameters $\theta$.
 
-:::{.fragment}
+:::{.fragment .only fragment-index=1}
 - But we don't always know this so sit on a scale:
 
 ::::{.center}
@@ -179,42 +186,348 @@ plt.show()
 
 ## Auto regression & FIR
 
+- Dynamics systems are governed by differential equations in *continuous* time but observations are at discrete-time intervals
 
 
+:::{.fragment .only-center fragment-index=1}
+- One strategy is to *approximate* the derivatives using finite differences, in an AR model this happens implicitly
+$$
+m\ddot{x}(t) + c\dot{x}(t) + kx(t) = F(t)
+$$
+:::
 
+:::{.fragment .only-center fragment-index=2}
+$$
+m\left(\frac{x_{t+1} - 2x_t + x_{t-1}}{\Delta_t^2}\right) + c\left(\frac{x_{t+1}-x_{t-1}}{2\Delta_t}\right) + kx_t = F_t
+$$
+:::
+
+:::{.fragment .only-center fragment-index=3}
+$$
+x_{t+1} = \frac{2\Delta_t^2 F_t - (2k\Delta_t^2 - 4m)x_t - (2m - c\Delta_t)x_{t-1}}{2m + c\Delta_t}
+$$
+:::
+
+:::{.fragment}
+- FIR takes a different approach where we try to learn the impulse response
+```{python}
+# | fig-align: center
+t = np.linspace(0, 1, 50)
+h = lambda t, wn, z: (
+    (1 / (wn * np.sqrt(1 - z**2)))
+    * np.exp(-z * wn * t)
+    * np.sin(wn * np.sqrt(1 - z**2) * t)
+)
+plt.figure(figsize=(10, 3))
+plt.stem(t, h(t, 5.0 * 2 * np.pi, 0.1))
+plt.xlabel("t")
+plt.ylabel("h(t)")
+plt.show()
+```
+:::
 
 ## Neural network stuff 
 
-## State space 
+- As might be expected we can also apply neural networks in a lot of ways
+    - As a NARX model
+    - Recurrent structures (inc. LSTM etc.)
+    - Neural ODE type models
+    - O-Nets
+    - Transformer-type models
+- Remember all of these will reduce to approximating a function
+
+
+## State-space 
+
+- So far we have considered the input $\{u_t\}_{t=1}^T$ to output $\{y_t=\}_{t=1}^T$ relationship more or less directly.
+- But many models will actually consider a state-space representation, explicitly or implicitly
+
+![](imgs/SSM.png){fig-align="center"}
 
 ## Equation discovery
+
+- We can also think about trying to use data to understand physics.
+- This typically means finding a *parametric* model from data
+- The most famous approach being [SINDy](https://www.sciencedirect.com/science/article/pii/S2405896316318298) from Brunton and Kutz
+- This is an example of a *dictionary learner* where we have 
+$$
+\dot{y} = \Theta(y)\mathbf{w} + e
+$$
+and try to elimate some $\mathbf{w}$.
 
 
 <!-- Time Delayed Embeddings - Max, (1hr) -->
 
 # Autoregressive / Time-delay embedding methods
 
-## The Hankel matrix trick
+## A Recap on Static Functions
+```{python}
+# Generate data
+x = np.linspace(-1, 1, 100)
+X = np.stack([x**0, x]).T
+w = np.array([2, 6])  # w = [c, m]
+noise = np.random.randn(100)
+y = X @ w + noise
+```
+
+- "Exact" best fits can be found if the model can we written
+
+
+
+:::{.fragment .only-center fragment-index=0}
+$$
+Y = XW + E
+$$
+```{python}
+# | fig-align: center
+plt.figure()
+plt.plot(x, y, ".", label="y = f(x) + e")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.legend()
+```
+:::
+
+:::{.fragment .only-center fragment-index=1}
+$$
+Y = XW + E
+$$
+```{python}
+# | fig-align: center
+
+w_ols = np.linalg.pinv(X) @ y
+# print("w_ols: ", w_ols)
+
+plt.figure()
+plt.plot(x, y, ".", label="y = f(x) + e")
+plt.plot(x, X @ w, label="f(x)")
+plt.plot(x, X @ w_ols, "--", label="Least Sqaures")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.legend()
+```
+:::
+
+
+:::{.fragment .only-center fragment-index=2}
+$$
+Y = \Theta(X)W + E
+$$
+
+- Where we can choose $\Theta(\cdot)$ to be some nonlinear functions of X, e.g. polynomials
 
 ```{python}
-# from utils import hank
+# Generate data
+x = np.linspace(-1, 1, 100)
+X = np.vander(x, 6, increasing=True)
+fig = plt.figure(figsize=(10, 3))
+ax = fig.subplots(1, 6)
+for i in range(6):
+    ax[i].plot(X[:, i], x)
+    ax[i].set_title(f"W_{i + 1}")
+ax[0].set_ylabel("x")
+plt.tight_layout()
+```
+::: 
 
-# Hy = hank(train.y, lags=3)
-# Hu = hank(train.u, lags=3)
-# H = np.stack([Hy, Hu])
+:::{.fragment .only-center fragment-index=3}
+```{python}
+# Generate data
+x = np.linspace(-1, 1, 100)
+X = np.vander(x, 6, increasing=True)
 
+w = np.array([-2, 6, -3, 1, 8, 20])
+noise = np.random.randn(100)
+y = X @ w + noise
+
+w_ols = np.linalg.pinv(X) @ y
+
+plt.figure()
+plt.plot(x, y, ".", label="y = f(x) + e")
+plt.plot(x, X @ w, label="f(x)")
+plt.plot(x, X @ w_ols, "--", label="OLS")
+# for i in range(6):
+#     plt.plot(x, X[:, i] * w_ols[i], "k:")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.legend()
+```
+:::
+
+
+## The Hankel matrix trick
+
+- We are going to try an exploit the previous easy way of learning functions but for dynamic systems.
+- To extend our thinking to dynamic systems we will approximate the derivatives
+- In the case of (N)ARX models we won't do this directly as previously discussed but hope that our model finds the correct combinations when we give it **lagged** data
+- Let's define our "Hankel Matrix" of order $k$ for a 1D time-series $\{y_t\}_{t=1}^T$:
+$$
+\mathcal{H} = \begin{bmatrix}
+y_1 & y_2 & \ldots & y_{T-k}\\
+y_2 & y_3 & \ddots & y_{T-k+1}\\
+\vdots & \ddots & \ddots & \vdots\\
+y_k & y_{k+1} & \ldots & y_{T-1}\\
+\end{bmatrix}
+$$
+
+```{python}
+# |fig-align: center
+t = np.linspace(0, 1, 200)
+y = np.sin(3 * np.pi * 2 * t)
+k = 3
+
+H = np.stack([y[i : -k + i] for i in range(k)], axis=1)
+plt.plot(H)
+plt.legend(("y_t", "y_{t-1}", "y_{t-2}"))
+plt.xlabel("Index")
+plt.ylabel("y")
+plt.show()
 ```
 
 ## ARX
 
+- In the ARX model (still linear) we will say that 
+$$
+y_{t+1} = a_1y_t + \ldots + a_ky_{t-k} + b_1u_{t} + \ldots + b_ku_{t-l}
+$$
+- or...
+
+:::{.fragment .only fragment-index=1}
+$$
+\begin{bmatrix} y_{T-k+1}\\\vdots\\ y_{T} \end{bmatrix} = \begin{bmatrix}
+y_1 & y_2 & \ldots & y_{T-k}\\
+y_2 & y_3 & \ddots & y_{T-k+1}\\
+\vdots & \ddots & \ddots & \vdots\\
+y_k & y_{k+1} & \ldots & y_{T-1}\\
+\end{bmatrix}\begin{bmatrix}
+a_1 \\ \vdots \\ a_k
+\end{bmatrix} + \begin{bmatrix}
+u_1 & u_2 & \ldots & u_{T-l}\\
+u_2 & u_3 & \ddots & u_{T-l+1}\\
+\vdots & \ddots & \ddots & \vdots\\
+u_l & u_{l+1} & \ldots & u_{T-1}\\
+\end{bmatrix}\begin{bmatrix}
+b_1 \\ \vdots \\ b_l
+\end{bmatrix}
+$$
+:::
+
+:::{.fragment fragment-index=2}
+$$
+\mathbf{y}_{+} = \mathcal{H}_y\mathbf{a} + \mathcal{H}_u\mathbf{b}
+$$
+:::
+
+:::{.fragment}
+$$
+\mathbf{y}_{+} = H\begin{bmatrix}\mathbf{a}\\\mathbf{b}\end{bmatrix}
+$$
+:::
+
+
+:::{.fragment}
+- Which we can solve using least squares as before
+:::
+
+:::{.fragment}
 ```{python}
+# | fig-align: center
+# | echo: true
+# | code-fold: true
 
-# alpha = np.linalg.solve(H, train.y)
+wn = 30
+zeta = 0.01
+t = jnp.linspace(0, 3.0, 301)
+u = lambda tt: 5 * jnp.sin(27 * tt)[None]
 
-# H_hat = alpha @ H
+sol = sim_linear_osc(
+    t,
+    wn,
+    zeta,
+    u,
+)
+y = sol.ys[:, 0]
 
-# and so on
+fig = plt.figure()
+ax = fig.add_subplot(projection="3d")
+ax.scatter(y[:-2], y[1:-1], y[2:])
+ax.set_xlabel("y_{t-1}")
+ax.set_ylabel("y_t")
+ax.set_zlabel("y_{t+1}")
+ax.set_title("Regression Surface")
+plt.show()
 ```
+
+```{python}
+# | fig-align: center
+# | echo: true
+# | code-fold: show
+
+H = jnp.stack([y[:-2], y[1:-1], u(t[1:-1]).squeeze()], axis=1)
+target = y[2:]
+
+alpha = jnp.linalg.pinv(H) @ target
+
+```
+
+
+```{python}
+# | fig-align: center
+# | echo: true
+# | code-fold: true
+
+plt.figure()
+plt.plot(target, label="True")
+plt.plot(H @ alpha, label="Predicted")
+plt.xlabel("t")
+plt.ylabel("y_t")
+plt.title("Fit To Training Data")
+plt.show()
+
+prng = key(0)
+utest = multisine(prng, 1, 100, 200)
+
+sol = sim_linear_osc(
+    t,
+    wn,
+    zeta,
+    utest,
+)
+ytest = sol.ys[:, 0]
+```
+
+```{python}
+# | fig-align: center
+# | echo: true
+# | code-fold: true
+
+
+def _sim_step(carry, xs):
+    yp = carry @ alpha[:2] + xs * alpha[-1]
+    return jnp.array([carry[1], yp]), yp
+
+
+_, yp = scan(_sim_step, y0, utest(t).squeeze())
+
+
+fig = plt.figure()
+axs = fig.subplots(3, 1)
+axs[0].plot(utest(t))
+axs[0].set_xlabel("t")
+axs[0].set_ylabel("u")
+axs[1].plot(ytest)
+axs[1].set_xlabel("t")
+axs[1].set_ylabel("y")
+axs[2].plot(ytest[1:], label="True")
+axs[2].plot(yp, label="Predicted")
+axs[2].set_xlabel("t")
+axs[2].set_ylabel("y")
+axs[0].set_title("Fit to New Input Data")
+plt.show()
+```
+:::
+
+
 
 
 ## Polynomial NARX
