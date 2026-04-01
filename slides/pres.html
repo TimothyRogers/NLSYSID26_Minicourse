@@ -270,7 +270,7 @@ Introduction to NLSI
 <li>Overview of some systems</li>
 <li>The nonlinear benchmark data loader (thanks to Gerben!)</li>
 </ul>
-<div id="625b78cf" class="cell" data-execution_count="2">
+<div id="451f1330" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -293,7 +293,7 @@ Introduction to NLSI
 <li>…but we observed sequences of values <span class="math inline">\(\{y_t=g(x_t)\}_{t=1}^T\)</span></li>
 </ul>
 <div class="fragment only-center" data-fragment-index="0">
-<div id="b85dbc20" class="cell" data-execution_count="3">
+<div id="ec1a54e6" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -309,7 +309,7 @@ Introduction to NLSI
 </ul>
 </div>
 <div class="fragment only-center" data-fragment-index="2">
-<div id="34dc1424" class="cell" data-execution_count="4">
+<div id="0075efcf" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -366,7 +366,7 @@ x_{t+1} = \frac{2\Delta_t^2 F_t - (2k\Delta_t^2 - 4m)x_t - (2m - c\Delta_t)x_{t-
 <ul>
 <li>FIR takes a different approach where we try to learn the impulse response</li>
 </ul>
-<div id="9fb3d6b5" class="cell" data-execution_count="5">
+<div id="8f016ead" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -425,7 +425,7 @@ x_{t+1} = \frac{2\Delta_t^2 F_t - (2k\Delta_t^2 - 4m)x_t - (2m - c\Delta_t)x_{t-
 <p><span class="math display">\[
 Y = XW + E
 \]</span></p>
-<div id="6ccc5d56" class="cell" data-execution_count="7">
+<div id="4515defb" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -439,7 +439,7 @@ Y = XW + E
 <p><span class="math display">\[
 Y = XW + E
 \]</span></p>
-<div id="53c30950" class="cell" data-execution_count="8">
+<div id="9535132a" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -456,7 +456,7 @@ Y = \Theta(X)W + E
 <ul>
 <li>Where we can choose <span class="math inline">\(\Theta(\cdot)\)</span> to be some nonlinear functions of X, e.g.&nbsp;polynomials</li>
 </ul>
-<div id="396c4500" class="cell" data-execution_count="9">
+<div id="c5ffd1fe" class="cell" data-execution_count="9">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -467,7 +467,7 @@ Y = \Theta(X)W + E
 </div>
 </div>
 <div class="fragment only-center" data-fragment-index="3">
-<div id="7d0a9de0" class="cell" data-execution_count="10">
+<div id="928689e9" class="cell" data-execution_count="10">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -493,7 +493,7 @@ y_k &amp; y_{k+1} &amp; \ldots &amp; y_{T-1}\\
 \end{bmatrix}
 \]</span></li>
 </ul>
-<div id="c56a260d" class="cell" data-execution_count="11">
+<div id="d26f2b8e" class="cell" data-execution_count="11">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -546,7 +546,7 @@ b_1 \\ \vdots \\ b_l
 </ul>
 </div>
 <div class="fragment">
-<div id="527ad111" class="cell" data-execution_count="12">
+<div id="89fa5702" class="cell" data-execution_count="12">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href=""></a>wn <span class="op">=</span> <span class="dv">30</span></span>
@@ -579,7 +579,7 @@ b_1 \\ \vdots \\ b_l
 </div>
 </div>
 </div>
-<div id="95973f18" class="cell" data-execution_count="13">
+<div id="2495a370" class="cell" data-execution_count="13">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href=""></a>H <span class="op">=</span> jnp.stack([y[:<span class="op">-</span><span class="dv">2</span>], y[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>], u(t[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>]).squeeze()], axis<span class="op">=</span><span class="dv">1</span>)</span>
@@ -588,7 +588,7 @@ b_1 \\ \vdots \\ b_l
 <span id="cb2-4"><a href=""></a>alpha <span class="op">=</span> jnp.linalg.pinv(H) <span class="op">@</span> target</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="d014a4bb" class="cell" data-execution_count="14">
+<div id="556270a7" class="cell" data-execution_count="14">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href=""></a>plt.figure()</span>
@@ -618,7 +618,7 @@ b_1 \\ \vdots \\ b_l
 </div>
 </div>
 </div>
-<div id="212a7447" class="cell" data-execution_count="15">
+<div id="d8720f44" class="cell" data-execution_count="15">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href=""></a><span class="kw">def</span> _sim_step(carry, xs):</span>
@@ -656,6 +656,25 @@ b_1 \\ \vdots \\ b_l
 </section>
 <section id="polynomial-narx" class="slide level2">
 <h2>Polynomial NARX</h2>
+<ul>
+<li>That was just a linear system.</li>
+</ul>
+<div id="0648b2ca" class="cell" data-execution_count="16">
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="pres_files/figure-revealjs/cell-17-output-1.png" width="822" height="411"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="pres_files/figure-revealjs/cell-17-output-2.png" width="414" height="391"></p>
+</figure>
+</div>
+</div>
+</div>
 </section>
 <section id="nn-narx" class="slide level2">
 <h2>NN NARX</h2>

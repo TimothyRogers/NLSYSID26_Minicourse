@@ -31,7 +31,7 @@ Introduction to NLSI
 # Imports!!!
 from jax import numpy as jnp
 from jax.lax import scan
-from jax.random import key
+from jax.random import key, split
 import diffrax
 
 import numpy as np
@@ -39,7 +39,7 @@ import numpy as np
 import nonlinear_benchmarks as nlb
 import matplotlib.pyplot as plt
 
-from utils import multisine, van_loan, sim_linear_osc
+from utils import multisine, van_loan, sim_linear_osc, sim_duffing, Duffing
 ```
 
 ## Structure of the mini-course
@@ -527,10 +527,25 @@ plt.show()
 ```
 :::
 
-
-
-
 ## Polynomial NARX
+
+- That was just a linear system. 
+```{python}
+t = jnp.linspace(0, 3, 3001)
+props = Duffing(1.0, 20.0, 1e4, 1e9)
+_, prng = split(prng)
+u = lambda tt: 5000.0 * multisine(prng, 1, 500, 1001)(tt)
+sol = sim_duffing(t, props, u)
+fig = plt.figure()
+plt.plot(sol.ts, sol.ys[:, 0])
+plt.show()
+
+yddot = (u(sol.ts)-props.k*sol.ys[:,0]-props.c*sol.ys[:,1]-props.k3*sol.ys[:,0]**3)
+
+fig = plt.figure()
+ax = fig.add_subplot(projection="3d")
+ax.scatter(sol.ys[:,0], sol.ys[:,1],yddot)
+```
 
 ## NN NARX
 
