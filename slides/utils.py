@@ -1,4 +1,4 @@
-from typing import Callable, Tuple
+from typing import Callable, Tuple, NamedTuple
 
 from jax import numpy as jnp
 from jax.lax import cond
@@ -87,10 +87,10 @@ def van_loan(
 
 
 def sim_linear_osc(
-    t,
-    wn,
-    zeta,
-    u,
+    t: jnp.ndarray,
+    wn: float,
+    zeta: float,
+    u: Callable,  # return jnp.array([[u(t)]])
     y0=jnp.array([0.0, 0.0]),
 ):
     # Simple linear oscillator
@@ -102,6 +102,53 @@ def sim_linear_osc(
 
     tend = t[-1]
     term = diffrax.ODETerm(lin_sys)
+    solver = diffrax.Dopri5()
+    saveat = diffrax.SaveAt(ts=t)
+    sol = diffrax.diffeqsolve(
+        term,
+        solver,
+        dt0=0.0005,
+        t0=0.0,
+        t1=tend,
+        y0=y0,
+        saveat=saveat,
+        max_steps=int(1e6),
+    )
+
+    return sol
+
+
+class Duffing(NamedTuple):
+    m: float
+    c: float
+    k: float
+    k3: float
+
+
+def sim_duffing(
+    t: jnp.ndarray,
+    props: Duffing,
+    u: Callable,
+    y0: jnp.ndarray = jnp.array([0.0, 0.0]),
+):
+
+    def ode_field(t, y, args):
+        dy = jnp.array(
+            [
+                y[1],
+                (
+                    u(t).squeeze()
+                    - y[0] * props.k
+                    - y[1] * props.c
+                    - y[0] ** 3 * props.k3
+                )
+                / props.m,
+            ]
+        )
+        return dy
+
+    tend = t[-1]
+    term = diffrax.ODETerm(ode_field)
     solver = diffrax.Dopri5()
     saveat = diffrax.SaveAt(ts=t)
     sol = diffrax.diffeqsolve(
