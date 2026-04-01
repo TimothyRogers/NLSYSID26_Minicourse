@@ -15,4 +15,5 @@ dependencies = [
     "nonlinear-benchmarks>=1.0.1",
     "numpy>=2.4.3",
     "scipy>=1.17.1",
+    "seaborn>=0.13.2",
 ]
