@@ -7,6 +7,8 @@ from jax.random import PRNGKey, key, normal, split, uniform
 
 import diffrax
 
+import numpy as np
+
 
 def multisine(
     prng: PRNGKey,
@@ -163,3 +165,48 @@ def sim_duffing(
     )
 
     return sol
+
+
+def block_hankel(Y: np.ndarray, lags: int):
+    """Construct a block Hankel matrix.
+
+    For a (d,T) input signal and k lags, the block Hankel is given by:
+
+    [[Y[0, 0],   Y[1, 0],   Y[2, 0],   ..., Y[N-k, 0]]
+     [Y[0, 1],   Y[1, 1],   Y[2, 1],   ..., Y[N-k, 1]]
+     ...
+     [Y[0, d],   Y[1, d],   Y[2, d],   ..., Y[N-k, d]]
+     ...
+     [Y[1, 0],   Y[2, 0],   Y[3, 0],   ..., Y[N-k+1, 0]]
+     [Y[1, 1],   Y[2, 1],   Y[3, 1],   ..., Y[N-k+1, 1]]
+     [Y[1, d],   Y[2, d],   Y[3, d],   ..., Y[N-k+1, d]]
+     ...
+     [Y[k, 0], Y[k-1, 0], Y[k-2, 0],   ..., Y[N, 0]]
+     [Y[k, 1], Y[k-1, 1], Y[k-2, 1],   ..., Y[N, 1]]
+     ...
+     [Y[k, d], Y[k-1, d], Y[k-2, d],   ..., Y[N, d]]]
+
+    Args:
+        Y (np.ndarray): input signal either 1D (T,) or 2D (d,T)
+        lags (int): Number of lags (number of block rows) in the Hankel matrix
+
+    Returns:
+        H : np.ndarray
+        Block Hankel martix of input Y with n lags with shape (k*d, N)
+    """
+
+    # Handle the 1D case.
+    # if len(Y.shape) == 1:
+    #     Y = Y[None, :]
+    Y = np.atleast_2d(Y)
+
+    # Initialise Hankel matrix
+    d, T = Y.shape
+    N = T - lags + 1
+    H = np.zeros((d * lags, N))
+
+    # Build hankel matrix sequentially in time
+    for idx in range(lags):
+        H[idx * d : (idx * d) + d, :] = Y[:, idx : (idx + N)]
+
+    return H
