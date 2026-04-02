@@ -1,13 +1,12 @@
-from typing import Callable, Tuple, NamedTuple
-
-from jax import numpy as jnp
-from jax.lax import cond
-from jax.scipy.linalg import expm
-from jax.random import PRNGKey, key, normal, split, uniform
+from itertools import chain, combinations_with_replacement
+from typing import Callable, NamedTuple, Tuple
 
 import diffrax
-
 import numpy as np
+from jax import numpy as jnp
+from jax.lax import cond
+from jax.random import PRNGKey, key, normal, split, uniform
+from jax.scipy.linalg import expm
 
 
 def multisine(
@@ -210,3 +209,20 @@ def block_hankel(Y: np.ndarray, lags: int):
         H[idx * d : (idx * d) + d, :] = Y[:, idx : (idx + N)]
 
     return H
+
+
+def multinomial(X, n):
+    X = X.reshape(X.shape[0], -1)
+    return jnp.array([X[:, i].prod(-1) for i in multicomb(jnp.arange(X.shape[1]), n)]).T
+
+
+def multicomb(iterable, r, empty=False):
+    s = list(iterable)
+    gen = chain.from_iterable(combinations_with_replacement(s, r) for r in range(r + 1))
+    if not empty:
+        _ = gen.__next__()  # exclude empty set
+    return gen
+
+
+def monomials(X, n):
+    return jnp.hstack([multinomial(xx, n) for xx in X.T])

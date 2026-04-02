@@ -40,7 +40,15 @@ import numpy as np
 import nonlinear_benchmarks as nlb
 import matplotlib.pyplot as plt
 
-from utils import multisine, van_loan, sim_linear_osc, sim_duffing, Duffing, block_hankel
+from utils import (
+    multisine,
+    van_loan,
+    sim_linear_osc,
+    sim_duffing,
+    Duffing,
+    block_hankel,
+    multinomial,
+)
 ```
 
 ## Structure of the mini-course
@@ -557,7 +565,8 @@ yddot = (
 fig = plt.figure()
 ax = fig.add_subplot(projection="3d")
 # ax.scatter(sol.ys[:, 0], sol.ys[:, 1], yddot)
-ax.scatter(sol.ys[:-2, 0], sol.ys[1:-1, 0], sol.ys[2:, 0])
+# ax.scatter(sol.ys[:-2, 0], sol.ys[1:-1, 0], sol.ys[2:, 0])
+ax.scatter(yddot[:-2], yddot[1:-1],yddot[2:])
 ax.view_init(-33, -1, 0)
 ax.set_xlabel("y_{t-1}")
 ax.set_ylabel("y_{t}")
@@ -574,52 +583,64 @@ where $\Theta$ is applying some known nonlinear function to the columns of $H$, 
 # |echo: true
 # |code-fold: show
 
+lags = 5
+order = 3
+observed = sol.ys[:,0]
+# Hy = block_hankel(sol.ys[:-1, 0][None], lags)
+Hy = block_hankel(observed[:-1][None], lags)
+Hu = block_hankel(u(t)[:-1][None], lags)
+H = np.hstack((Hy.T, Hu.T))
 
-def poly_basis(X, k=3):
-    Xnew = np.hstack([x[:, None] ** jnp.arange(1, k)[None] for x in X.T])
-    return np.hstack([Xnew, np.ones_like(Xnew[:, 0])[:, None]])
+Phi = monomials(H, order)  # N.B. no constant
 
-
-# Hy = block_hankel(sol.ys[:-1, 0][None], 3)
-# Hu = block_hankel(u(t)[:-1][None], 5)
-# H = np.hstack((Hy.T, Hu.T))
-Phi = poly_basis(jnp.stack((sol.ys[:-2, 0], sol.ys[1:-1, 0], u(t[1:-1])), axis=1), k=4)
+target = observed[lags:]
 ```
 
 
-```{python}
-# |echo: true
-# |code-fold: true
-
-
-fig = plt.figure(figsize=(10, 3))
-ax = fig.subplots(1, Phi.shape[1])
-for i in range(Phi.shape[1]):
-    ax[i].plot(Phi[:, i], sol.ts[2:])
-    ax[i].set_title(f"Phi_{i + 1}")
-ax[0].set_ylabel("Phi")
-plt.tight_layout()
-plt.show()
-```
 
 ```{python}
 # |echo: true
 # |code-fold: show
 
-alpha = np.linalg.pinv(Phi) @ sol.ys[2:, 0]
+def nmse(y, yp):
+    return 100/jnp.var(y)/y.shape[0]*jnp.sum((y-yp)**2)
+
+# alpha = np.linalg.pinv(Phi[:1000-lags]) @ sol.ys[lags:1000, 0]
+alpha = np.linalg.pinv(Phi[:1000]) @ target[:1000]
 
 plt.figure()
+plt.plot(target)
 plt.plot(Phi @ alpha)
-plt.plot(sol.ys[2:, 0])
+plt.show()
+# plt.plot(sol.ys[lags:, 0])
 
-# errs = []
-# for k in range(10):
-#     Phi = poly_basis(
-#         jnp.stack((sol.ys[:-2, 0], sol.ys[1:-1, 0], u(t[1:-1])), axis=1), k=k+2
-#     )
-#     alpha = np.linalg.pinv(Phi) @ sol.ys[2:, 0]
-#     errs.append(np.linalg.norm(sol.ys[2:, 0] - Phi @ alpha))
+# print(f"Error: {jnp.sum((sol.ys[lags:,0]-Phi@alpha)**2)}")
+print(f"Error: {nmse(target, Phi@alpha)}")
+
 ```
+
+```{python}
+
+
+def _sim_step(carry, xs):
+    x = jnp.concatenate((carry, xs))[None]
+    phi = monomials(x, order)
+    yp = phi @ alpha
+    print(carry[1:].shape)
+    print(yp.shape)
+    return jnp.concatenate([carry[1:], yp]), yp
+
+
+_, ysim = scan(_sim_step, Hy[:, 0], Hu.T)
+
+plt.figure()
+plt.plot(ysim)
+plt.plot(target)
+plt.show()
+
+print(f"Error:{nmse(target, ysim)}")
+```
+
 
 
 ## NN NARX
