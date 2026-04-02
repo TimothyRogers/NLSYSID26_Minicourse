@@ -270,7 +270,7 @@ Introduction to NLSI
 <li>Overview of some systems</li>
 <li>The nonlinear benchmark data loader (thanks to Gerben!)</li>
 </ul>
-<div id="451f1330" class="cell" data-execution_count="2">
+<div id="5121ff8e" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -293,7 +293,7 @@ Introduction to NLSI
 <li>…but we observed sequences of values <span class="math inline">\(\{y_t=g(x_t)\}_{t=1}^T\)</span></li>
 </ul>
 <div class="fragment only-center" data-fragment-index="0">
-<div id="ec1a54e6" class="cell" data-execution_count="3">
+<div id="89f9b252" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -309,7 +309,7 @@ Introduction to NLSI
 </ul>
 </div>
 <div class="fragment only-center" data-fragment-index="2">
-<div id="0075efcf" class="cell" data-execution_count="4">
+<div id="5f347bc1" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -366,7 +366,7 @@ x_{t+1} = \frac{2\Delta_t^2 F_t - (2k\Delta_t^2 - 4m)x_t - (2m - c\Delta_t)x_{t-
 <ul>
 <li>FIR takes a different approach where we try to learn the impulse response</li>
 </ul>
-<div id="8f016ead" class="cell" data-execution_count="5">
+<div id="47e3e482" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -425,11 +425,11 @@ x_{t+1} = \frac{2\Delta_t^2 F_t - (2k\Delta_t^2 - 4m)x_t - (2m - c\Delta_t)x_{t-
 <p><span class="math display">\[
 Y = XW + E
 \]</span></p>
-<div id="4515defb" class="cell" data-execution_count="7">
+<div id="e96678ac" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="pres_files/figure-revealjs/cell-8-output-1.png" class="quarto-figure quarto-figure-center" width="810" height="429"></p>
+<p><img data-src="pres_files/figure-revealjs/cell-8-output-1.png" class="quarto-figure quarto-figure-center" width="823" height="429"></p>
 </figure>
 </div>
 </div>
@@ -439,11 +439,11 @@ Y = XW + E
 <p><span class="math display">\[
 Y = XW + E
 \]</span></p>
-<div id="9535132a" class="cell" data-execution_count="8">
+<div id="3bd50cdb" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="pres_files/figure-revealjs/cell-9-output-1.png" class="quarto-figure quarto-figure-center" width="810" height="429"></p>
+<p><img data-src="pres_files/figure-revealjs/cell-9-output-1.png" class="quarto-figure quarto-figure-center" width="823" height="429"></p>
 </figure>
 </div>
 </div>
@@ -456,7 +456,7 @@ Y = \Theta(X)W + E
 <ul>
 <li>Where we can choose <span class="math inline">\(\Theta(\cdot)\)</span> to be some nonlinear functions of X, e.g.&nbsp;polynomials</li>
 </ul>
-<div id="c5ffd1fe" class="cell" data-execution_count="9">
+<div id="aa83a130" class="cell" data-execution_count="9">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -467,7 +467,7 @@ Y = \Theta(X)W + E
 </div>
 </div>
 <div class="fragment only-center" data-fragment-index="3">
-<div id="928689e9" class="cell" data-execution_count="10">
+<div id="9404a4f6" class="cell" data-execution_count="10">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -493,7 +493,7 @@ y_k &amp; y_{k+1} &amp; \ldots &amp; y_{T-1}\\
 \end{bmatrix}
 \]</span></li>
 </ul>
-<div id="d26f2b8e" class="cell" data-execution_count="11">
+<div id="0dd2d8ad" class="cell" data-execution_count="11">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -546,7 +546,7 @@ b_1 \\ \vdots \\ b_l
 </ul>
 </div>
 <div class="fragment">
-<div id="89fa5702" class="cell" data-execution_count="12">
+<div id="6fc17172" class="cell" data-execution_count="12">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href=""></a>wn <span class="op">=</span> <span class="dv">30</span></span>
@@ -579,7 +579,7 @@ b_1 \\ \vdots \\ b_l
 </div>
 </div>
 </div>
-<div id="2495a370" class="cell" data-execution_count="13">
+<div id="69eaf005" class="cell" data-execution_count="13">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href=""></a>H <span class="op">=</span> jnp.stack([y[:<span class="op">-</span><span class="dv">2</span>], y[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>], u(t[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>]).squeeze()], axis<span class="op">=</span><span class="dv">1</span>)</span>
@@ -588,7 +588,7 @@ b_1 \\ \vdots \\ b_l
 <span id="cb2-4"><a href=""></a>alpha <span class="op">=</span> jnp.linalg.pinv(H) <span class="op">@</span> target</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="556270a7" class="cell" data-execution_count="14">
+<div id="9b7a48ff" class="cell" data-execution_count="14">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href=""></a>plt.figure()</span>
@@ -618,7 +618,7 @@ b_1 \\ \vdots \\ b_l
 </div>
 </div>
 </div>
-<div id="d8720f44" class="cell" data-execution_count="15">
+<div id="96d3025b" class="cell" data-execution_count="15">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href=""></a><span class="kw">def</span> _sim_step(carry, xs):</span>
@@ -657,20 +657,78 @@ b_1 \\ \vdots \\ b_l
 <section id="polynomial-narx" class="slide level2">
 <h2>Polynomial NARX</h2>
 <ul>
-<li>That was just a linear system.</li>
+<li>That approach will work for linear cases (or nonlinear models we can approximate linearly)</li>
+<li>Let’s consider a nonlinear system….</li>
 </ul>
-<div id="0648b2ca" class="cell" data-execution_count="16">
+<div id="7d499e61" class="cell" data-execution_count="16">
 <div class="cell-output cell-output-display">
-<div>
+<div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="pres_files/figure-revealjs/cell-17-output-1.png" width="822" height="411"></p>
+<p><img data-src="pres_files/figure-revealjs/cell-17-output-1.png" class="quarto-figure quarto-figure-center" width="389" height="389"></p>
 </figure>
 </div>
 </div>
+</div>
+<ul>
+<li>We will do the same thing but say <span class="math display">\[
+\mathbf{y}_{+} = \Theta(H)\\ \mathbf{w}
+\]</span> where <span class="math inline">\(\Theta\)</span> is applying some known nonlinear function to the columns of <span class="math inline">\(H\)</span>, e.g.&nbsp;polynomials.</li>
+</ul>
+<div id="1d56348b" class="cell" data-execution_count="17">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href=""></a><span class="kw">def</span> poly_basis(X, k<span class="op">=</span><span class="dv">3</span>):</span>
+<span id="cb5-2"><a href=""></a>    Xnew <span class="op">=</span> np.hstack([x[:, <span class="va">None</span>] <span class="op">**</span> jnp.arange(<span class="dv">1</span>, k)[<span class="va">None</span>] <span class="cf">for</span> x <span class="kw">in</span> X.T])</span>
+<span id="cb5-3"><a href=""></a>    <span class="cf">return</span> np.hstack([Xnew, np.ones_like(Xnew[:, <span class="dv">0</span>])[:, <span class="va">None</span>]])</span>
+<span id="cb5-4"><a href=""></a></span>
+<span id="cb5-5"><a href=""></a></span>
+<span id="cb5-6"><a href=""></a><span class="co"># Hy = block_hankel(sol.ys[:-1, 0][None], 3)</span></span>
+<span id="cb5-7"><a href=""></a><span class="co"># Hu = block_hankel(u(t)[:-1][None], 5)</span></span>
+<span id="cb5-8"><a href=""></a><span class="co"># H = np.hstack((Hy.T, Hu.T))</span></span>
+<span id="cb5-9"><a href=""></a>Phi <span class="op">=</span> poly_basis(jnp.stack((sol.ys[:<span class="op">-</span><span class="dv">2</span>, <span class="dv">0</span>], sol.ys[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>], u(t[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>])), axis<span class="op">=</span><span class="dv">1</span>), k<span class="op">=</span><span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div id="2dd81f5f" class="cell" data-execution_count="18">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href=""></a>fig <span class="op">=</span> plt.figure(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">3</span>))</span>
+<span id="cb6-2"><a href=""></a>ax <span class="op">=</span> fig.subplots(<span class="dv">1</span>, Phi.shape[<span class="dv">1</span>])</span>
+<span id="cb6-3"><a href=""></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(Phi.shape[<span class="dv">1</span>]):</span>
+<span id="cb6-4"><a href=""></a>    ax[i].plot(Phi[:, i], sol.ts[<span class="dv">2</span>:])</span>
+<span id="cb6-5"><a href=""></a>    ax[i].set_title(<span class="ss">f"Phi_</span><span class="sc">{</span>i <span class="op">+</span> <span class="dv">1</span><span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb6-6"><a href=""></a>ax[<span class="dv">0</span>].set_ylabel(<span class="st">"Phi"</span>)</span>
+<span id="cb6-7"><a href=""></a>plt.tight_layout()</span>
+<span id="cb6-8"><a href=""></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><img data-src="pres_files/figure-revealjs/cell-17-output-2.png" width="414" height="391"></p>
+<p><img data-src="pres_files/figure-revealjs/cell-19-output-1.png" width="951" height="278"></p>
+</figure>
+</div>
+</div>
+</div>
+<div id="2aa47ea2" class="cell" data-execution_count="19">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href=""></a>alpha <span class="op">=</span> np.linalg.pinv(Phi) <span class="op">@</span> sol.ys[<span class="dv">2</span>:, <span class="dv">0</span>]</span>
+<span id="cb7-2"><a href=""></a></span>
+<span id="cb7-3"><a href=""></a>plt.figure()</span>
+<span id="cb7-4"><a href=""></a>plt.plot(Phi <span class="op">@</span> alpha)</span>
+<span id="cb7-5"><a href=""></a>plt.plot(sol.ys[<span class="dv">2</span>:, <span class="dv">0</span>])</span>
+<span id="cb7-6"><a href=""></a></span>
+<span id="cb7-7"><a href=""></a><span class="co"># errs = []</span></span>
+<span id="cb7-8"><a href=""></a><span class="co"># for k in range(10):</span></span>
+<span id="cb7-9"><a href=""></a><span class="co">#     Phi = poly_basis(</span></span>
+<span id="cb7-10"><a href=""></a><span class="co">#         jnp.stack((sol.ys[:-2, 0], sol.ys[1:-1, 0], u(t[1:-1])), axis=1), k=k+2</span></span>
+<span id="cb7-11"><a href=""></a><span class="co">#     )</span></span>
+<span id="cb7-12"><a href=""></a><span class="co">#     alpha = np.linalg.pinv(Phi) @ sol.ys[2:, 0]</span></span>
+<span id="cb7-13"><a href=""></a><span class="co">#     errs.append(np.linalg.norm(sol.ys[2:, 0] - Phi @ alpha))</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="pres_files/figure-revealjs/cell-20-output-1.png" width="822" height="411"></p>
 </figure>
 </div>
 </div>
@@ -687,33 +745,21 @@ b_1 \\ \vdots \\ b_l
 </section>
 <section id="a-side-note-on-dmdkoopmania" class="slide level2">
 <h2>A side note on DMD/Koopmania</h2>
-<!-- Neural network options - Max, (1hr) -->
-</section></section>
-<section>
-<section id="neural-networks-tim" class="title-slide slide level1 center">
-<h1>Neural networks (Tim)</h1>
+<!-- Neural network options - Max, (1hr)
 
-</section>
-<section id="beyond-narx---recurrent-structures" class="slide level2">
-<h2>Beyond NARX - recurrent structures</h2>
-</section>
-<section id="operator-learning" class="slide level2">
-<h2>Operator learning</h2>
-</section>
-<section id="transformers-etc." class="slide level2">
-<h2>Transformers etc.</h2>
-<ul>
-<li>Do we believe that transformers can generalise across dynamics?</li>
-</ul>
-</section>
-<section id="neural-ode-type-models" class="slide level2">
-<h2>Neural ODE type models</h2>
-</section>
-<section id="an-aside-on-pinns" class="slide level2">
-<h2>An aside on PINNs</h2>
-<ul>
-<li>…they can get in the BINNs</li>
-</ul>
+# Neural networks (Tim)
+
+## Beyond NARX - recurrent structures
+
+## Operator learning
+
+## Transformers etc.
+- Do we believe that transformers can generalise across dynamics?
+
+## Neural ODE type models
+
+## An aside on PINNs
+- ...they can get in the BINNs -->
 <!-- SINDy et al. - Max, (1hr) -->
 </section></section>
 <section>

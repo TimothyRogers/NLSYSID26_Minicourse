@@ -28,6 +28,7 @@ Introduction to NLSI
 
 # Introduction (Tim + Max)
 ```{python}
+
 # Imports!!!
 from jax import numpy as jnp
 from jax.lax import scan
@@ -39,7 +40,7 @@ import numpy as np
 import nonlinear_benchmarks as nlb
 import matplotlib.pyplot as plt
 
-from utils import multisine, van_loan, sim_linear_osc, sim_duffing, Duffing
+from utils import multisine, van_loan, sim_linear_osc, sim_duffing, Duffing, block_hankel
 ```
 
 ## Structure of the mini-course
@@ -285,6 +286,7 @@ plt.plot(x, y, ".", label="y = f(x) + e")
 plt.xlabel("x")
 plt.ylabel("y")
 plt.legend()
+plt.show()
 ```
 :::
 
@@ -305,6 +307,7 @@ plt.plot(x, X @ w_ols, "--", label="Least Sqaures")
 plt.xlabel("x")
 plt.ylabel("y")
 plt.legend()
+plt.show()
 ```
 :::
 
@@ -327,6 +330,7 @@ for i in range(6):
     ax[i].set_title(f"W_{i + 1}")
 ax[0].set_ylabel("x")
 plt.tight_layout()
+plt.show()
 ```
 ::: 
 
@@ -529,23 +533,94 @@ plt.show()
 
 ## Polynomial NARX
 
-- That was just a linear system. 
+- That approach will work for linear cases (or nonlinear models we can approximate linearly)
+- Let's consider a nonlinear system....
 ```{python}
+# |fig-align: center
 t = jnp.linspace(0, 3, 3001)
 props = Duffing(1.0, 20.0, 1e4, 1e9)
 _, prng = split(prng)
-u = lambda tt: 5000.0 * multisine(prng, 1, 500, 1001)(tt)
+u = lambda tt: 10000.0 * multisine(prng, 1, 500, 1001)(tt)
 sol = sim_duffing(t, props, u)
-fig = plt.figure()
-plt.plot(sol.ts, sol.ys[:, 0])
-plt.show()
 
-yddot = (u(sol.ts)-props.k*sol.ys[:,0]-props.c*sol.ys[:,1]-props.k3*sol.ys[:,0]**3)
+# fig = plt.figure()
+# plt.plot(sol.ts, sol.ys[:, 0])
+# plt.show()
+
+yddot = (
+    u(sol.ts)
+    - props.k * sol.ys[:, 0]
+    - props.c * sol.ys[:, 1]
+    - props.k3 * sol.ys[:, 0] ** 3
+)
 
 fig = plt.figure()
 ax = fig.add_subplot(projection="3d")
-ax.scatter(sol.ys[:,0], sol.ys[:,1],yddot)
+# ax.scatter(sol.ys[:, 0], sol.ys[:, 1], yddot)
+ax.scatter(sol.ys[:-2, 0], sol.ys[1:-1, 0], sol.ys[2:, 0])
+ax.view_init(-33, -1, 0)
+ax.set_xlabel("y_{t-1}")
+ax.set_ylabel("y_{t}")
+ax.set_zlabel("y_{t+1}")
+plt.show()
 ```
+- We will do the same thing but say
+$$
+\mathbf{y}_{+} = \Theta(H)\\ \mathbf{w}
+$$
+where $\Theta$ is applying some known nonlinear function to the columns of $H$, e.g. polynomials.
+
+```{python}
+# |echo: true
+# |code-fold: show
+
+
+def poly_basis(X, k=3):
+    Xnew = np.hstack([x[:, None] ** jnp.arange(1, k)[None] for x in X.T])
+    return np.hstack([Xnew, np.ones_like(Xnew[:, 0])[:, None]])
+
+
+# Hy = block_hankel(sol.ys[:-1, 0][None], 3)
+# Hu = block_hankel(u(t)[:-1][None], 5)
+# H = np.hstack((Hy.T, Hu.T))
+Phi = poly_basis(jnp.stack((sol.ys[:-2, 0], sol.ys[1:-1, 0], u(t[1:-1])), axis=1), k=4)
+```
+
+
+```{python}
+# |echo: true
+# |code-fold: true
+
+
+fig = plt.figure(figsize=(10, 3))
+ax = fig.subplots(1, Phi.shape[1])
+for i in range(Phi.shape[1]):
+    ax[i].plot(Phi[:, i], sol.ts[2:])
+    ax[i].set_title(f"Phi_{i + 1}")
+ax[0].set_ylabel("Phi")
+plt.tight_layout()
+plt.show()
+```
+
+```{python}
+# |echo: true
+# |code-fold: show
+
+alpha = np.linalg.pinv(Phi) @ sol.ys[2:, 0]
+
+plt.figure()
+plt.plot(Phi @ alpha)
+plt.plot(sol.ys[2:, 0])
+
+# errs = []
+# for k in range(10):
+#     Phi = poly_basis(
+#         jnp.stack((sol.ys[:-2, 0], sol.ys[1:-1, 0], u(t[1:-1])), axis=1), k=k+2
+#     )
+#     alpha = np.linalg.pinv(Phi) @ sol.ys[2:, 0]
+#     errs.append(np.linalg.norm(sol.ys[2:, 0] - Phi @ alpha))
+```
+
 
 ## NN NARX
 
@@ -556,7 +631,7 @@ ax.scatter(sol.ys[:,0], sol.ys[:,1],yddot)
 ## A side note on DMD/Koopmania
 
 
-<!-- Neural network options - Max, (1hr) -->
+<!-- Neural network options - Max, (1hr)
 
 # Neural networks (Tim)
 
@@ -570,7 +645,7 @@ ax.scatter(sol.ys[:,0], sol.ys[:,1],yddot)
 ## Neural ODE type models
 
 ## An aside on PINNs
-- ...they can get in the BINNs
+- ...they can get in the BINNs -->
 
 
 <!-- SINDy et al. - Max, (1hr) -->
