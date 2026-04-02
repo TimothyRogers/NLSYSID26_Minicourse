@@ -48,6 +48,7 @@ from utils import (
     Duffing,
     block_hankel,
     multinomial,
+    monomials,
 )
 ```
 
@@ -566,6 +567,17 @@ fig = plt.figure()
 ax = fig.add_subplot(projection="3d")
 # ax.scatter(sol.ys[:, 0], sol.ys[:, 1], yddot)
 # ax.scatter(sol.ys[:-2, 0], sol.ys[1:-1, 0], sol.ys[2:, 0])
+ax.scatter(sol.ys[:,0], sol.ys[:,1], yddot)
+ax.view_init(-33, -1, 0)
+ax.set_xlabel("disp")
+ax.set_ylabel("vel")
+ax.set_zlabel("acc")
+plt.show()
+
+fig = plt.figure()
+ax = fig.add_subplot(projection="3d")
+# ax.scatter(sol.ys[:, 0], sol.ys[:, 1], yddot)
+# ax.scatter(sol.ys[:-2, 0], sol.ys[1:-1, 0], sol.ys[2:, 0])
 ax.scatter(yddot[:-2], yddot[1:-1],yddot[2:])
 ax.view_init(-33, -1, 0)
 ax.set_xlabel("y_{t-1}")
@@ -583,9 +595,9 @@ where $\Theta$ is applying some known nonlinear function to the columns of $H$, 
 # |echo: true
 # |code-fold: show
 
-lags = 5
+lags = 2
 order = 3
-observed = sol.ys[:,0]
+observed = sol.ys[:, 0]
 # Hy = block_hankel(sol.ys[:-1, 0][None], lags)
 Hy = block_hankel(observed[:-1][None], lags)
 Hu = block_hankel(u(t)[:-1][None], lags)
@@ -614,8 +626,11 @@ plt.plot(Phi @ alpha)
 plt.show()
 # plt.plot(sol.ys[lags:, 0])
 
+```
+
+```{python}
 # print(f"Error: {jnp.sum((sol.ys[lags:,0]-Phi@alpha)**2)}")
-print(f"Error: {nmse(target, Phi@alpha)}")
+print(f"Error: {nmse(target, Phi@alpha)} %")
 
 ```
 
@@ -626,8 +641,6 @@ def _sim_step(carry, xs):
     x = jnp.concatenate((carry, xs))[None]
     phi = monomials(x, order)
     yp = phi @ alpha
-    print(carry[1:].shape)
-    print(yp.shape)
     return jnp.concatenate([carry[1:], yp]), yp
 
 
@@ -638,12 +651,13 @@ plt.plot(ysim)
 plt.plot(target)
 plt.show()
 
-print(f"Error:{nmse(target, ysim)}")
+print(f"Error:{nmse(target, ysim)} %")
 ```
 
 
-
 ## NN NARX
+
+
 
 ## GP-NARX
 
