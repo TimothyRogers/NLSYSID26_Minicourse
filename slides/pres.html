@@ -270,7 +270,7 @@ Introduction to NLSI
 <li>Overview of some systems</li>
 <li>The nonlinear benchmark data loader (thanks to Gerben!)</li>
 </ul>
-<div id="3c45966c" class="cell" data-execution_count="2">
+<div id="7b216637" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -293,7 +293,7 @@ Introduction to NLSI
 <li>…but we observed sequences of values <span class="math inline">\(\{y_t=g(x_t)\}_{t=1}^T\)</span></li>
 </ul>
 <div class="fragment only-center" data-fragment-index="0">
-<div id="e463d4ab" class="cell" data-execution_count="3">
+<div id="30cfbdad" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -309,7 +309,7 @@ Introduction to NLSI
 </ul>
 </div>
 <div class="fragment only-center" data-fragment-index="2">
-<div id="3419f4bc" class="cell" data-execution_count="4">
+<div id="7f0fdf5a" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -366,7 +366,7 @@ x_{t+1} = \frac{2\Delta_t^2 F_t - (2k\Delta_t^2 - 4m)x_t - (2m - c\Delta_t)x_{t-
 <ul>
 <li>FIR takes a different approach where we try to learn the impulse response</li>
 </ul>
-<div id="1aaf3298" class="cell" data-execution_count="5">
+<div id="c85c882f" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -425,7 +425,7 @@ x_{t+1} = \frac{2\Delta_t^2 F_t - (2k\Delta_t^2 - 4m)x_t - (2m - c\Delta_t)x_{t-
 <p><span class="math display">\[
 Y = XW + E
 \]</span></p>
-<div id="ee841336" class="cell" data-execution_count="7">
+<div id="57b418f3" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -439,7 +439,7 @@ Y = XW + E
 <p><span class="math display">\[
 Y = XW + E
 \]</span></p>
-<div id="304c7acf" class="cell" data-execution_count="8">
+<div id="1f053390" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -456,7 +456,7 @@ Y = \Theta(X)W + E
 <ul>
 <li>Where we can choose <span class="math inline">\(\Theta(\cdot)\)</span> to be some nonlinear functions of X, e.g.&nbsp;polynomials</li>
 </ul>
-<div id="ce760222" class="cell" data-execution_count="9">
+<div id="a8f3aba6" class="cell" data-execution_count="9">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -467,7 +467,7 @@ Y = \Theta(X)W + E
 </div>
 </div>
 <div class="fragment only-center" data-fragment-index="3">
-<div id="d806902e" class="cell" data-execution_count="10">
+<div id="6a51ca1b" class="cell" data-execution_count="10">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -493,7 +493,7 @@ y_k &amp; y_{k+1} &amp; \ldots &amp; y_{T-1}\\
 \end{bmatrix}
 \]</span></li>
 </ul>
-<div id="9b52c0fe" class="cell" data-execution_count="11">
+<div id="7ff090c4" class="cell" data-execution_count="11">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -546,7 +546,7 @@ b_1 \\ \vdots \\ b_l
 </ul>
 </div>
 <div class="fragment">
-<div id="8bda30e8" class="cell" data-execution_count="12">
+<div id="7b466492" class="cell" data-execution_count="12">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href=""></a>wn <span class="op">=</span> <span class="dv">30</span></span>
@@ -579,7 +579,7 @@ b_1 \\ \vdots \\ b_l
 </div>
 </div>
 </div>
-<div id="57e1f1c6" class="cell" data-execution_count="13">
+<div id="99450981" class="cell" data-execution_count="13">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href=""></a>H <span class="op">=</span> jnp.stack([y[:<span class="op">-</span><span class="dv">2</span>], y[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>], u(t[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>]).squeeze()], axis<span class="op">=</span><span class="dv">1</span>)</span>
@@ -588,7 +588,7 @@ b_1 \\ \vdots \\ b_l
 <span id="cb2-4"><a href=""></a>alpha <span class="op">=</span> jnp.linalg.pinv(H) <span class="op">@</span> target</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="8e8c5e11" class="cell" data-execution_count="14">
+<div id="3f61bb1d" class="cell" data-execution_count="14">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href=""></a>plt.figure()</span>
@@ -618,7 +618,7 @@ b_1 \\ \vdots \\ b_l
 </div>
 </div>
 </div>
-<div id="46c617da" class="cell" data-execution_count="15">
+<div id="4d904911" class="cell" data-execution_count="15">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href=""></a><span class="kw">def</span> _sim_step(carry, xs):</span>
@@ -660,7 +660,7 @@ b_1 \\ \vdots \\ b_l
 <li>That approach will work for linear cases (or nonlinear models we can approximate linearly)</li>
 <li>Let’s consider a nonlinear system….</li>
 </ul>
-<div id="bea42995" class="cell" data-execution_count="16">
+<div id="80dfb539" class="cell" data-execution_count="16">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -681,7 +681,7 @@ b_1 \\ \vdots \\ b_l
 \mathbf{y}_{+} = \Theta(H)\\ \mathbf{w}
 \]</span> where <span class="math inline">\(\Theta\)</span> is applying some known nonlinear function to the columns of <span class="math inline">\(H\)</span>, e.g.&nbsp;polynomials.</li>
 </ul>
-<div id="e7dd1814" class="cell" data-execution_count="17">
+<div id="3aa76c0f" class="cell" data-execution_count="17">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href=""></a>lags <span class="op">=</span> <span class="dv">2</span></span>
@@ -697,7 +697,7 @@ b_1 \\ \vdots \\ b_l
 <span id="cb5-11"><a href=""></a>target <span class="op">=</span> observed[lags:]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="ee17bb5d" class="cell" data-execution_count="18">
+<div id="7e683e23" class="cell" data-execution_count="18">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href=""></a><span class="kw">def</span> nmse(y, yp):</span>
@@ -720,12 +720,12 @@ b_1 \\ \vdots \\ b_l
 </div>
 </div>
 </div>
-<div id="d9215aa1" class="cell" data-execution_count="19">
+<div id="5dfe0365" class="cell" data-execution_count="19">
 <div class="cell-output cell-output-stdout">
 <pre><code>Error: 0.0018325524870306253 %</code></pre>
 </div>
 </div>
-<div id="e97011cf" class="cell" data-execution_count="20">
+<div id="b7affce6" class="cell" data-execution_count="20">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
