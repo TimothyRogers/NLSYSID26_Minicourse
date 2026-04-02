@@ -270,7 +270,7 @@ Introduction to NLSI
 <li>Overview of some systems</li>
 <li>The nonlinear benchmark data loader (thanks to Gerben!)</li>
 </ul>
-<div id="24ab6519" class="cell" data-execution_count="2">
+<div id="3c45966c" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -293,7 +293,7 @@ Introduction to NLSI
 <li>…but we observed sequences of values <span class="math inline">\(\{y_t=g(x_t)\}_{t=1}^T\)</span></li>
 </ul>
 <div class="fragment only-center" data-fragment-index="0">
-<div id="1421a33f" class="cell" data-execution_count="3">
+<div id="e463d4ab" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -309,7 +309,7 @@ Introduction to NLSI
 </ul>
 </div>
 <div class="fragment only-center" data-fragment-index="2">
-<div id="4cc94476" class="cell" data-execution_count="4">
+<div id="3419f4bc" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -366,7 +366,7 @@ x_{t+1} = \frac{2\Delta_t^2 F_t - (2k\Delta_t^2 - 4m)x_t - (2m - c\Delta_t)x_{t-
 <ul>
 <li>FIR takes a different approach where we try to learn the impulse response</li>
 </ul>
-<div id="e9d7b722" class="cell" data-execution_count="5">
+<div id="1aaf3298" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -425,7 +425,7 @@ x_{t+1} = \frac{2\Delta_t^2 F_t - (2k\Delta_t^2 - 4m)x_t - (2m - c\Delta_t)x_{t-
 <p><span class="math display">\[
 Y = XW + E
 \]</span></p>
-<div id="7678ea86" class="cell" data-execution_count="7">
+<div id="ee841336" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -439,7 +439,7 @@ Y = XW + E
 <p><span class="math display">\[
 Y = XW + E
 \]</span></p>
-<div id="1760733b" class="cell" data-execution_count="8">
+<div id="304c7acf" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -456,7 +456,7 @@ Y = \Theta(X)W + E
 <ul>
 <li>Where we can choose <span class="math inline">\(\Theta(\cdot)\)</span> to be some nonlinear functions of X, e.g.&nbsp;polynomials</li>
 </ul>
-<div id="0639bfe1" class="cell" data-execution_count="9">
+<div id="ce760222" class="cell" data-execution_count="9">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -467,7 +467,7 @@ Y = \Theta(X)W + E
 </div>
 </div>
 <div class="fragment only-center" data-fragment-index="3">
-<div id="30a94df1" class="cell" data-execution_count="10">
+<div id="d806902e" class="cell" data-execution_count="10">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -493,7 +493,7 @@ y_k &amp; y_{k+1} &amp; \ldots &amp; y_{T-1}\\
 \end{bmatrix}
 \]</span></li>
 </ul>
-<div id="4b1bbd8a" class="cell" data-execution_count="11">
+<div id="9b52c0fe" class="cell" data-execution_count="11">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -546,7 +546,7 @@ b_1 \\ \vdots \\ b_l
 </ul>
 </div>
 <div class="fragment">
-<div id="bddcba43" class="cell" data-execution_count="12">
+<div id="8bda30e8" class="cell" data-execution_count="12">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href=""></a>wn <span class="op">=</span> <span class="dv">30</span></span>
@@ -579,7 +579,7 @@ b_1 \\ \vdots \\ b_l
 </div>
 </div>
 </div>
-<div id="bc199b80" class="cell" data-execution_count="13">
+<div id="57e1f1c6" class="cell" data-execution_count="13">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href=""></a>H <span class="op">=</span> jnp.stack([y[:<span class="op">-</span><span class="dv">2</span>], y[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>], u(t[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>]).squeeze()], axis<span class="op">=</span><span class="dv">1</span>)</span>
@@ -588,7 +588,7 @@ b_1 \\ \vdots \\ b_l
 <span id="cb2-4"><a href=""></a>alpha <span class="op">=</span> jnp.linalg.pinv(H) <span class="op">@</span> target</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="6d328aa8" class="cell" data-execution_count="14">
+<div id="8e8c5e11" class="cell" data-execution_count="14">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href=""></a>plt.figure()</span>
@@ -618,7 +618,7 @@ b_1 \\ \vdots \\ b_l
 </div>
 </div>
 </div>
-<div id="927b8069" class="cell" data-execution_count="15">
+<div id="46c617da" class="cell" data-execution_count="15">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href=""></a><span class="kw">def</span> _sim_step(carry, xs):</span>
@@ -660,11 +660,18 @@ b_1 \\ \vdots \\ b_l
 <li>That approach will work for linear cases (or nonlinear models we can approximate linearly)</li>
 <li>Let’s consider a nonlinear system….</li>
 </ul>
-<div id="7ad3d73f" class="cell" data-execution_count="16">
+<div id="bea42995" class="cell" data-execution_count="16">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
 <p><img data-src="pres_files/figure-revealjs/cell-17-output-1.png" class="quarto-figure quarto-figure-center" width="389" height="389"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="pres_files/figure-revealjs/cell-17-output-2.png" class="quarto-figure quarto-figure-center" width="389" height="389"></p>
 </figure>
 </div>
 </div>
@@ -674,63 +681,60 @@ b_1 \\ \vdots \\ b_l
 \mathbf{y}_{+} = \Theta(H)\\ \mathbf{w}
 \]</span> where <span class="math inline">\(\Theta\)</span> is applying some known nonlinear function to the columns of <span class="math inline">\(H\)</span>, e.g.&nbsp;polynomials.</li>
 </ul>
-<div id="f947911e" class="cell" data-execution_count="17">
+<div id="e7dd1814" class="cell" data-execution_count="17">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href=""></a><span class="kw">def</span> poly_basis(X, k<span class="op">=</span><span class="dv">3</span>):</span>
-<span id="cb5-2"><a href=""></a>    Xnew <span class="op">=</span> np.hstack([x[:, <span class="va">None</span>] <span class="op">**</span> jnp.arange(<span class="dv">1</span>, k)[<span class="va">None</span>] <span class="cf">for</span> x <span class="kw">in</span> X.T])</span>
-<span id="cb5-3"><a href=""></a>    <span class="cf">return</span> np.hstack([Xnew, np.ones_like(Xnew[:, <span class="dv">0</span>])[:, <span class="va">None</span>]])</span>
-<span id="cb5-4"><a href=""></a></span>
-<span id="cb5-5"><a href=""></a></span>
-<span id="cb5-6"><a href=""></a><span class="co"># Hy = block_hankel(sol.ys[:-1, 0][None], 3)</span></span>
-<span id="cb5-7"><a href=""></a><span class="co"># Hu = block_hankel(u(t)[:-1][None], 5)</span></span>
-<span id="cb5-8"><a href=""></a><span class="co"># H = np.hstack((Hy.T, Hu.T))</span></span>
-<span id="cb5-9"><a href=""></a>Phi <span class="op">=</span> poly_basis(jnp.stack((sol.ys[:<span class="op">-</span><span class="dv">2</span>, <span class="dv">0</span>], sol.ys[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>], u(t[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>])), axis<span class="op">=</span><span class="dv">1</span>), k<span class="op">=</span><span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href=""></a>lags <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb5-2"><a href=""></a>order <span class="op">=</span> <span class="dv">3</span></span>
+<span id="cb5-3"><a href=""></a>observed <span class="op">=</span> sol.ys[:, <span class="dv">0</span>]</span>
+<span id="cb5-4"><a href=""></a><span class="co"># Hy = block_hankel(sol.ys[:-1, 0][None], lags)</span></span>
+<span id="cb5-5"><a href=""></a>Hy <span class="op">=</span> block_hankel(observed[:<span class="op">-</span><span class="dv">1</span>][<span class="va">None</span>], lags)</span>
+<span id="cb5-6"><a href=""></a>Hu <span class="op">=</span> block_hankel(u(t)[:<span class="op">-</span><span class="dv">1</span>][<span class="va">None</span>], lags)</span>
+<span id="cb5-7"><a href=""></a>H <span class="op">=</span> np.hstack((Hy.T, Hu.T))</span>
+<span id="cb5-8"><a href=""></a></span>
+<span id="cb5-9"><a href=""></a>Phi <span class="op">=</span> monomials(H, order)  <span class="co"># N.B. no constant</span></span>
+<span id="cb5-10"><a href=""></a></span>
+<span id="cb5-11"><a href=""></a>target <span class="op">=</span> observed[lags:]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="3ce6aec8" class="cell" data-execution_count="18">
-<details class="code-fold">
+<div id="ee17bb5d" class="cell" data-execution_count="18">
+<details open="" class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href=""></a>fig <span class="op">=</span> plt.figure(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">3</span>))</span>
-<span id="cb6-2"><a href=""></a>ax <span class="op">=</span> fig.subplots(<span class="dv">1</span>, Phi.shape[<span class="dv">1</span>])</span>
-<span id="cb6-3"><a href=""></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(Phi.shape[<span class="dv">1</span>]):</span>
-<span id="cb6-4"><a href=""></a>    ax[i].plot(Phi[:, i], sol.ts[<span class="dv">2</span>:])</span>
-<span id="cb6-5"><a href=""></a>    ax[i].set_title(<span class="ss">f"Phi_</span><span class="sc">{</span>i <span class="op">+</span> <span class="dv">1</span><span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb6-6"><a href=""></a>ax[<span class="dv">0</span>].set_ylabel(<span class="st">"Phi"</span>)</span>
-<span id="cb6-7"><a href=""></a>plt.tight_layout()</span>
-<span id="cb6-8"><a href=""></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href=""></a><span class="kw">def</span> nmse(y, yp):</span>
+<span id="cb6-2"><a href=""></a>    <span class="cf">return</span> <span class="dv">100</span><span class="op">/</span>jnp.var(y)<span class="op">/</span>y.shape[<span class="dv">0</span>]<span class="op">*</span>jnp.<span class="bu">sum</span>((y<span class="op">-</span>yp)<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb6-3"><a href=""></a></span>
+<span id="cb6-4"><a href=""></a><span class="co"># alpha = np.linalg.pinv(Phi[:1000-lags]) @ sol.ys[lags:1000, 0]</span></span>
+<span id="cb6-5"><a href=""></a>alpha <span class="op">=</span> np.linalg.pinv(Phi[:<span class="dv">1000</span>]) <span class="op">@</span> target[:<span class="dv">1000</span>]</span>
+<span id="cb6-6"><a href=""></a></span>
+<span id="cb6-7"><a href=""></a>plt.figure()</span>
+<span id="cb6-8"><a href=""></a>plt.plot(target)</span>
+<span id="cb6-9"><a href=""></a>plt.plot(Phi <span class="op">@</span> alpha)</span>
+<span id="cb6-10"><a href=""></a>plt.show()</span>
+<span id="cb6-11"><a href=""></a><span class="co"># plt.plot(sol.ys[lags:, 0])</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><img data-src="pres_files/figure-revealjs/cell-19-output-1.png" width="951" height="278"></p>
+<p><img data-src="pres_files/figure-revealjs/cell-19-output-1.png" width="822" height="411"></p>
 </figure>
 </div>
 </div>
 </div>
-<div id="2e9c29bd" class="cell" data-execution_count="19">
-<details open="" class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href=""></a>alpha <span class="op">=</span> np.linalg.pinv(Phi) <span class="op">@</span> sol.ys[<span class="dv">2</span>:, <span class="dv">0</span>]</span>
-<span id="cb7-2"><a href=""></a></span>
-<span id="cb7-3"><a href=""></a>plt.figure()</span>
-<span id="cb7-4"><a href=""></a>plt.plot(Phi <span class="op">@</span> alpha)</span>
-<span id="cb7-5"><a href=""></a>plt.plot(sol.ys[<span class="dv">2</span>:, <span class="dv">0</span>])</span>
-<span id="cb7-6"><a href=""></a></span>
-<span id="cb7-7"><a href=""></a><span class="co"># errs = []</span></span>
-<span id="cb7-8"><a href=""></a><span class="co"># for k in range(10):</span></span>
-<span id="cb7-9"><a href=""></a><span class="co">#     Phi = poly_basis(</span></span>
-<span id="cb7-10"><a href=""></a><span class="co">#         jnp.stack((sol.ys[:-2, 0], sol.ys[1:-1, 0], u(t[1:-1])), axis=1), k=k+2</span></span>
-<span id="cb7-11"><a href=""></a><span class="co">#     )</span></span>
-<span id="cb7-12"><a href=""></a><span class="co">#     alpha = np.linalg.pinv(Phi) @ sol.ys[2:, 0]</span></span>
-<span id="cb7-13"><a href=""></a><span class="co">#     errs.append(np.linalg.norm(sol.ys[2:, 0] - Phi @ alpha))</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
+<div id="d9215aa1" class="cell" data-execution_count="19">
+<div class="cell-output cell-output-stdout">
+<pre><code>Error: 0.0018325524870306253 %</code></pre>
+</div>
+</div>
+<div id="e97011cf" class="cell" data-execution_count="20">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><img data-src="pres_files/figure-revealjs/cell-20-output-1.png" width="822" height="411"></p>
+<p><img data-src="pres_files/figure-revealjs/cell-21-output-1.png" width="822" height="411"></p>
 </figure>
 </div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Error:593626.0625 %</code></pre>
 </div>
 </div>
 </section>
