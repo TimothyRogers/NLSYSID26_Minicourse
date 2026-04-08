@@ -213,3 +213,5 @@ uv.lock
 /.quarto/
 **/*.quarto_ipynb
 scratch.py
+scratch/
+.claude

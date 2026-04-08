@@ -63,7 +63,9 @@ where $N$ is the total number of temporal points in the data and $p=\operatornam
 
 In the above, each column of $H$ corresponds to a measured input or output, shifted by one time step.
 
-This formulation allows one to express the prediction model as $y_t = \Phi(H_t)$.
+This formulation allows one to express the prediction model as,
+
+$$y_t = \Phi(H_t)$$
 
 Thus, we have transformed our NLSI into simply learning the (static) function $\Phi$.
 
@@ -215,6 +217,8 @@ $$
 
 The same idea extends to any fixed basis (Fourier, radial basis functions, etc.) and, crucially, to functions of the Hankel matrix rows $H_t$.
 
+
+Note that this approach has a caveat that 
 """
 
 rng = np.random.default_rng(1)
@@ -313,13 +317,9 @@ plt.show()
 """
 Next, lets build a Hankel matrix of our inputs and outputs.
 
-We need to decide how many lagged inputs and outputs our model should have. More lags means a
-more expressive model that can capture longer-range dynamics, but at the cost of more parameters
-and a higher risk of overfitting.
+We need to decide how many lagged inputs and outputs our model should have. More lags means a more expressive model that can capture longer-range dynamics, but at the cost of more parameters and a higher risk of overfitting.
 
-We also need to be careful about the first few time steps: if a lag reaches further back than the
-start of the data, we cannot form a complete row. The helper functions below return an offset
-`slc` — the number of initial rows to skip — so that every row of $H$ is fully populated.
+We also need to be careful about the first few time steps: if a lag reaches further back than the start of the data, we cannot form a complete row. The helper functions below return an offset `slc` — the number of initial rows to skip — so that every row of $H$ is fully populated.
 """
 
 
@@ -351,7 +351,7 @@ print(f"Least-squares prediction of  alpha: {alpha}")
 
 # %%
 
-"""
+r"""
 ### One-step-ahead vs. multi-step-ahead prediction
 
 the first step will be to evaluate the model in **one-step-ahead (OSA)** mode: at every time step we feed in the *true* lagged values of $y$ and $u$ and ask for a single prediction $\hat{y}_t$.
@@ -742,3 +742,610 @@ plt.plot(
 plt.legend()
 plt.title("Testing set")
 plt.show()
+
+
+# %%
+
+
+"""
+Earlier we saw:
+- AR models: motivation
+- AR models and least-squares
+    - least-squares recap!
+    - ARX models 
+    - Polynomial NARX models
+    - FIR models
+    - Lag selection
+    - Tutorial session 1 + competition!
+
+Now we will cover: 
+- Advanced NARX models
+    - Gaussian process NARX 
+    - MLP NARX
+    - Tutorial session 2 + competition!
+"""
+
+
+"""
+# Advanced NARX models
+
+Recall that for NARX models we have a prediciton equation in the form,
+
+$$y_t = \Phi(H_t)$$
+
+So far we have used linear (using OLS) and polynomials to represent the nonlinear static function $\Phi$. 
+
+In this section we will consider two more 'advanced' approaches.
+
+## Gaussian process NARX models
+
+Another common choice for the nonlinearity in NARX models is to use a Gaussian process (GP) model. GPs offer flexible kernel regression and quantification of uncertainty with few hyperparameters.
+
+The nonlinearity is therefore a probabilistic quantity given by,
+
+$$
+\Phi(H) \sim \mathcal{GP}\left(m(H),\, k(H, H')\right)
+$$
+
+The GP is entirely parametrised by the kernel function $K$ and the mean function $m$. In this study, GP NARX models are constructed with a squared-exponential kernel and zero-mean function.
+
+Training GPs requires the specification of several kernel hyperparameters $\theta_K = \{\sigma_n^2, \sigma_f^2, \ell\}$.
+
+By convention, these are optimised by minimisation of the negative-log marginal-likelihood (NLML) with respect to the training data.
+
+For a zero-mean GP (the only type we will consider on this course), the NLML is given by,
+
+$$
+- \log p(\mathbf{y} \mid \theta_K) = \frac12 \mathbf{y}^T\Sigma^{-1}\mathbf{y} + \frac12 \log |\Sigma| + \frac{N}{2}\log 2\pi
+$$
+
+with $\Sigma = K(H, H) + \sigma^2_n I$, for the proposed noise variance term $\sigma_n^2$.
+
+### Prediction
+
+Once the hyperparameters are fixed, the GP gives a closed-form predictive distribution for a
+new test point $H_*$,
+
+$$
+p(y_* \mid H_*, H, \mathbf{y}) = \mathcal{N}(\mu_*, \sigma^2_*)
+$$
+
+with predictive mean and variance,
+
+$$
+\mu_* = K(H_*, H)\,\Sigma^{-1}\mathbf{y}
+$$
+
+$$
+\sigma^2_* = K(H_*, H_*) - K(H_*, H)\,\Sigma^{-1}\,K(H, H_*)
+$$
+
+This means the GP not only gives a point prediction but also a calibrated uncertainty estimate!
+
+"""
+from sklearn.gaussian_process import GaussianProcessRegressor
+from sklearn.gaussian_process.kernels import RBF, WhiteKernel, ConstantKernel
+from sklearn.preprocessing import StandardScaler, MinMaxScaler
+from sklearn.gaussian_process.kernels import Matern, ExpSineSquared
+
+#%%
+
+"""
+### Choice of kernel
+
+The kernel (covariance function) is the core modelling choice in a GP — it encodes your prior beliefs about the structure of the unknown function before seeing any data.
+
+Common kernels and what they express:
+
+| Kernel | Prior belief |
+|--------|-------------|
+| Squared-exponential (SE / RBF) | Infinitely smooth, stationary |
+| Matérn 5/2 | Twice differentiable, less smooth than SE |
+| Matérn 3/2 | Once differentiable — good for physical signals with occasional sharp changes |
+| Periodic | Strictly periodic with a fixed period |
+| Linear (Dot product) | Linear functions through the origin |
+
+Kernels can also be combined to represent more structured belief:
+- sum: $k_1 + k_2$: function is a superposition of two independent components (e.g. smooth trend + periodic oscillation)
+- product: $k_1 \times k_2$: one kernel modulates the other (e.g. locally periodic)
+
+The code below shows five prior samples from each kernel so you can see the qualitative difference in function shape.
+"""
+
+
+rng_k = np.random.default_rng(1)
+X_k   = np.linspace(0, 2 * np.pi, 300)[:, None]
+
+kernels = {
+    "SE (RBF)":      RBF(length_scale=1.0),
+    "Matérn 5/2":    Matern(length_scale=1.0, nu=2.5),
+    "Matérn 3/2":    Matern(length_scale=1.0, nu=1.5),
+    "Periodic":      ExpSineSquared(length_scale=1.0, periodicity=np.pi),
+    "SE + Periodic": RBF(length_scale=2.0) + ExpSineSquared(length_scale=1.0, periodicity=np.pi),
+}
+
+fig, axes = plt.subplots(1, len(kernels), figsize=(14, 3), sharey=True)
+for ax, (name, k) in zip(axes, kernels.items()):
+    K = k(X_k) + 1e-9 * np.eye(len(X_k))
+    for s in rng_k.multivariate_normal(np.zeros(len(X_k)), K, size=5):
+        ax.plot(X_k, s, lw=1)
+    ax.set_title(name, fontsize=9)
+    ax.set_xlabel("$x$")
+axes[0].set_ylabel("$f(x)$")
+fig.suptitle("GP prior samples from different kernels")
+plt.tight_layout()
+plt.show()
+
+"""
+### Effect of Hyperparameters
+
+Before fitting, lets build intuition for what the SE kernel hyperparameters control by drawing sample functions directly from the GP before it has seen any data.
+
+The squared exponential kernel is:
+
+$$
+k(x, x') = \sigma_f^2 \exp\!\left(-\frac{(x-x')^2}{2\ell^2}\right)
+$$
+
+This kernel function has two hyperparameters:
+- $\ell$ (length-scale): controls smoothness — small $\ell$ gives rapidly varying functions, large $\ell$ gives slowly varying ones.
+- $\sigma_f$ (signal std): controls amplitude — scales how far functions deviate from the mean.
+- $\sigma_n$ (noise std): observation noise — doesn't appear in the prior over functions, so it has no effect on the samples below. Its effect is visible in the fitting demo: a small $\sigma_n$ forces the posterior to interpolate the data closely, while a large $\sigma_n$ allows it to smooth through the observations.
+"""
+
+rng_prior = np.random.default_rng(0)
+X_prior = np.linspace(0, 2 * np.pi, 200)[:, None]
+
+# --- Vary length-scale (σ_f = 1 fixed) ---
+fig, axes = plt.subplots(1, 3, figsize=(11, 3), sharey=True)
+for ax, ll in zip(axes, [0.3, 1.0, 3.0]):
+    K = RBF(length_scale=ll)(X_prior) + 1e-9 * np.eye(len(X_prior))
+    for s in rng_prior.multivariate_normal(np.zeros(len(X_prior)), K, size=5):
+        ax.plot(X_prior, s, lw=1)
+    ax.set_title(f"$\\ell = {ll}$")
+    ax.set_xlabel("$x$")
+axes[0].set_ylabel("$f(x)$")
+fig.suptitle(r"GP prior samples — varying length-scale $\ell$  ($\sigma_f = 1$)")
+plt.tight_layout()
+plt.show()
+
+# --- Vary signal std (ℓ = 1 fixed) ---
+fig, axes = plt.subplots(1, 3, figsize=(11, 3), sharey=True)
+for ax, sf in zip(axes, [0.3, 1.0, 3.0]):
+    K = sf**2 * RBF(length_scale=1.0)(X_prior) + 1e-9 * np.eye(len(X_prior))
+    for s in rng_prior.multivariate_normal(np.zeros(len(X_prior)), K, size=5):
+        ax.plot(X_prior, s, lw=1)
+    ax.set_title(f"$\\sigma_f = {sf}$")
+    ax.set_xlabel("$x$")
+axes[0].set_ylabel("$f(x)$")
+fig.suptitle(r"GP prior samples — varying signal std $\sigma_f$  ($\ell = 1$)")
+plt.tight_layout()
+plt.show()
+
+#%%
+
+"""
+Now let's fit a GP to noisy observations and see how the optimised hyperparameters
+adapt to the data.
+"""
+
+# Ground truth: noisy observations of sin(x)
+rng = np.random.default_rng(2)
+f_true = lambda x: np.sin(x)
+
+X_train = np.sort(rng.uniform(0, 2 * np.pi, 15))[:, None]
+y_train = f_true(X_train).ravel() + 0.15 * rng.standard_normal(15)
+X_plot  = np.linspace(-0.5, 2 * np.pi + 0.5, 300)[:, None]
+
+# Deliberately poor initial hyperparameters to show what pre-optimisation looks like
+kernel_init = ConstantKernel(constant_value=1.0) * RBF(length_scale=0.1) + WhiteKernel(noise_level=1.0)
+gp_init = GaussianProcessRegressor(kernel=kernel_init, optimizer=None, normalize_y=True)
+gp_init.fit(X_train, y_train)
+mu_init, sigma_init = gp_init.predict(X_plot, return_std=True)
+
+# After optimisation: sklearn minimises the negative log marginal likelihood over all hyperparameters
+kernel = ConstantKernel() * RBF() + WhiteKernel()
+gp = GaussianProcessRegressor(kernel=kernel, n_restarts_optimizer=10, normalize_y=True)
+gp.fit(X_train, y_train)
+print("Optimised kernel:", gp.kernel_)
+mu, sigma = gp.predict(X_plot, return_std=True)
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
+for ax, m, s, title in zip(
+    axes,
+    [mu_init, mu],
+    [sigma_init, sigma],
+    [f"Before: $\\ell={kernel_init.k1.k2.length_scale}$, $\\sigma_n={kernel_init.k2.noise_level**0.5:.1f}$",
+     f"After: $\\ell={gp.kernel_.k1.k2.length_scale:.2f}$, $\\sigma_n={gp.kernel_.k2.noise_level**0.5:.2f}$"],
+):
+    ax.plot(X_plot, f_true(X_plot), "k--", label="True function")
+    ax.scatter(X_train, y_train, color="C0", zorder=5, label="Noisy observations", s=10)
+    ax.plot(X_plot, m, color="C1", label="GP posterior mean")
+    ax.fill_between(X_plot.ravel(), m - 2*s, m + 2*s, alpha=0.3, color="C1", label="±2 std")
+    ax.set_title(title)
+    ax.legend(fontsize=8)
+plt.tight_layout()
+plt.show()
+
+#%%
+
+"""
+As we can see, we get a good estimate of the underlying function despite (very) sparse and noisy data!
+
+Now that we have seen how a GP can be used in static regression - lets see how it can be used to fit a NARX model.
+
+The setup will be much the same as before, we will build a Hankel matrix and then perform static GP regression from the rows of the Hankel to our observed dynamics and optimise our hyperparameters using the NLML.
+
+First, lets look at the linear system.
+
+Important Note: Always scale your inputs and outputs before fitting a GP NARX. The RBF kernel measures distances in feature space, so columns on different scales will completely swamp the kernel!
+
+"""
+
+import warnings
+from sklearn.exceptions import ConvergenceWarning
+warnings.filterwarnings("ignore", category=ConvergenceWarning)
+
+lin_data = np.load("../slides/arx_data.npz")
+t_arx = lin_data["t"]
+y_arx = lin_data["y"]
+u_arx = lin_data["u"].squeeze()
+
+lags_u = np.arange(0, 2)   # [u(t), u(t-1)]
+lags_y = np.arange(1, 3)   # [y(t-1), y(t-2)]
+H_arx, slc_arx = get_io_hankel(u_arx, y_arx, lags_u, lags_y)
+
+# Scale the Hankel matrix so every lag column has zero mean and unit variance
+scaler = StandardScaler()
+H_arx_s = scaler.fit_transform(H_arx)
+
+kernel = ConstantKernel() * RBF() + WhiteKernel()
+gp = GaussianProcessRegressor(kernel=kernel, n_restarts_optimizer=5, normalize_y=True)
+gp.fit(H_arx_s, y_arx[slc_arx:])
+print("Optimised kernel:", gp.kernel_)
+
+yhat_OSA = gp.predict(H_arx_s)
+
+def Phi_arx(h):
+    return gp.predict(scaler.transform(h[None])).squeeze()
+
+yhat_MPO = MPO(Phi_arx, u_arx, y_arx, lags_u, lags_y)
+
+plt.figure()
+plt.plot(t_arx, y_arx, c="C0", label="Truth")
+plt.plot(t_arx[slc_arx:], yhat_OSA, "C1--",
+         label=f"OSA  rmse={rmse(y_arx[slc_arx:], yhat_OSA):.4g}")
+plt.plot(t_arx, yhat_MPO, "C2--",
+         label=f"MPO  rmse={rmse(y_arx[slc_arx:], yhat_MPO[slc_arx:]):.4g}")
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+"""
+The GP NARX fits the linear system accurately in both OSA and MPO modes, confirming that the squared-exponential kernel has enough flexibility to recover the underlying linear dynamics.
+
+Now let's try on the nonlinear Duffing oscillator.
+"""
+
+duff_data = np.load("../slides/duffing_data.npz")
+t_duff = duff_data["t"]
+u_duff = duff_data["u"]
+y_duff = duff_data["y"][:, 0]   
+
+lags_u = np.arange(0, 2)
+lags_y = np.arange(1, 3)
+H_duff, slc_duff = get_io_hankel(u_duff, y_duff, lags_u, lags_y)
+
+scaler = StandardScaler()
+H_duff_s = scaler.fit_transform(H_duff)
+
+# Exact GP is O(n^3) — subsample randomly for tractability
+train_idx = np.random.choice(H_duff_s.shape[0], size=1000, replace=False)
+
+kernel = ConstantKernel() * RBF() + WhiteKernel()
+gp = GaussianProcessRegressor(kernel=kernel, n_restarts_optimizer=0, normalize_y=True)
+gp.fit(H_duff_s[train_idx], y_duff[slc_duff:][train_idx])
+print("Optimised kernel:", gp.kernel_)
+
+yhat_OSA = gp.predict(H_duff_s)
+
+def Phi_duff(h):
+    return gp.predict(scaler.transform(h[None])).squeeze()
+
+yhat_MPO = MPO(Phi_duff, u_duff, y_duff, lags_u, lags_y)
+
+plt.figure()
+plt.plot(t_duff, y_duff, c="C0", label="Truth")
+plt.plot(t_duff[slc_duff:], yhat_OSA, "C1--",
+         label=f"OSA  rmse={rmse(y_duff[slc_duff:], yhat_OSA):.4g}")
+plt.plot(t_duff, yhat_MPO, "C2--",
+         label=f"MPO  rmse={rmse(y_duff[slc_duff:], yhat_MPO[slc_duff:]):.4g}")
+# plt.xlim([2.0, 3.0])
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+"""
+For the duffing system, we see that the OSA performance is excellent even though we only saw ~1/3 of the data during training. In MPO we see good performance at fisrt that slowly deteriates as we simulate the system for longer. This is probably happening because we are not representing the edges of the cubic structure very well with the GP. When the GP is asked to make a prediction a long way from any training data, it returns to its prior (in this case zero). This is a problem for cubic-type nonlinearities because we end up 'softening' the edges of the nonlinearity (rather than growing cubicly). 
+
+Although this might seem like a big problem, it can sometimes be convenient! In a control context we might not want our system to blow up away from training data and returning to a known prior might be prefereable! (stability proofs of GPNARX TBA!)
+
+### Uncertainty propagation in MPO GPs
+
+In OSA mode, the inputs to the GP are always the *true* lagged values, so the predictive variance $\sigma^2_*$ directly reflects observation noise and model uncertainty.
+
+In MPO mode things are more complicated. 
+
+Each prediction $\hat{y}_t$ is uncertain, and that uncertainty feeds into the next step's input. 
+
+Exactly propagating this through the GP is intractable. Common practical approaches are:
+- Moment matching: Approximating the distribution over inputs as Gaussian and propagate mean and variance analytically.
+- Monte Carlo sampling: Draw many sample trajectories and average (simpler but expensive).
+- Just ignore it! Feed the predictive mean forward, ignoring input uncertainty. This
+  underestimates total uncertainty but is fast and often good enough in practice.
+
+Here is a short example of MC sampling on the first 500 steps of the Duffing data:
+"""
+
+rng_mc = np.random.default_rng(0)
+
+def Phi_duff_sample(h):
+    mu, sigma = gp.predict(scaler.transform(h[None]), return_std=True)
+    return rng_mc.normal(mu, sigma).squeeze()
+
+N_mc = 500
+trajs   = np.array([MPO(Phi_duff_sample, u_duff[:N_mc], y_duff[:N_mc], lags_u, lags_y)
+                    for _ in range(50)])
+mc_mean = np.nanmean(trajs, axis=0)
+mc_std  = np.nanstd(trajs,  axis=0)
+
+fig, ax = plt.subplots(figsize=(10, 4))
+for traj in trajs:
+    ax.plot(t_duff[:N_mc], traj, color="C1", alpha=0.05, lw=0.5)
+ax.plot(t_duff[:N_mc], mc_mean, "C1", lw=1.5, label="MC mean")
+ax.fill_between(t_duff[:N_mc], mc_mean - 2*mc_std, mc_mean + 2*mc_std,
+                alpha=0.3, color="C1", label="±2 std (MC)")
+ax.plot(t_duff[:N_mc], y_duff[:N_mc], "C0", lw=1.5, label="Truth")
+ax.legend()
+ax.set_xlabel("$t$")
+ax.set_ylabel("$y$")
+ax.set_title("GP NARX MPO — Monte Carlo uncertainty propagation")
+plt.tight_layout()
+plt.show()
+
+"""
+In the above we see that the uncertainty quickly grows as we simulate forwards in time.
+
+Note that the mean of the MC samples is not necessarily the same as the probpogated mean function weused before!
+
+### Limitations of GP NARX
+
+GPs have a lot of advantages but there are also some limitations to be aware of:
+- Cubic scaling: Exact GP inference costs $\mathcal{O}(N^3)$ in training data size, which becomes prohibitive for more than ~1k datapoints. Sparse approximations exist but can be tricky.
+- High-dimensional inputs: GPs struggle when the Hankel matrix has many columns (many lags), as the kernel becomes increasingly difficult to tune and the model loses discriminative power. Automatic relevence determination (ARD) can be applied to overcome this by applying a sperate lengthscale to each dimension of the Hankel matrix. 
+"""
+
+
+# %%
+"""
+## Neural-network NARX
+
+### Neutral network revision
+
+A neural network is just a (highly flexible) nonlinear function that can be used to perform regression. 
+
+The major advantage of neural network type approaches is that they are differntiable with respect to their parameters, meaning that we can optimise the parameters by gradient desent.
+
+there are many many approaches to building and training neural networks - today we will only consider a simple approach based on a MLP.
+
+### MLP architecture
+
+A multi-layer perceptron (MLP) is a feed-forward neural network built from $L$ layers of neurons. Given an input $\mathbf{x} \in \mathbb{R}^{d_0}$, the forward pass computes,
+
+$$
+\mathbf{h}^{(0)} = \mathbf{x}
+$$
+
+$$
+\mathbf{h}^{(l)} = \sigma\!\left(W^{(l)}\,\mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right), \qquad l = 1, \ldots, L-1
+$$
+
+$$
+\hat{y} = W^{(L)}\,\mathbf{h}^{(L-1)} + b^{(L)}
+$$
+
+where $W^{(l)} \in \mathbb{R}^{d_l \times d_{l-1}}$ and $\mathbf{b}^{(l)} \in \mathbb{R}^{d_l}$ are learnable weights and biases, and $\sigma$ is an element-wise activation function (e.g. $\tanh$, ReLU). The final layer is typically linear (unbounded) for regression tasks.
+
+For regression we minimise the mean squared error (MSE) loss over $N$ training examples,
+
+$$
+\mathcal{L}(\theta) = \frac{1}{N}\sum_{i=1}^{N}\bigl(y_i - \hat{y}_i(\theta)\bigr)^2
+$$
+
+where $\theta$ collects all weights and biases.
+
+### Backpropagation (basics)
+
+Because the network is a composition of differentiable functions, $\nabla_\theta \mathcal{L}$ can be evaluated exactly and efficiently by the chain rule, applied layer-by-layer in reverse. 
+
+This is the idea behind backpropagation.
+
+If we define the pre-activation at layer $l$ as $\mathbf{z}^{(l)} = W^{(l)}\mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}$.
+
+Starting from the output loss, the back-pass computes errors as $\boldsymbol{\delta}^{(l)} = \partial\mathcal{L}/\partial\mathbf{z}^{(l)}$ recursively:
+
+$$
+\boldsymbol{\delta}^{(L)} = \frac{\partial\mathcal{L}}{\partial\hat{y}}
+$$
+
+$$
+\boldsymbol{\delta}^{(l)} = \Bigl({W^{(l+1)}}^{\!\top}\boldsymbol{\delta}^{(l+1)}\Bigr) \odot \sigma'\!\left(\mathbf{z}^{(l)}\right), \qquad l = L-1,\ldots,1
+$$
+
+from which the parameter gradients are,
+
+$$
+\frac{\partial\mathcal{L}}{\partial W^{(l)}} = \boldsymbol{\delta}^{(l)}\,{\mathbf{h}^{(l-1)}}^{\!\top}, \qquad \frac{\partial\mathcal{L}}{\partial \mathbf{b}^{(l)}} = \boldsymbol{\delta}^{(l)}
+$$
+
+These gradients are used by an optimiser (e.g. Adam or SGD) to update $\theta$ iteratively.
+
+"""
+
+from sklearn.neural_network import MLPRegressor
+
+def f_true_mlp(x):
+    return 1.0 - 4.0 * x - 2.0 * x**2 + 8.0 * x**3 + 3.0 * x**4 - 6.0 * x**5
+
+sigma = 0.1
+N = 2000
+x = np.linspace(-1, 1, N)
+y = f_true_mlp(x) + rng.normal(0, sigma, N)
+
+mlp_static = MLPRegressor(
+    hidden_layer_sizes=(8, 16, 8, 8),
+    activation="tanh",
+    max_iter=10_000,
+)
+mlp_static.fit(x[:, None], y)
+
+x_plot = np.linspace(-1, 1, 300)
+fig, ax = plt.subplots()
+ax.scatter(x, y, s=5, alpha=0.5, label="noisy data")
+ax.plot(x_plot, f_true_mlp(x_plot), "C0--", label="true")
+ax.plot(x_plot, mlp_static.predict(x_plot[:, None]), "C1-", label="MLP fit")
+ax.set_xlabel("x")
+ax.set_ylabel("y")
+ax.legend()
+ax.set_title("MLP static regression")
+plt.show()
+
+
+# %%
+"""
+### MLP NARX models
+
+The MLP replaces $\Phi$ in the NARX framework directly: we feed each row of the Hankel
+matrix $H_t$ into the network and train to minimise the one-step-ahead MSE.
+
+Because the prediction equation is just the network forward pass, we can plug it straight
+into the `MPO` function used for all previous models.
+
+As with GP NARX, it is important to scale the input features before fitting — the tanh
+activation saturates for large inputs, and unscaled lag columns on different physical
+scales will bias the internal distances.
+"""
+
+np.random.seed(0)
+
+lin_data = np.load("../slides/arx_data.npz")
+t_arx    = lin_data["t"]
+y_arx    = lin_data["y"]
+u_arx    = lin_data["u"].squeeze()
+
+lags_u = np.arange(0, 5)
+lags_y = np.arange(1, 5)
+H_arx, slc_arx = get_io_hankel(u_arx, y_arx, lags_u, lags_y)
+
+scaler_arx_x = MinMaxScaler()
+H_arx_s      = scaler_arx_x.fit_transform(H_arx)
+
+scaler_arx_y = MinMaxScaler()
+y_arx_s      = scaler_arx_y.fit_transform(y_arx[slc_arx:, None]).ravel()
+
+mlp_arx = MLPRegressor(
+    hidden_layer_sizes=(8, 16, 8),
+    activation="tanh",
+    max_iter=1_000,
+    tol=1e-10,
+    early_stopping=True,
+    validation_fraction=0.2,
+    shuffle=False
+)
+mlp_arx.fit(H_arx_s, y_arx_s)
+
+yhat_OSA = scaler_arx_y.inverse_transform(
+    mlp_arx.predict(H_arx_s)[:, None]
+).ravel()
+
+
+def Phi_mlp_arx(h):
+    y_s = mlp_arx.predict(scaler_arx_x.transform(h[None]))
+    return scaler_arx_y.inverse_transform(y_s[:, None]).squeeze()
+
+
+yhat_MPO = MPO(Phi_mlp_arx, u_arx, y_arx, lags_u, lags_y)
+
+plt.figure()
+plt.plot(t_arx, y_arx, c="C0", label="Truth")
+plt.plot(t_arx[slc_arx:], yhat_OSA, "C1--",
+         label=f"OSA  rmse={rmse(y_arx[slc_arx:], yhat_OSA):.4g}")
+plt.plot(t_arx, yhat_MPO, "C2--",
+         label=f"MPO  rmse={rmse(y_arx[slc_arx:], yhat_MPO[slc_arx:]):.4g}")
+plt.legend()
+plt.title("MLP NARX — linear data")
+plt.tight_layout()
+plt.show()
+
+
+# %%
+duff_data = np.load("../slides/duffing_data.npz")
+t_duff    = duff_data["t"]
+u_duff    = duff_data["u"]
+y_duff    = duff_data["y"][:, 0]
+
+lags_u = np.arange(0, 2)
+lags_y = np.arange(1, 3)
+H_duff, slc_duff = get_io_hankel(u_duff, y_duff, lags_u, lags_y)
+
+scaler_duff_x = MinMaxScaler()
+H_duff_s      = scaler_duff_x.fit_transform(H_duff)
+
+scaler_duff_y = MinMaxScaler()
+y_duff_s      = scaler_duff_y.fit_transform(y_duff[slc_duff:, None]).ravel()
+
+mlp_duff = MLPRegressor(
+    hidden_layer_sizes=(8, 16, 8),
+    activation="tanh",
+    max_iter=1_000,
+    tol=1e-10,
+    early_stopping=True,
+    validation_fraction=0.2,
+    shuffle= False
+)
+mlp_duff.fit(H_duff_s, y_duff_s)
+
+yhat_OSA = scaler_duff_y.inverse_transform(
+    mlp_duff.predict(H_duff_s)[:, None]
+).ravel()
+
+def Phi_mlp_duff(h):
+    y_s = mlp_duff.predict(scaler_duff_x.transform(h[None]))
+    return scaler_duff_y.inverse_transform(y_s[:, None]).squeeze()
+
+yhat_MPO = MPO(Phi_mlp_duff, u_duff, y_duff, lags_u, lags_y)
+
+plt.figure()
+plt.plot(t_duff, y_duff, c="C0", label="Truth")
+plt.plot(t_duff[slc_duff:], yhat_OSA, "C1--",
+         label=f"OSA  rmse={rmse(y_duff[slc_duff:], yhat_OSA):.4g}")
+plt.plot(t_duff, yhat_MPO, "C2--",
+         label=f"MPO  rmse={rmse(y_duff[slc_duff:], yhat_MPO[slc_duff:]):.4g}")
+plt.legend()
+plt.title("MLP NARX — Duffing oscillator")
+plt.tight_layout()
+plt.show()
+
+"""
+TODO discuss results from plots
+
+TODO limitations of NN-NARX models
+
+TODO over to you to train either a GP or NN NARX model on one of the benchmark systems from the workshop
+
+Some things to consider:
+
+
+"""
+
+# %%
