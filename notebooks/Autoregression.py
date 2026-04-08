@@ -221,7 +221,6 @@ The same idea extends to any fixed basis (Fourier, radial basis functions, etc.)
 Note that this approach has a caveat that 
 """
 
-rng = np.random.default_rng(1)
 
 
 # ground truth nonlinear function
@@ -853,7 +852,6 @@ The code below shows five prior samples from each kernel so you can see the qual
 """
 
 
-rng_k = np.random.default_rng(1)
 X_k   = np.linspace(0, 2 * np.pi, 300)[:, None]
 
 kernels = {
@@ -867,7 +865,7 @@ kernels = {
 fig, axes = plt.subplots(1, len(kernels), figsize=(14, 3), sharey=True)
 for ax, (name, k) in zip(axes, kernels.items()):
     K = k(X_k) + 1e-9 * np.eye(len(X_k))
-    for s in rng_k.multivariate_normal(np.zeros(len(X_k)), K, size=5):
+    for s in rng.multivariate_normal(np.zeros(len(X_k)), K, size=5):
         ax.plot(X_k, s, lw=1)
     ax.set_title(name, fontsize=9)
     ax.set_xlabel("$x$")
@@ -893,14 +891,13 @@ This kernel function has two hyperparameters:
 - $\sigma_n$ (noise std): observation noise — doesn't appear in the prior over functions, so it has no effect on the samples below. Its effect is visible in the fitting demo: a small $\sigma_n$ forces the posterior to interpolate the data closely, while a large $\sigma_n$ allows it to smooth through the observations.
 """
 
-rng_prior = np.random.default_rng(0)
 X_prior = np.linspace(0, 2 * np.pi, 200)[:, None]
 
 # --- Vary length-scale (σ_f = 1 fixed) ---
 fig, axes = plt.subplots(1, 3, figsize=(11, 3), sharey=True)
 for ax, ll in zip(axes, [0.3, 1.0, 3.0]):
     K = RBF(length_scale=ll)(X_prior) + 1e-9 * np.eye(len(X_prior))
-    for s in rng_prior.multivariate_normal(np.zeros(len(X_prior)), K, size=5):
+    for s in rng.multivariate_normal(np.zeros(len(X_prior)), K, size=5):
         ax.plot(X_prior, s, lw=1)
     ax.set_title(f"$\\ell = {ll}$")
     ax.set_xlabel("$x$")
@@ -913,7 +910,7 @@ plt.show()
 fig, axes = plt.subplots(1, 3, figsize=(11, 3), sharey=True)
 for ax, sf in zip(axes, [0.3, 1.0, 3.0]):
     K = sf**2 * RBF(length_scale=1.0)(X_prior) + 1e-9 * np.eye(len(X_prior))
-    for s in rng_prior.multivariate_normal(np.zeros(len(X_prior)), K, size=5):
+    for s in rng.multivariate_normal(np.zeros(len(X_prior)), K, size=5):
         ax.plot(X_prior, s, lw=1)
     ax.set_title(f"$\\sigma_f = {sf}$")
     ax.set_xlabel("$x$")
@@ -930,9 +927,7 @@ adapt to the data.
 """
 
 # Ground truth: noisy observations of sin(x)
-rng = np.random.default_rng(2)
 f_true = lambda x: np.sin(x)
-
 X_train = np.sort(rng.uniform(0, 2 * np.pi, 15))[:, None]
 y_train = f_true(X_train).ravel() + 0.15 * rng.standard_normal(15)
 X_plot  = np.linspace(-0.5, 2 * np.pi + 0.5, 300)[:, None]
@@ -1040,7 +1035,7 @@ scaler = StandardScaler()
 H_duff_s = scaler.fit_transform(H_duff)
 
 # Exact GP is O(n^3) — subsample randomly for tractability
-train_idx = np.random.choice(H_duff_s.shape[0], size=1000, replace=False)
+train_idx = rng.choice(H_duff_s.shape[0], size=1000, replace=False)
 
 kernel = ConstantKernel() * RBF() + WhiteKernel()
 gp = GaussianProcessRegressor(kernel=kernel, n_restarts_optimizer=0, normalize_y=True)
@@ -1087,11 +1082,10 @@ Exactly propagating this through the GP is intractable. Common practical approac
 Here is a short example of MC sampling on the first 500 steps of the Duffing data:
 """
 
-rng_mc = np.random.default_rng(0)
 
 def Phi_duff_sample(h):
     mu, sigma = gp.predict(scaler.transform(h[None]), return_std=True)
-    return rng_mc.normal(mu, sigma).squeeze()
+    return rng.normal(mu, sigma).squeeze()
 
 N_mc = 500
 trajs   = np.array([MPO(Phi_duff_sample, u_duff[:N_mc], y_duff[:N_mc], lags_u, lags_y)
@@ -1206,6 +1200,7 @@ mlp_static = MLPRegressor(
     hidden_layer_sizes=(8, 16, 8, 8),
     activation="tanh",
     max_iter=10_000,
+    random_state=0,
 )
 mlp_static.fit(x[:, None], y)
 
@@ -1236,8 +1231,6 @@ activation saturates for large inputs, and unscaled lag columns on different phy
 scales will bias the internal distances.
 """
 
-np.random.seed(0)
-
 lin_data = np.load("../slides/arx_data.npz")
 t_arx    = lin_data["t"]
 y_arx    = lin_data["y"]
@@ -1260,7 +1253,8 @@ mlp_arx = MLPRegressor(
     tol=1e-10,
     early_stopping=True,
     validation_fraction=0.2,
-    shuffle=False
+    shuffle=False,
+    random_state=0,
 )
 mlp_arx.fit(H_arx_s, y_arx_s)
 
@@ -1287,7 +1281,6 @@ plt.title("MLP NARX — linear data")
 plt.tight_layout()
 plt.show()
 
-
 # %%
 duff_data = np.load("../slides/duffing_data.npz")
 t_duff    = duff_data["t"]
@@ -1311,7 +1304,7 @@ mlp_duff = MLPRegressor(
     tol=1e-10,
     early_stopping=True,
     validation_fraction=0.2,
-    shuffle= False
+    shuffle= False 
 )
 mlp_duff.fit(H_duff_s, y_duff_s)
 
@@ -1337,15 +1330,154 @@ plt.tight_layout()
 plt.show()
 
 """
-TODO discuss results from plots
+### Results
 
-TODO limitations of NN-NARX models
+On the **linear data**, both OSA and MPO performance are excellent: a small MLP has enough
+capacity to learn a linear map, and because it sees all training data in one pass, errors
+do not accumulate badly in MPO.
 
-TODO over to you to train either a GP or NN NARX model on one of the benchmark systems from the workshop
+On the **Duffing oscillator**, OSA performance is strong — the network has seen the full
+attractor during training so it can interpolate well one step at a time. MPO is the harder
+test: without the true history to anchor each step, small errors feed back through the
+lag terms. Whether MPO stays stable depends on how well the network has learned the cubic
+restoring force across the whole input range, and on how aggressively the output is
+scaled back to physical units.
+
+### Limitations of MLP NARX
+
+| Limitation | Detail |
+|------------|--------|
+| No closed-form solution | Parameters must be found by iterative gradient descent — training cost scales with dataset size and network depth |
+| Hyperparameter sensitivity | Architecture (depth, width), learning rate, regularisation, and activation all affect the result; cross-validation is essential |
+| No uncertainty quantification | Unlike GPs, a plain MLP returns a point prediction with no calibrated confidence interval |
+| Extrapolation | Outside the training distribution, MLP outputs are arbitrary — there is no safe prior to return to (contrast with GP returning to zero mean) |
+| Data hunger | MLPs typically need more data than polynomial or GP models to fit the same function accurately |
+
+"""
+
+# %%
+
+"""
+
+## Tutorial 2
+
+Now over to you!
+
+See if you can fit an MLP (or GP) NARX model to one of the benchmark systems from the
+workshop (cascaded tanks).
+
+Report your MPO error on the **test** dataset — lets see who can get the best RMSE score!
+
+(SOTA ~0.3 for black boxes on cascaded tanks)
+More info: https://www.nonlinearbenchmark.org/benchmarks/cascaded-tanks
+Published results: https://docs.google.com/spreadsheets/d/11qXEYX8NhD5URPkoXOv8x_8qXkcHzSuMJBs3Zf8pppQ/
+
+Edit the starter code below and see if you can improve the score.
 
 Some things to consider:
+- lag selection (try more lags)
+- network architecture (width, depth, activation) for MLP NARX
+- kernel choice for GP NARX (think about physics of system here)
+- MinMaxScaler vs StandardScaler for inputs / outputs
+- early stopping / regularisation to avoid overfitting
+- comparing GP NARX vs MLP NARX on the same data
+
+"""
+
+import nonlinear_benchmarks as nlb
+
+train, test = nlb.Cascaded_Tanks()
+t_train = np.arange(train.y.shape[0]) * train.sampling_time
+t_test  = np.arange(test.y.shape[0])  * test.sampling_time
+
+# ── build Hankel matrices ────────────────────────────────────────────────────
+lags_u = np.arange(0, 2)
+lags_y = np.arange(1, 3)
+Htrain, slc_train = get_io_hankel(*train, lags_u, lags_y)
+Htest,  slc_test  = get_io_hankel(*test,  lags_u, lags_y)
+
+# ── scale inputs and outputs ─────────────────────────────────────────────────
+sx = MinMaxScaler()
+Htrain_s = sx.fit_transform(Htrain)
+Htest_s  = sx.transform(Htest)
+
+sy = MinMaxScaler()
+ytrain_s = sy.fit_transform(train.y[slc_train:, None]).ravel()
+
+# ── fit MLP ──────────────────────────────────────────────────────────────────
+
+reg = MLPRegressor(
+    hidden_layer_sizes=(32, 32),
+    activation="tanh",
+    max_iter=2000,
+    random_state=0,
+)
+reg.fit(Htrain_s, ytrain_s)
+
+def Phi(h):
+    y_s = reg.predict(sx.transform(h[None]))
+    return sy.inverse_transform(y_s[:, None]).squeeze()
+
+# ── or fit GP ──────────────────────────────────────────────────────────────────
+
+# kernel = ConstantKernel() * RBF() + WhiteKernel()
+# reg = GaussianProcessRegressor(kernel=kernel, n_restarts_optimizer=1, normalize_y=True)
+# reg.fit(Htrain_s, ytrain_s[slc_train:])
+# print("Optimised kernel:", gp.kernel_)
+
+# yhat_OSA = gp.predict(Htrain_s)
+
+# def Phi(h):
+#     return sy.inverse_transform(reg.predict(sx.transform(h[None]))[None]).squeeze()
 
 
+# ── training performance ──────────────────────────────────────────────────────
+yhat_train_OSA = sy.inverse_transform(reg.predict(Htrain_s)[:, None]).ravel()
+yhat_train_MPO = MPO(Phi, train.u, train.y, lags_u, lags_y)
+
+plt.figure()
+plt.plot(t_train, train.y, c="C0", label="Truth")
+plt.plot(t_train[slc_train:], yhat_train_OSA, "C1--",
+         label=f"OSA rmse: {rmse(train.y[slc_train:], yhat_train_OSA):.4g}")
+plt.plot(t_train[slc_train:], yhat_train_MPO[slc_train:], "C2--",
+         label=f"MPO rmse: {rmse(train.y[slc_train:], yhat_train_MPO[slc_train:]):.4g}")
+plt.legend()
+plt.title("Cascaded Tanks (train)")
+plt.show()
+
+# ── test performance ──────────────────────────────────────────────────────────
+yhat_test_OSA = sy.inverse_transform(reg.predict(Htest_s)[:, None]).ravel()
+yhat_test_MPO = MPO(Phi, test.u, test.y, lags_u, lags_y)
+
+plt.figure()
+plt.plot(t_test, test.y, c="C0", label="Truth")
+plt.plot(t_test[slc_test:], yhat_test_OSA, "C1--",
+         label=f"OSA rmse: {rmse(test.y[slc_test:], yhat_test_OSA):.4g}")
+plt.plot(t_test[slc_test:], yhat_test_MPO[slc_test:], "C2--",
+         label=f"MPO rmse: {rmse(test.y[slc_test:], yhat_test_MPO[slc_test:]):.4g}")
+plt.legend()
+plt.title("Cascaded Tanks (test)")
+plt.show()
+
+"""
+# Closing summary
+
+In this session we built up a complete picture of nonlinear autoregressive (NARX) models, from simple linear methods to Advanced nonlinear regressors:
+
+| Model | $\Phi$ | Fit method | Uncertainty | Notes |
+|-------|--------|-----------|-------------|-------|
+| ARX | linear | OLS (closed form) | ✗ | Fast; fails on nonlinear dynamics |
+| Polynomial NARX | polynomial basis | OLS (closed form) | ✗ | Interpretable; feature count grows fast |
+| GP NARX | kernel regression | NLML optimisation | ✓ | Calibrated uncertainty; $\mathcal{O}(N^3)$ |
+| MLP NARX | neural network | SGD / Adam | ✗ | Flexible; needs tuning; scales to large data |
+
+Key takeaways:
+- The NARX framing reduces dynamical system identification to static regression via the Hankel matrix.
+- OSA performance is always more optimistic than MPO — always evaluate in free-running simulation.
+- Scaling inputs (and outputs for MLP) is essential for kernel and neural-network methods.
+- Lag selection matters for all methods; too few lags starves the model of history, too many introduces overfitting.
+- GPs provide calibrated uncertainty at the cost of cubic scaling.
+- MLPs scale to large datasets but are hyperparameter-sensitive.
 """
 
 # %%
