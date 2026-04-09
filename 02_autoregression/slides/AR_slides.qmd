@@ -1,0 +1,524 @@
+---
+title: "02 - Autoregression"
+author: "Max Champneys, Tim Rogers"
+format: 
+    revealjs:
+        theme: default
+        logo: "drg-logo.png"
+        slide-number: true
+        css: styles.css
+        smaller: true
+        scrollable: true
+        self-contained-math: true
+        html-math-method: mathjax
+        code-block-height: 800px
+        fig-align: center
+        center: true
+crossref:
+  fig-title: ""
+  fig-prefix: ""
+---
+
+
+## What we will cover
+
+- **Background**
+  - What is autoregression?
+  - Mathematical motivation
+- **Simple AR models**
+  - Least-squares recap
+  - ARX models
+  - Polynomial NARX
+  - FIR models & lag selection
+  - Tutorial 1
+- **Advanced NARX models**
+  - Gaussian process NARX
+  - MLP NARX
+  - Tutorial 2
+
+# Background
+
+
+## What is autoregression?
+
+<div style="text-align: center;">
+  <img src="imgs/weather.png" style="width: 50%;">
+</div>  
+
+If I asked you what the weather was going to be like tomorrow without looking at a forecast, you might use your memory of what it was like during the week (and now) to extrapolate to a prediction into the future.
+
+## 
+
+- Autoregression (AR) is exactly this!
+
+- Generate predictions of future output variables given previous (or **lagged**) values
+
+- Use **regression** to update our predictions about the future
+
+## 
+
+We want to predict the output of a dynamical system at a future time $y_t$. Given: 
+
+- Several past values of the systems output $y_{t-1}, y_{t-2}, \dots$
+
+- Several past values of the systems output $u_{t}, u_{t-1}, \dots$
+
+<!-- TODO fig here -->
+
+## Mathematical basis
+
+We can derive AR models directly from equations of motion.
+
+$$m\ddot{y} + c\dot{y} + ky = u(t)$$
+
+If we substitute finite difference equations for the derivatives,
+
+$$\dot{y} \approx \frac{y_t - y_{t-1}}{\Delta t}, \qquad \ddot{y} \approx \frac{y_t - 2y_{t-1} + y_{t-2}}{\Delta t^2}$$
+
+we obtain,
+
+$$m\frac{y_t - 2y_{t-1} + y_{t-2}}{\Delta t^2} + c\frac{y_t - y_{t-1}}{\Delta t} + ky_t = u_t$$
+
+##
+
+Collecting the $y_t$ terms and solving explicitly gives,
+
+$$y_t = \frac{u_t\,\Delta t^2 + m(2y_{t-1} - y_{t-2}) + c\,\Delta t\, y_{t-1}}{m + c\,\Delta t + k\,\Delta t^2}$$
+
+Which is exactly a prediction about the future output of the dynamics given past values of the input $u$ and output $y$.
+
+
+## The NARX formulation
+
+We can generalise the relationship above for an arbitrary function of lagged input and outputs, 
+
+$$\hat{y}_{t} = \Phi(y_{t-1}, \ldots, y_{t-n_y}, u_t, \ldots, u_{t-n_u+1})$$
+
+The function $\Phi$ acts on all rows of the Hankel matrix and does not depend on time. 
+
+Thus, we have transformed dynamical system ID into simple **static regression**.
+
+## 
+
+A convenient method of working with AR type models is to construct the Hankel matrix of lagged inputs and outputs,
+
+$$H= \begin{bmatrix}
+    y_{t-1}   & \ldots & y_{t-n_y}   & u_t          & \ldots & u_{t-n_u +1} \\
+    y_{t-2}   & \ldots & y_{t-n_y-1} & u_{t-1}      & \ldots & u_{t-n_u }   \\
+    y_{t-3}   & \ldots & y_{t-n_y-2} & u_{t-2}      & \ldots & u_{t-n_u -1} \\
+    \vdots    &        & \vdots      & \vdots       &        & \vdots       \\
+    y_{t-N+p} &        & y_N         & u_{t-N+p-1}  &        & u_{N-1}      \\ \end{bmatrix}$$
+
+where $N$ is the total number of temporal points in the data and $p=\operatorname{max}(n_y, n_u)$.
+
+##
+
+Because $\Phi$ is a static function (no time dependence) we can write,
+
+$$\underbrace{\begin{bmatrix} y_t \\ y_{t-1} \\ y_{t-2} \\ \vdots \\ y_N \end{bmatrix}}_{\mathbf{y}} 
+= \Phi\left(\underbrace{\begin{bmatrix}
+    y_{t-1}   & \ldots & y_{t-n_y}   & u_t          & \ldots & u_{t-n_u +1} \\
+    y_{t-2}   & \ldots & y_{t-n_y-1} & u_{t-1}      & \ldots & u_{t-n_u }   \\
+    y_{t-3}   & \ldots & y_{t-n_y-2} & u_{t-2}      & \ldots & u_{t-n_u -1} \\
+    \vdots    &        & \vdots      & \vdots       &        & \vdots       \\
+    y_{t-N+p} &        & y_N         & u_{t-N+p-1}  &        & u_{N-1}      \\ \end{bmatrix}}_{H}\right)$$
+
+or simply,
+
+$$\hat{\mathbf{y}} = \Phi(H)$$
+
+##
+
+The general framework is therefore:
+
+- Construct the Hankel matrix $H$ and training outputs $y$
+- perform static multivariate regression to obtain an estimate of $\Phi$
+- Generate predictions as,
+
+$$\hat{\mathbf{y}} = \Phi(H)$$
+
+## 
+
+Note that in the previous example of the linear system, after a little rearrangement, we can write,
+
+$$\hat{\mathbf{y}} = \Phi(H) = H\alpha$$
+
+with
+
+$$\alpha = \frac{1}{m + c\Delta t + k\Delta t^2}\begin{bmatrix} 2m + c\Delta t \\ -m \\ \Delta t^2 \end{bmatrix}$$
+
+and the Hankel matrix for this system (with $n_y=2$, $n_u=1$) contains the columns $[y_{t-1}, y_{t-2}, u_t]$.
+
+Here $\alpha$ is known analytically from the physical parameters; in general it must be learned from data.
+
+
+## OSA vs. MPO
+
+There are two ways to make predictions with autoregressive models:
+
+**one-step-ahead (OSA)**: 
+
+- At every time step we feed in the *true* lagged values of $y$ and $u$ and ask for a single prediction $\hat{y}_t$.
+- Easiest evaluation setting and gives an optimistic picture of model quality.
+
+In practice, we often want to simulate the model autonomously into the future.
+
+**model predicted output (MPO)** or **free-running simulation**.
+
+- Each predicted value $\hat{y}_t$ is fed back as the lagged input for the next step instead of the true $y_t$. 
+- Any error accumulates over time, making MPO a much more demanding test of model quality.
+
+# Simple AR Models
+
+## Least-squares recap
+
+Least-squares is a powerful and fast way to conduct multivariate linear and nonlinear regression.
+
+Suppose (for now) we have a linear model with regressor matrix $H \in \mathbb{R}^{N \times d}$, unknown parameter vector $\boldsymbol{\alpha} \in \mathbb{R}^d$, and additive i.i.d. Gaussian noise,
+
+$$\mathbf{y} = H\boldsymbol{\alpha} + \boldsymbol{\varepsilon}, \qquad \varepsilon_i \overset{\text{iid}}{\sim} \mathcal{N}(0, \sigma^2)$$
+
+Let's look a toy example by generating some data,
+
+## {transition="none" .code-only}
+{{< embed ../02_AR.ipynb#ols-data echo=true >}}
+
+## {transition="none" .output-only}
+{{< embed ../02_AR.ipynb#ols-data echo=true >}}
+
+##
+
+Our model is 
+
+$$\mathbf{y} = H\boldsymbol{\alpha} + \boldsymbol{\varepsilon}, \qquad \varepsilon_i \overset{\text{iid}}{\sim} \mathcal{N}(0, \sigma^2)$$
+
+We are interested in the *maximum likelihood* estimate of $\boldsymbol{\alpha}$.
+
+The likelihood of the full dataset is,
+
+$$p(\mathbf{y} \mid \boldsymbol{\alpha}) = \prod_{i=1}^N \frac{1}{\sqrt{2\pi\sigma^2}} \exp\!\left(-\frac{(y_i - H_i\boldsymbol{\alpha})^2}{2\sigma^2}\right)$$
+
+##
+
+Taking the log and dropping constants that do not depend on $\boldsymbol{\alpha}$,
+
+$$\log p(\mathbf{y} \mid \boldsymbol{\alpha}) = -\frac{1}{2\sigma^2}\|\mathbf{y} - H\boldsymbol{\alpha}\|_2^2 + \text{const}$$
+
+Maximising the log-likelihood with respect to $\boldsymbol{\alpha}$ is therefore equivalent to minimising the sum of squared residuals — hence the name: **least-squares**,
+
+$$\hat{\boldsymbol{\alpha}} = \underset{\boldsymbol{\alpha}}{\arg\min}\;\|\mathbf{y} - H\boldsymbol{\alpha}\|_2^2$$
+
+##
+
+**Matrix solution.** Expanding the objective, and setting the gradient to zero,
+
+$$\nabla_{\boldsymbol{\alpha}}\|\mathbf{y} - H\boldsymbol{\alpha}\|_2^2 = -2H^T\mathbf{y} + 2H^T H\boldsymbol{\alpha} = \mathbf{0}$$
+
+Solving this quadratic form (and provided $H$ has full column rank), we obtain the closed-form **ordinary least-squares** (OLS) estimate,
+
+$$\hat{\boldsymbol{\alpha}} = (H^T H)^{-1} H^T \mathbf{y}$$
+
+Let's look at an example of using this formula to fit a straight line to some noisy observations.  
+
+## {transition="none" .code-only}
+{{< embed ../02_AR.ipynb#ols echo=true >}}
+
+## {transition="none" .output-only}
+{{< embed ../02_AR.ipynb#ols >}}
+
+
+## Basis least-squares
+
+All of the above is still only for linear models. 
+
+In order to learn nonlinear functions $\Phi$ we need to go further. 
+
+The key trick is to apply a nonlinear **feature map** $\phi$ to the inputs before doing least-squares. 
+
+##
+If we define,
+
+$$\phi(x) = \begin{bmatrix} 1 \\ x \\ x^2 \\ \vdots \\ x^p \end{bmatrix}$$
+
+then the feature matrix $\phi \in \mathbb{R}^{N \times (p+1)}$ has rows $\phi(x_i)^T$, and the model,
+
+$$\mathbf{y} = \phi\,\boldsymbol{\alpha} + \boldsymbol{\varepsilon}$$
+
+This is nonlinear in $x$ but still **linear in $\boldsymbol{\alpha}$**.
+
+
+##
+This means that we can apply the OLS formula derived above directly,
+
+$$\hat{\boldsymbol{\alpha}} = (\phi^T \phi)^{-1} \phi^T \mathbf{y}$$
+
+But now on the mapped features rather than directly on $H$.
+
+Let's take a look as an example of performing a nonlinear regression to some noisy data with a polynomial basis!
+
+## {transition="none" .code-only}
+{{< embed ../02_AR.ipynb#poly-fit echo=true >}}
+
+## {transition="none" .output-only}
+{{< embed ../02_AR.ipynb#poly-fit >}}
+
+# ARX
+
+## AutoRegressive with eXogenous inputs (ARX) 
+
+  ...we can blame Steve Billings for this...
+
+##
+
+...some rejected alternatives... 
+
+### auTOregRessive wIth Exogenous inputS (TORIES)
+
+### auroreGRessive with exogenOus INputS (GROINS)
+
+##
+Again we can use our general form for an AR model,
+
+$$\mathbf{y} = H\boldsymbol{\alpha}$$
+
+where $\boldsymbol{\alpha}$ is an unknown vector of **linear** weights and $H$ is the Hankel matrix of lagged inputs and outputs. 
+
+ARX models can only identify linear dynamics.
+
+##
+Writing this out in full,
+
+$$\underbrace{\begin{bmatrix} y_t \\ y_{t-1} \\ y_{t-2} \\ \vdots \\ y_N \end{bmatrix}}_{\mathbf{y}} = \underbrace{\begin{bmatrix}
+    y_{t-1}   & \ldots & y_{t-n_y}   & u_t         & \ldots & u_{t-n_u+1} \\
+    y_{t-2}   & \ldots & y_{t-n_y-1} & u_{t-1}     & \ldots & u_{t-n_u}   \\
+    y_{t-3}   & \ldots & y_{t-n_y-2} & u_{t-2}     & \ldots & u_{t-n_u-1} \\
+    \vdots    &        & \vdots      & \vdots      &        & \vdots      \\
+    y_{N-1}   &        & y_{N-n_y}   & u_N         &        & u_{N-n_u+1}
+\end{bmatrix}}_{H} \underbrace{\begin{bmatrix} \alpha_1 \\ \alpha_2 \\ \vdots \\ \alpha_{n_y} \\ \alpha_{n_y+1} \\ \vdots \\ \alpha_{n_y+n_u} \end{bmatrix}}_{\boldsymbol{\alpha}}$$
+
+
+OLS gives the best fit across the whole training set in one shot.
+
+$$\hat{\boldsymbol{\alpha}} = (H^T H)^{-1} H^T \mathbf{y}$$
+
+Lets look at an example using some data we simulated from a linear system.
+
+## {transition="none" .code-only}
+{{< embed ../02_AR.ipynb#linear-data echo=true >}}
+
+## {transition="none" .output-only}
+{{< embed ../02_AR.ipynb#linear-data >}}
+
+## 
+A useful way to build intuition about how ARX models work is to plot the lagged outputs against each other.
+
+For this linear system, the relationship between $y_{t-2}$, $y_{t-1}$ and $y_t$ must also be linear.
+
+The data should lie on a flat plane in this three-dimensional lag space.
+
+## {transition="none" .output-only}
+{{< embed ../02_AR.ipynb#lag-embed >}}
+
+##
+Using the OLS formula to compute the least-squares estimate of the $\alpha$ parameters for the ARX model.
+
+{{< embed ../02_AR.ipynb#arx-solve echo=true >}}
+
+Now making predictions in OSA and MPO mode...
+
+## {transition="none" .code-only}
+{{< embed ../02_AR.ipynb#arx-linear echo=true >}}
+
+## {transition="none" .output-only}
+{{< embed ../02_AR.ipynb#arx-linear >}}
+
+##
+To illustrate the linearity of ARX models, let's see how the linear ARX model fares on some nonlinear data.
+
+For this, we will consider a simulated Duffing oscillator, a classic nonlinear system with a cubic restoring force,
+
+$$m\ddot{y} + c\dot{y} + ky + k_3 y^3 = u(t)$$
+
+The cubic term means the dynamics live on a curved surface in lag space, not a flat plane, so we expect a linear ARX model to struggle.
+
+## {transition="none" .code-only}
+{{< embed ../02_AR.ipynb#duffing-data echo=true >}}
+
+## {transition="none" .output-only}
+{{< embed ../02_AR.ipynb#duffing-data >}}
+
+## {transition="none" .code-only}
+{{< embed ../02_AR.ipynb#arx-duffing echo=true >}}
+
+## {transition="none" .output-only}
+{{< embed ../02_AR.ipynb#arx-duffing >}}
+
+##
+{{< embed ../02_AR.ipynb#arx-duffing-zoom >}}
+
+# Polynomial NARX
+
+##
+The natural extension is to replace the linear map $\Phi(H) = H\alpha$ with a **polynomial** one.
+
+Stack the polynomial features into an expanded feature matrix $\phi$,
+
+$$\begin{aligned}
+\phi_t = \Big[&1,\ \underbrace{y_{t-1},\ \ldots,\ y_{t-n_y},\ u_t,\ \ldots,\ u_{t-n_u+1}}_{\text{degree 1 terms}},\ \underbrace{y_{t-1}^2,\ \ldots,\ u_{t-n_u+1}^2}_{\text{degree 2 terms}},\\
+&\underbrace{y_{t-1}^3,\ \ldots,\ u_{t-n_u+1}^3}_{\text{degree 3 terms}},\ \ldots\Big]
+\end{aligned}$$
+
+Here we only consider a monomial basis, other bases are possible (and often better!)
+
+##
+The prediction model is then,
+
+$$\hat{y}_t = \phi_t \alpha$$
+
+which is still **linear in $\alpha$**, so we can fit it with the same OLS formula as before.
+
+$$\hat{\boldsymbol{\alpha}} = (\phi^T \phi)^{-1} \phi^T \mathbf{y}$$
+
+Let's see how the nonlinear model does on the nonlinear Duffing equation data.
+
+## {transition="none" .code-only}
+{{< embed ../02_AR.ipynb#poly-narx echo=true >}}
+
+## {transition="none" .output-only}
+{{< embed ../02_AR.ipynb#poly-narx >}}
+
+## {transition="none" .code-only}
+{{< embed ../02_AR.ipynb#poly-narx-zoom echo=true >}}
+
+## {transition="none" .output-only}
+{{< embed ../02_AR.ipynb#poly-narx-zoom >}}
+
+# FIR models
+
+##
+A special case worth knowing is the **Finite Impulse Response (FIR)** model, which drops the output feedback entirely and uses only lagged *inputs* in the hankel matrix.
+
+$$\hat{y}_t = \Phi(u_t, u_{t-1}, \ldots, u_{t-n_u+1})$$
+
+This corresponds to setting $n_y = 0$ in the NARX formulation, giving a Hankel matrix that contains only input columns.
+
+##
+No feedback of past predictions => FIR models are stable 
+
+They are also trivial to fit with OLS using the methods used above (just build the Hankel matrix with inputs only).
+
+However, representing long-memory dynamics requires a large $n_u$.
+
+FIR models are best for systems with a short, well-defined impulse response.
+
+
+# Lag structure optimisation
+
+##
+So far we have fixed the number of lagged inputs and outputs.
+
+One of the most practically important choices in any AR model is the **lag structure**: how many past outputs $n_y$ and inputs $n_u$ to include.
+
+- Too few lags and the model cannot capture the memory of the system => poor predictions
+- Too many lags and the feature matrix grows => risk of overfitting
+
+
+##
+A simple and effective strategy is **cross-validation**. 
+
+Fit the model for a range of lag values and pick the combination that minimises prediction error on a held-out validation set.
+
+For a quick heuristic, the **AIC (Akaike Information Criterion)** penalises model complexity and can be computed cheaply from the model predictions,
+
+$$\mathrm{AIC} = N \log\!\left(\frac{\|\mathbf{y} - \hat{\mathbf{y}}\|^2}{N}\right) + 2d$$
+
+where $d$ is the number of parameters. Lower AIC is better.
+
+##
+In practice, selecting an optimal lag structure is not an easy task.
+
+- For complex NARX models (as we will see later), fitting the model many many times for each lag structure might be computationally infeasible.
+
+- Particularly painful when training the model requires optimisation for hyperparameters e.g. neural networks.
+
+
+# Tutorial 1
+
+Now over to you!
+
+Head to the notebook and see if you can fit a polynomial NARX model to one of the benchmark systems from the workshop (cascaded tanks).
+
+Report your error on the test dataset - lets see who can get the best rmse score!
+
+[More info on the benchmark system here.](https://www.nonlinearbenchmark.org/benchmarks/cascaded-tanks)
+
+[Published results (rmse) here.](https://docs.google.com/spreadsheets/d/11qXEYX8NhD5URPkoXOv8x_8qXkcHzSuMJBs3Zf8pppQ/) (SOTA ~0.3 for black boxes on cascaded tanks) 
+
+Some hints / things to consider: 
+
+- effect of lag selection 
+- polynomial order 
+- data normalisation 
+- cross-validation to select hyperparameters / lags
+
+##
+{{< embed ../02_AR.ipynb#benchmark >}}
+
+# Advanced NARX Models
+
+## GP recap: priors and kernels
+
+{{< embed ../02_AR.ipynb#gp-kernels >}}
+
+## GP hyperparameters
+
+{{< embed ../02_AR.ipynb#gp-hyper >}}
+
+## GP static regression
+
+{{< embed ../02_AR.ipynb#gp-static >}}
+
+## GP NARX — linear system
+
+{{< embed ../02_AR.ipynb#gp-linear >}}
+
+## GP NARX — Duffing oscillator
+
+{{< embed ../02_AR.ipynb#gp-duffing >}}
+
+## GP NARX — uncertainty propagation
+
+{{< embed ../02_AR.ipynb#gp-uncertainty >}}
+
+# MLP NARX
+
+## MLP NARX: the idea
+
+<!-- brief description of MLP replacing Phi -->
+
+## MLP static regression
+
+{{< embed ../02_AR.ipynb#mlp-static >}}
+
+## MLP NARX — linear system
+
+{{< embed ../02_AR.ipynb#mlp-linear >}}
+
+## MLP NARX — Duffing oscillator
+
+{{< embed ../02_AR.ipynb#mlp-duffing >}}
+
+## Real data: cascaded tanks
+
+{{< embed ../02_AR.ipynb#cascaded-tanks >}}
+
+# Summary
+
+## Key takeaways
+
+- NARX reduces dynamical system ID to **static regression** via the Hankel matrix
+- OSA is optimistic — always evaluate in **free-running simulation (MPO)**
+- **Scale** inputs/outputs for GP and MLP methods
+- Lag selection matters for all methods
+- GPs give calibrated uncertainty at $\mathcal{O}(N^3)$ cost
+- MLPs scale to large data but need careful tuning
