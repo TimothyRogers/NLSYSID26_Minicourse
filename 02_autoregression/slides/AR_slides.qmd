@@ -412,6 +412,8 @@ However, representing long-memory dynamics requires a large $n_u$.
 FIR models are best for systems with a short, well-defined impulse response.
 
 
+<!-- TODO figure showing decay of linear impulse repsonse lollipop plot -->
+
 # Lag structure optimisation
 
 ##
@@ -464,61 +466,301 @@ Some hints / things to consider:
 ##
 {{< embed ../02_AR.ipynb#benchmark >}}
 
-# Advanced NARX Models
+# Advanced NARX methods
 
-## GP recap: priors and kernels
+##
+Recall that for NARX models we have a prediction equation in the form,
 
+$$y_t = \Phi(H_t)$$
+
+So far we have used linear (using OLS) and polynomials to represent the nonlinear static function $\Phi$.
+
+In this section we will consider two more ‘advanced’ approaches.
+
+# Gaussian processes NARX
+
+##
+Another common choice for the nonlinearity in NARX models is to use a Gaussian process (GP) model. 
+
+GPs offer flexible kernel regression and quantification of uncertainty with few hyperparameters.
+
+The nonlinearity is therefore a probabilistic quantity given by,
+
+$$\Phi(H) \sim \mathcal{GP}\left(m(H),\, k(H, H')\right)$$
+
+with $\mathbf{y} = \phi(H)$ as before.
+
+
+##
+$$\Phi(H) \sim \mathcal{GP}\left(m(H),\, k(H, H')\right)$$
+
+The GP is entirely parametrised by the kernel function $K$ and the mean function $m$. 
+
+The mean function describes our belief about the mean-behavior of the system. We can use this to encode any deterministic trends in the data. 
+
+The kernel (covariance function) is the core modelling choice in a GP, it encodes your prior beliefs about the structure of the unknown function before seeing any data.
+
+##
+| Kernel | Prior belief |
+|-|-|
+| Squared-exponential (SE / RBF) | Infinitely smooth, stationary |
+| Matérn 5/2 | Twice differentiable, less smooth than SE |
+| Matérn 3/2 | Once differentiable, i.e. physical signals with occasional sharp changes |
+| Periodic | Strictly periodic with a fixed period |
+| Linear (Dot product) | Linear functions through the origin |
+
+##
+Kernels can also be combined to represent more structured belief: 
+
+- sum: $k_1 + k_2$: function is a superposition of two independent components (e.g. smooth trend + periodic oscillation) 
+- product: $k_1 \times k_2$: one kernel modulates the other (e.g. locally periodic)
+
+The example below shows six prior samples from each kernel so you can see the qualitative difference in function shape.
+
+##
 {{< embed ../02_AR.ipynb#gp-kernels >}}
 
-## GP hyperparameters
 
+##
+Each kernel is parameterised by a small number of hyperparameters. For example, the squared exponential kernel is given by,
+
+$$k(x, x') = \sigma_f^2 \exp\!\left(-\frac{(x-x')^2}{2\ell^2}\right)$$
+
+This kernel function has two hyperparameters: 
+
+- $\ell$ (length-scale): controls smoothness, small $\ell$ gives rapidly varying functions, large $\ell$ gives slowly varying ones. 
+- $\sigma_f$ (signal std): controls amplitude, scales how far functions deviate from the mean. 
+
+Additionally, it is common to consider a third hyperparameter:
+
+- $\sigma_n$ (noise std): observation noise. A small $\sigma_n$ forces the posterior to interpolate the data closely, while a large $\sigma_n$ allows it to smooth through the observations
+
+## 
 {{< embed ../02_AR.ipynb#gp-hyper >}}
 
-## GP static regression
+##
+Training GPs requires the specification of several kernel hyperparameters $\theta_K = \{\sigma_n^2, \sigma_f^2, \ell\}$.
 
+By convention, these are optimised by minimisation of the negative-log marginal-likelihood (NLML),
+
+$$- \log p(\mathbf{y} \mid \theta_K) = \frac12 \mathbf{y}^T\Sigma^{-1}\mathbf{y} + \frac12 \log |\Sigma| + \frac{N}{2}\log 2\pi$$
+
+with $\Sigma = K(H, H) + \sigma^2_n I$.
+
+
+##
+$$- \log p(\mathbf{y} \mid \theta_K) = \frac12 \mathbf{y}^T\Sigma^{-1}\mathbf{y} + \frac12 \log |\Sigma| + \frac{N}{2}\log 2\pi$$
+
+The NLML can be optimised in a number of ways:
+
+- Heuristic search
+- Classic optimisation (BFGS etc.)
+- Gradient descent
+- Bayesian inference (fully Bayesian)
+
+
+## 
+Once the hyperparameters are fixed, the GP gives a closed-form predictive distribution for a new test point $H_*$,
+
+$$p(y_* \mid H_*, H, \mathbf{y}) = \mathcal{N}(\mu_*, \sigma^2_*)$$
+
+with predictive mean and variance,
+
+$$\mu_* = K(H_*, H)\,\Sigma^{-1}\mathbf{y}$$
+
+$$\sigma^2_* = K(H_*, H_*) - K(H_*, H)\,\Sigma^{-1}\,K(H, H_*)$$
+
+This means the GP makes predictions as probability distributions!
+
+## 
+Now let’s fit a GP to noisy observations and see how the optimised hyperparameters affect the fit.
 {{< embed ../02_AR.ipynb#gp-static >}}
 
-## GP NARX — linear system
+## 
+Now that we have seen how a GP can be used in static regression - lets see how it can be used to fit a NARX model.
 
+The setup will be much the same as before, we will build a Hankel matrix and then perform static GP regression from the rows of the Hankel to our observed dynamics and optimise our hyperparameters using the NLML.
+
+> **Important** It is always a good idea to scale your inputs and outputs before fitting a GP NARX. The RBF kernel measures distances in feature space, so columns on different scales will completely swamp the kernel!
+
+## {transition="none" .code-only}
+{{< embed ../02_AR.ipynb#gp-linear echo=true >}}
+
+## {transition="none" .output-only}
 {{< embed ../02_AR.ipynb#gp-linear >}}
 
-## GP NARX — Duffing oscillator
+## {transition="none" .code-only}
+{{< embed ../02_AR.ipynb#gp-duffing echo=true >}}
 
+## {transition="none" .output-only}
 {{< embed ../02_AR.ipynb#gp-duffing >}}
 
-## GP NARX — uncertainty propagation
+##
+Because the output of a GP is a probability distribution, we have to be careful when we interpret the outputs.
 
+In OSA mode, the inputs to the GP are always the *true* lagged values, so the predictive variance $\sigma^2_*$ directly reflects observation noise and model uncertainty.
+
+In MPO mode things are more complicated.
+
+- Each prediction $\hat{y}_t$ is uncertain, and that uncertainty feeds into the next step’s input.
+- Exactly propagating this through the GP is intractable.
+
+##
+Common practical approaches are:
+
+- Moment matching: Approximating the distribution over inputs as
+  Gaussian and propagate mean and variance analytically.
+- Monte Carlo sampling: Draw many sample trajectories and average
+  (simpler but expensive).
+- Just ignore it! Feed the predictive mean forward, ignoring input
+  uncertainty. 
+
+## {transition="none" .code-only}
+Below is a short example of MC sampling on the first 500 steps of the Duffing data: 
+{{< embed ../02_AR.ipynb#gp-uncertainty echo=true >}}
+
+## {transition="none" .output-only}
 {{< embed ../02_AR.ipynb#gp-uncertainty >}}
+Note that the mean of the MC samples is not necessarily the same as the propagated mean function we used in the examples above!
+
+## Limitations of GP NARX
+
+GPs have a lot of advantages in a NARX context, but there are also some limitations to be aware of: 
+
+- Cubic scaling: Exact GP inference costs $\mathcal{O}(N^3)$ for N datapoints\*, which becomes prohibitive for N > ~1k. 
+- High-dimensional inputs: GPs struggle when the Hankel matrix has many columns (many lags), as the kernel becomes increasingly difficult to tune. 
 
 # MLP NARX
 
-## MLP NARX: the idea
+## 
+Another common choice of regressor for NARX models is to use a neural network.
 
-<!-- brief description of MLP replacing Phi -->
+A neural network is just a (highly flexible) nonlinear function that can be used to perform regression.
 
-## MLP static regression
+The major advantage of neural network type approaches is that they are differentiable with respect to their parameters, meaning that we can optimise by gradient descent.
 
+There are many many approaches to building and training neural networks - today we will only consider a simple approach based on a multilayer perceptron (MLP).
+
+##
+
+A multi-layer perceptron (MLP) is a feed-forward neural network built from $L$ layers of neurons. Given an input $\mathbf{x}$, the forward pass computes,
+
+$$\mathbf{h}^{(0)} = \mathbf{x}$$
+
+$$\mathbf{h}^{(l)} = \sigma\!\left(W^{(l)}\,\mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right), \qquad l = 1, \ldots, L-1$$
+
+$$\hat{y} = W^{(L)}\,\mathbf{h}^{(L-1)} + b^{(L)}$$
+
+where $W^{(l)}$ and $\mathbf{b}^{(l)}$ are learnable matricies of weights and biases, and $\sigma$ is an element-wise activation function (e.g. $\tanh$, ReLU). 
+
+The final layer is typically linear (unbounded) for regression tasks.
+
+##
+For regression, we minimise the mean squared error (MSE) loss over $N$ training examples,
+
+$$\mathcal{L}(\theta) = \frac{1}{N}\sum_{i=1}^{N}\bigl(y_i - \hat{y}_i(\theta)\bigr)^2$$
+
+where $\theta$ collects all weights and biases.
+
+We can use backpropgation to copmute the gradient of this error function with respect to each parameter in the network (see the notebook for details).
+
+<!-- ##
+
+Because the network is a composition of differentiable functions, $\nabla_\theta \mathcal{L}$ can be evaluated exactly and efficiently by the chain rule, applied layer-by-layer in reverse.
+
+This is the idea behind backpropagation.
+
+If we define the pre-activation at layer $l$ as $\mathbf{z}^{(l)} = W^{(l)}\mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}$.
+
+Starting from the output loss, the back-pass computes errors as $\boldsymbol{\delta}^{(l)} = \partial\mathcal{L}/\partial\mathbf{z}^{(l)}$ recursively:
+
+$$\boldsymbol{\delta}^{(L)} = \frac{\partial\mathcal{L}}{\partial\hat{y}}$$
+
+$$\boldsymbol{\delta}^{(l)} = \Bigl({W^{(l+1)}}^{\!\top}\boldsymbol{\delta}^{(l+1)}\Bigr) \odot \sigma'\!\left(\mathbf{z}^{(l)}\right), \qquad l = L-1,\ldots,1$$
+
+from which the parameter gradients are,
+
+$$\frac{\partial\mathcal{L}}{\partial W^{(l)}} = \boldsymbol{\delta}^{(l)}\,{\mathbf{h}^{(l-1)}}^{\!\top}, \qquad \frac{\partial\mathcal{L}}{\partial \mathbf{b}^{(l)}} = \boldsymbol{\delta}^{(l)}$$
+
+These gradients are used by an optimiser (e.g. Adam or SGD) to update $\theta$ iteratively. -->
+
+
+##
+Let's look at an example of using an MLP to learn a static function.
+
+## {transition="none" .code-only}
+{{< embed ../02_AR.ipynb#mlp-static echo=true >}}
+
+## {transition="none" .output-only}
 {{< embed ../02_AR.ipynb#mlp-static >}}
 
-## MLP NARX — linear system
+##
+The MLP replaces $\Phi$ in the NARX framework directly: we feed each row of the Hankel matrix $H_t$ into the network and train to minimise the one-step-ahead MSE.
 
+Because the prediction equation is just the network forward pass, we can plug it straight into the `MPO` function used for all previous models.
+
+> As with GP NARX, it is important to scale the input features before fitting. A common approach for neural networks is to scale the data onto the range [-1,1] as this is where the activation functions are the most expressive.
+
+## {transition="none" .code-only}
+{{< embed ../02_AR.ipynb#mlp-linear echo=true >}}
+
+## {transition="none" .output-only}
 {{< embed ../02_AR.ipynb#mlp-linear >}}
 
-## MLP NARX — Duffing oscillator
+## {transition="none" .code-only}
+{{< embed ../02_AR.ipynb#mlp-duffing echo=true >}}
 
+## {transition="none" .output-only}
 {{< embed ../02_AR.ipynb#mlp-duffing >}}
 
-## Real data: cascaded tanks
+## 
+On the **linear data**, both OSA and MPO performance are excellent: a small MLP has enough capacity to learn a linear map, and because it sees all training data in one pass, errors do not accumulate badly in MPO (although the performance is still not great).
 
+On the **Duffing oscillator**, OSA performance is strong — the network has seen the full attractor during training so it can interpolate well one step at a time. MPO is the harder test: without the true history to anchor each step, small errors feed back through the lag terms.  
+
+
+# Tutorial 2
+
+Now over to you!
+
+Head to the notebook and see if you can fit a GPNARX or MLP NARX to one of the benchmark systems from the workshop (cascaded tanks) using the code example there.
+
+Report your error on the test dataset - lets see who can get the best rmse score!
+
+[More info on the benchmark system here.](https://www.nonlinearbenchmark.org/benchmarks/cascaded-tanks)
+
+[Published results (rmse) here.](https://docs.google.com/spreadsheets/d/11qXEYX8NhD5URPkoXOv8x_8qXkcHzSuMJBs3Zf8pppQ/) (SOTA ~0.3 for black boxes on cascaded tanks) 
+
+Some hints / things to consider: 
+
+- effect of lag selection 
+- polynomial order 
+- data normalisation 
+- cross-validation to select hyperparameters / lags
+
+##
 {{< embed ../02_AR.ipynb#cascaded-tanks >}}
 
 # Summary
 
-## Key takeaways
+## 
+
+In this session we built up a complete picture of nonlinear autoregressive (NARX) models, from simple linear methods to Advanced nonlinear regressors:
+
+| Model | $\Phi$ | Fit method | Uncertainty | Notes |
+|------------|-------------|-----------------|--------------------|------------|
+| ARX | linear | OLS (closed form) | No | Fast; fails on nonlinear dynamics |
+| Polynomial NARX | polynomial basis | OLS (closed form) | No | Interpretable; feature count can grow fast |
+| GP NARX | kernel regression | NLML optimisation | Yes | Calibrated uncertainty; $\mathcal{O}(N^3)$ |
+| MLP NARX | neural network | SGD / Adam | No | Flexible; needs tuning; scales to large data |
+
+##
+
+Conclusions
 
 - NARX reduces dynamical system ID to **static regression** via the Hankel matrix
 - OSA is optimistic — always evaluate in **free-running simulation (MPO)**
-- **Scale** inputs/outputs for GP and MLP methods
+- Scale inputs/outputs for GP and MLP methods
 - Lag selection matters for all methods
 - GPs give calibrated uncertainty at $\mathcal{O}(N^3)$ cost
 - MLPs scale to large data but need careful tuning

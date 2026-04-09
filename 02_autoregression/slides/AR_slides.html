@@ -357,7 +357,7 @@ Max Champneys, Tim Rogers
 <section id="section-7" class="slide level2 code-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-ols-data">
-<div id="cell-ols-data" class="cell" data-execution_count="39">
+<div id="cell-ols-data" class="cell" data-execution_count="111">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href=""></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href=""></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
 <span id="cb1-3"><a href=""></a></span>
@@ -394,7 +394,7 @@ Max Champneys, Tim Rogers
 <section id="section-8" class="slide level2 output-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-ols-data">
-<div id="cell-ols-data" class="cell" data-execution_count="39">
+<div id="cell-ols-data" class="cell" data-execution_count="111">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href=""></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb2-2"><a href=""></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
 <span id="cb2-3"><a href=""></a></span>
@@ -454,7 +454,7 @@ Max Champneys, Tim Rogers
 <section id="section-12" class="slide level2 code-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-ols">
-<div id="cell-ols" class="cell" data-execution_count="40">
+<div id="cell-ols" class="cell" data-execution_count="112">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href=""></a><span class="co"># OLS: alpha_hat = (H^T H)^{-1} H^T y</span></span>
 <span id="cb3-2"><a href=""></a>alpha_hat <span class="op">=</span> np.linalg.solve(H.T <span class="op">@</span> H, H.T <span class="op">@</span> y)</span>
 <span id="cb3-3"><a href=""></a></span>
@@ -486,7 +486,7 @@ Max Champneys, Tim Rogers
 <section id="section-13" class="slide level2 output-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-ols">
-<div id="cell-ols" class="cell" data-execution_count="40">
+<div id="cell-ols" class="cell" data-execution_count="112">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -524,7 +524,7 @@ Max Champneys, Tim Rogers
 <section id="section-16" class="slide level2 code-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-poly-fit">
-<div id="cell-poly-fit" class="cell" data-execution_count="41">
+<div id="cell-poly-fit" class="cell" data-execution_count="113">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href=""></a><span class="co"># ground truth nonlinear function</span></span>
 <span id="cb6-2"><a href=""></a><span class="kw">def</span> f_true(x):</span>
 <span id="cb6-3"><a href=""></a>    <span class="cf">return</span> <span class="fl">1.0</span> <span class="op">-</span> <span class="fl">4.0</span> <span class="op">*</span> x <span class="op">-</span> <span class="fl">2.0</span> <span class="op">*</span> x<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> <span class="fl">8.0</span> <span class="op">*</span> x<span class="op">**</span><span class="dv">3</span> <span class="op">+</span> <span class="fl">3.0</span> <span class="op">*</span> x<span class="op">**</span><span class="dv">4</span> <span class="op">-</span> <span class="fl">6.0</span> <span class="op">*</span> x<span class="op">**</span><span class="dv">5</span></span>
@@ -567,7 +567,7 @@ Max Champneys, Tim Rogers
 <section id="section-17" class="slide level2 output-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-poly-fit">
-<div id="cell-poly-fit" class="cell" data-execution_count="41">
+<div id="cell-poly-fit" class="cell" data-execution_count="113">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -617,7 +617,7 @@ Max Champneys, Tim Rogers
 <section id="section-21" class="slide level2 code-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-linear-data">
-<div id="cell-linear-data" class="cell" data-execution_count="42">
+<div id="cell-linear-data" class="cell" data-execution_count="114">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href=""></a><span class="co"># load in data generated for simple sdof</span></span>
 <span id="cb7-2"><a href=""></a>lin_data <span class="op">=</span> np.load(<span class="st">"../slides/arx_data.npz"</span>)</span>
 <span id="cb7-3"><a href=""></a></span>
@@ -649,7 +649,7 @@ Max Champneys, Tim Rogers
 <section id="section-22" class="slide level2 output-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-linear-data">
-<div id="cell-linear-data" class="cell" data-execution_count="42">
+<div id="cell-linear-data" class="cell" data-execution_count="114">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -669,7 +669,7 @@ Max Champneys, Tim Rogers
 <section id="section-24" class="slide level2 output-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-lag-embed">
-<div id="cell-lag-embed" class="cell" data-execution_count="43">
+<div id="cell-lag-embed" class="cell" data-execution_count="115">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -684,7 +684,7 @@ Max Champneys, Tim Rogers
 <h2></h2>
 <p>Using the OLS formula to compute the least-squares estimate of the <span class="math inline">\(\alpha\)</span> parameters for the ARX model.</p>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-arx-solve">
-<div id="arx-solve" class="cell" data-execution_count="45">
+<div id="arx-solve" class="cell" data-execution_count="117">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href=""></a><span class="co"># solve for the least-squares estimate of alpha</span></span>
 <span id="cb8-2"><a href=""></a>alpha <span class="op">=</span> np.linalg.solve(H.T <span class="op">@</span> H, H.T <span class="op">@</span> y_train[slc:])</span>
 <span id="cb8-3"><a href=""></a></span>
@@ -699,7 +699,7 @@ Max Champneys, Tim Rogers
 <section id="section-26" class="slide level2 code-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-arx-linear">
-<div id="cell-arx-linear" class="cell" data-execution_count="47">
+<div id="cell-arx-linear" class="cell" data-execution_count="119">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href=""></a><span class="co"># form our one step ahead predictions (single matmul - easy!)</span></span>
 <span id="cb10-2"><a href=""></a>yhat_OSA <span class="op">=</span> H <span class="op">@</span> alpha</span>
 <span id="cb10-3"><a href=""></a></span>
@@ -736,7 +736,7 @@ Max Champneys, Tim Rogers
 <section id="section-27" class="slide level2 output-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-arx-linear">
-<div id="cell-arx-linear" class="cell" data-execution_count="47">
+<div id="cell-arx-linear" class="cell" data-execution_count="119">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -757,7 +757,7 @@ Max Champneys, Tim Rogers
 <section id="section-29" class="slide level2 code-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-duffing-data">
-<div id="cell-duffing-data" class="cell" data-execution_count="48">
+<div id="cell-duffing-data" class="cell" data-execution_count="120">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href=""></a>duff_data <span class="op">=</span> np.load(<span class="st">"../slides/duffing_data.npz"</span>)</span>
 <span id="cb11-2"><a href=""></a></span>
 <span id="cb11-3"><a href=""></a>t_train <span class="op">=</span> duff_data[<span class="st">"t"</span>]</span>
@@ -786,7 +786,7 @@ Max Champneys, Tim Rogers
 <section id="section-30" class="slide level2 output-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-duffing-data">
-<div id="cell-duffing-data" class="cell" data-execution_count="48">
+<div id="cell-duffing-data" class="cell" data-execution_count="120">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -800,7 +800,7 @@ Max Champneys, Tim Rogers
 <section id="section-31" class="slide level2 code-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-arx-duffing">
-<div id="cell-arx-duffing" class="cell" data-execution_count="49">
+<div id="cell-arx-duffing" class="cell" data-execution_count="121">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href=""></a>lags_u <span class="op">=</span> np.arange(<span class="dv">0</span>, <span class="dv">2</span>)  <span class="co"># e.g. [u_t, u_t-1]</span></span>
 <span id="cb12-2"><a href=""></a>lags_y <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="dv">3</span>)  <span class="co"># e.g. [y_t-1, y_t-2]</span></span>
 <span id="cb12-3"><a href=""></a>H, slc <span class="op">=</span> get_io_hankel(u_train, y_train, lags_u, lags_y)</span>
@@ -844,7 +844,7 @@ Max Champneys, Tim Rogers
 <section id="section-32" class="slide level2 output-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-arx-duffing">
-<div id="cell-arx-duffing" class="cell" data-execution_count="49">
+<div id="cell-arx-duffing" class="cell" data-execution_count="121">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -858,7 +858,7 @@ Max Champneys, Tim Rogers
 <section id="section-33" class="slide level2 center">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-arx-duffing-zoom">
-<div id="cell-arx-duffing-zoom" class="cell" data-execution_count="50">
+<div id="cell-arx-duffing-zoom" class="cell" data-execution_count="122">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -895,7 +895,7 @@ Max Champneys, Tim Rogers
 <section id="section-36" class="slide level2 code-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-poly-narx">
-<div id="cell-poly-narx" class="cell" data-execution_count="51">
+<div id="cell-poly-narx" class="cell" data-execution_count="123">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href=""></a><span class="kw">def</span> poly_features(H, degree):</span>
 <span id="cb13-2"><a href=""></a>    <span class="co">"""Build polynomial feature matrix.</span></span>
 <span id="cb13-3"><a href=""></a><span class="co">    Returns [1, H, H^2, ..., H^degree] column-wise,</span></span>
@@ -940,7 +940,7 @@ Max Champneys, Tim Rogers
 <section id="section-37" class="slide level2 output-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-poly-narx">
-<div id="cell-poly-narx" class="cell" data-execution_count="51">
+<div id="cell-poly-narx" class="cell" data-execution_count="123">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -954,7 +954,7 @@ Max Champneys, Tim Rogers
 <section id="section-38" class="slide level2 code-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-poly-narx-zoom">
-<div id="cell-poly-narx-zoom" class="cell" data-execution_count="52">
+<div id="cell-poly-narx-zoom" class="cell" data-execution_count="124">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href=""></a>plt.figure()</span>
 <span id="cb14-2"><a href=""></a>plt.plot(t_train, y_train, c<span class="op">=</span><span class="st">"C0"</span>, label<span class="op">=</span><span class="st">"Truth"</span>)</span>
 <span id="cb14-3"><a href=""></a>plt.plot(t_train[slc:],yhat_OSA,<span class="st">"C1--"</span>,</span>
@@ -980,7 +980,7 @@ Max Champneys, Tim Rogers
 <section id="section-39" class="slide level2 output-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-poly-narx-zoom">
-<div id="cell-poly-narx-zoom" class="cell" data-execution_count="52">
+<div id="cell-poly-narx-zoom" class="cell" data-execution_count="124">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -1008,6 +1008,7 @@ Max Champneys, Tim Rogers
 <p>They are also trivial to fit with OLS using the methods used above (just build the Hankel matrix with inputs only).</p>
 <p>However, representing long-memory dynamics requires a large <span class="math inline">\(n_u\)</span>.</p>
 <p>FIR models are best for systems with a short, well-defined impulse response.</p>
+<!-- TODO figure showing decay of linear impulse repsonse lollipop plot -->
 </section></section>
 <section>
 <section id="lag-structure-optimisation" class="title-slide slide level1 center">
@@ -1058,7 +1059,7 @@ Max Champneys, Tim Rogers
 <section id="section-45" class="slide level2 center">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-benchmark">
-<div id="benchmark" class="cell quarto-layout-panel" data-execution_count="53" data-layout-ncol="2">
+<div id="benchmark" class="cell quarto-layout-panel" data-layout-ncol="2" data-execution_count="125">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
 <p><img data-src="AR_slides_files/figure-revealjs/..-02_AR-benchmark-output-1.png" id="benchmark-1"></p>
@@ -1071,14 +1072,87 @@ Max Champneys, Tim Rogers
 </div>
 </section></section>
 <section>
-<section id="advanced-narx-models" class="title-slide slide level1 center">
-<h1>Advanced NARX Models</h1>
+<section id="advanced-narx-methods" class="title-slide slide level1 center">
+<h1>Advanced NARX methods</h1>
 
 </section>
-<section id="gp-recap-priors-and-kernels" class="slide level2 center">
-<h2>GP recap: priors and kernels</h2>
+<section id="section-46" class="slide level2 center">
+<h2></h2>
+<p>Recall that for NARX models we have a prediction equation in the form,</p>
+<p><span class="math display">\[y_t = \Phi(H_t)\]</span></p>
+<p>So far we have used linear (using OLS) and polynomials to represent the nonlinear static function <span class="math inline">\(\Phi\)</span>.</p>
+<p>In this section we will consider two more ‘advanced’ approaches.</p>
+</section></section>
+<section>
+<section id="gaussian-processes-narx" class="title-slide slide level1 center">
+<h1>Gaussian processes NARX</h1>
+
+</section>
+<section id="section-47" class="slide level2 center">
+<h2></h2>
+<p>Another common choice for the nonlinearity in NARX models is to use a Gaussian process (GP) model.</p>
+<p>GPs offer flexible kernel regression and quantification of uncertainty with few hyperparameters.</p>
+<p>The nonlinearity is therefore a probabilistic quantity given by,</p>
+<p><span class="math display">\[\Phi(H) \sim \mathcal{GP}\left(m(H),\, k(H, H')\right)\]</span></p>
+<p>with <span class="math inline">\(\mathbf{y} = \phi(H)\)</span> as before.</p>
+</section>
+<section id="section-48" class="slide level2 center">
+<h2></h2>
+<p><span class="math display">\[\Phi(H) \sim \mathcal{GP}\left(m(H),\, k(H, H')\right)\]</span></p>
+<p>The GP is entirely parametrised by the kernel function <span class="math inline">\(K\)</span> and the mean function <span class="math inline">\(m\)</span>.</p>
+<p>The mean function describes our belief about the mean-behavior of the system. We can use this to encode any deterministic trends in the data.</p>
+<p>The kernel (covariance function) is the core modelling choice in a GP, it encodes your prior beliefs about the structure of the unknown function before seeing any data.</p>
+</section>
+<section id="section-49" class="slide level2 center">
+<h2></h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kernel</th>
+<th>Prior belief</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Squared-exponential (SE / RBF)</td>
+<td>Infinitely smooth, stationary</td>
+</tr>
+<tr class="even">
+<td>Matérn 5/2</td>
+<td>Twice differentiable, less smooth than SE</td>
+</tr>
+<tr class="odd">
+<td>Matérn 3/2</td>
+<td>Once differentiable, i.e.&nbsp;physical signals with occasional sharp changes</td>
+</tr>
+<tr class="even">
+<td>Periodic</td>
+<td>Strictly periodic with a fixed period</td>
+</tr>
+<tr class="odd">
+<td>Linear (Dot product)</td>
+<td>Linear functions through the origin</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="section-50" class="slide level2 center">
+<h2></h2>
+<p>Kernels can also be combined to represent more structured belief:</p>
+<ul>
+<li>sum: <span class="math inline">\(k_1 + k_2\)</span>: function is a superposition of two independent components (e.g.&nbsp;smooth trend + periodic oscillation)</li>
+<li>product: <span class="math inline">\(k_1 \times k_2\)</span>: one kernel modulates the other (e.g.&nbsp;locally periodic)</li>
+</ul>
+<p>The example below shows six prior samples from each kernel so you can see the qualitative difference in function shape.</p>
+</section>
+<section id="section-51" class="slide level2 center">
+<h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-gp-kernels">
-<div id="cell-gp-kernels" class="cell" data-execution_count="54">
+<div id="cell-gp-kernels" class="cell" data-execution_count="126">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -1089,10 +1163,24 @@ Max Champneys, Tim Rogers
 </div>
 </div>
 </section>
-<section id="gp-hyperparameters" class="slide level2 center">
-<h2>GP hyperparameters</h2>
+<section id="section-52" class="slide level2 center">
+<h2></h2>
+<p>Each kernel is parameterised by a small number of hyperparameters. For example, the squared exponential kernel is given by,</p>
+<p><span class="math display">\[k(x, x') = \sigma_f^2 \exp\!\left(-\frac{(x-x')^2}{2\ell^2}\right)\]</span></p>
+<p>This kernel function has two hyperparameters:</p>
+<ul>
+<li><span class="math inline">\(\ell\)</span> (length-scale): controls smoothness, small <span class="math inline">\(\ell\)</span> gives rapidly varying functions, large <span class="math inline">\(\ell\)</span> gives slowly varying ones.</li>
+<li><span class="math inline">\(\sigma_f\)</span> (signal std): controls amplitude, scales how far functions deviate from the mean.</li>
+</ul>
+<p>Additionally, it is common to consider a third hyperparameter:</p>
+<ul>
+<li><span class="math inline">\(\sigma_n\)</span> (noise std): observation noise. A small <span class="math inline">\(\sigma_n\)</span> forces the posterior to interpolate the data closely, while a large <span class="math inline">\(\sigma_n\)</span> allows it to smooth through the observations</li>
+</ul>
+</section>
+<section id="section-53" class="slide level2 center">
+<h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-gp-hyper">
-<div id="gp-hyper" class="cell" data-execution_count="55">
+<div id="gp-hyper" class="cell" data-execution_count="127">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -1110,10 +1198,38 @@ Max Champneys, Tim Rogers
 </div>
 </div>
 </section>
-<section id="gp-static-regression" class="slide level2 center">
-<h2>GP static regression</h2>
+<section id="section-54" class="slide level2 center">
+<h2></h2>
+<p>Training GPs requires the specification of several kernel hyperparameters <span class="math inline">\(\theta_K = \{\sigma_n^2, \sigma_f^2, \ell\}\)</span>.</p>
+<p>By convention, these are optimised by minimisation of the negative-log marginal-likelihood (NLML),</p>
+<p><span class="math display">\[- \log p(\mathbf{y} \mid \theta_K) = \frac12 \mathbf{y}^T\Sigma^{-1}\mathbf{y} + \frac12 \log |\Sigma| + \frac{N}{2}\log 2\pi\]</span></p>
+<p>with <span class="math inline">\(\Sigma = K(H, H) + \sigma^2_n I\)</span>.</p>
+</section>
+<section id="section-55" class="slide level2 center">
+<h2></h2>
+<p><span class="math display">\[- \log p(\mathbf{y} \mid \theta_K) = \frac12 \mathbf{y}^T\Sigma^{-1}\mathbf{y} + \frac12 \log |\Sigma| + \frac{N}{2}\log 2\pi\]</span></p>
+<p>The NLML can be optimised in a number of ways:</p>
+<ul>
+<li>Heuristic search</li>
+<li>Classic optimisation (BFGS etc.)</li>
+<li>Gradient descent</li>
+<li>Bayesian inference (fully Bayesian)</li>
+</ul>
+</section>
+<section id="section-56" class="slide level2 center">
+<h2></h2>
+<p>Once the hyperparameters are fixed, the GP gives a closed-form predictive distribution for a new test point <span class="math inline">\(H_*\)</span>,</p>
+<p><span class="math display">\[p(y_* \mid H_*, H, \mathbf{y}) = \mathcal{N}(\mu_*, \sigma^2_*)\]</span></p>
+<p>with predictive mean and variance,</p>
+<p><span class="math display">\[\mu_* = K(H_*, H)\,\Sigma^{-1}\mathbf{y}\]</span></p>
+<p><span class="math display">\[\sigma^2_* = K(H_*, H_*) - K(H_*, H)\,\Sigma^{-1}\,K(H, H_*)\]</span></p>
+<p>This means the GP makes predictions as probability distributions!</p>
+</section>
+<section id="section-57" class="slide level2 center">
+<h2></h2>
+<p>Now let’s fit a GP to noisy observations and see how the optimised hyperparameters affect the fit.</p>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-gp-static">
-<div id="cell-gp-static" class="cell" data-execution_count="56">
+<div id="cell-gp-static" class="cell" data-execution_count="128">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -1124,44 +1240,196 @@ Max Champneys, Tim Rogers
 </div>
 </div>
 </section>
-<section id="gp-narx-linear-system" class="slide level2 center">
-<h2>GP NARX — linear system</h2>
+<section id="section-58" class="slide level2 center">
+<h2></h2>
+<p>Now that we have seen how a GP can be used in static regression - lets see how it can be used to fit a NARX model.</p>
+<p>The setup will be much the same as before, we will build a Hankel matrix and then perform static GP regression from the rows of the Hankel to our observed dynamics and optimise our hyperparameters using the NLML.</p>
+<blockquote>
+<p><strong>Important</strong> It is always a good idea to scale your inputs and outputs before fitting a GP NARX. The RBF kernel measures distances in feature space, so columns on different scales will completely swamp the kernel!</p>
+</blockquote>
+</section>
+<section id="section-59" class="slide level2 code-only center" data-transition="none">
+<h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-gp-linear">
-<div id="cell-gp-linear" class="cell" data-execution_count="57">
+<div id="cell-gp-linear" class="cell" data-execution_count="130">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href=""></a>lin_data <span class="op">=</span> np.load(<span class="st">"../slides/arx_data.npz"</span>)</span>
+<span id="cb15-2"><a href=""></a>t_arx <span class="op">=</span> lin_data[<span class="st">"t"</span>]</span>
+<span id="cb15-3"><a href=""></a>y_arx <span class="op">=</span> lin_data[<span class="st">"y"</span>]</span>
+<span id="cb15-4"><a href=""></a>u_arx <span class="op">=</span> lin_data[<span class="st">"u"</span>].squeeze()</span>
+<span id="cb15-5"><a href=""></a></span>
+<span id="cb15-6"><a href=""></a>lags_u <span class="op">=</span> np.arange(<span class="dv">0</span>, <span class="dv">2</span>)   <span class="co"># [u(t), u(t-1)]</span></span>
+<span id="cb15-7"><a href=""></a>lags_y <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="dv">3</span>)   <span class="co"># [y(t-1), y(t-2)]</span></span>
+<span id="cb15-8"><a href=""></a>H_arx, slc_arx <span class="op">=</span> get_io_hankel(u_arx, y_arx, lags_u, lags_y)</span>
+<span id="cb15-9"><a href=""></a></span>
+<span id="cb15-10"><a href=""></a>scaler <span class="op">=</span> StandardScaler() <span class="co"># Scale the Hankel matrix so every lag column has zero mean and unit variance</span></span>
+<span id="cb15-11"><a href=""></a>H_arx_s <span class="op">=</span> scaler.fit_transform(H_arx)</span>
+<span id="cb15-12"><a href=""></a></span>
+<span id="cb15-13"><a href=""></a>kernel <span class="op">=</span> ConstantKernel() <span class="op">*</span> RBF() <span class="op">+</span> WhiteKernel()</span>
+<span id="cb15-14"><a href=""></a>gp <span class="op">=</span> GaussianProcessRegressor(kernel<span class="op">=</span>kernel, n_restarts_optimizer<span class="op">=</span><span class="dv">5</span>, normalize_y<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb15-15"><a href=""></a>gp.fit(H_arx_s, y_arx[slc_arx:])</span>
+<span id="cb15-16"><a href=""></a></span>
+<span id="cb15-17"><a href=""></a>yhat_OSA <span class="op">=</span> gp.predict(H_arx_s)</span>
+<span id="cb15-18"><a href=""></a></span>
+<span id="cb15-19"><a href=""></a><span class="kw">def</span> Phi_arx(h):</span>
+<span id="cb15-20"><a href=""></a>    <span class="cf">return</span> gp.predict(scaler.transform(h[<span class="va">None</span>])).squeeze()</span>
+<span id="cb15-21"><a href=""></a></span>
+<span id="cb15-22"><a href=""></a>yhat_MPO <span class="op">=</span> MPO(Phi_arx, u_arx, y_arx, lags_u, lags_y)</span>
+<span id="cb15-23"><a href=""></a></span>
+<span id="cb15-24"><a href=""></a>plt.figure()</span>
+<span id="cb15-25"><a href=""></a>plt.plot(t_arx, y_arx, c<span class="op">=</span><span class="st">"C0"</span>, label<span class="op">=</span><span class="st">"Truth"</span>)</span>
+<span id="cb15-26"><a href=""></a>plt.plot(t_arx[slc_arx:], yhat_OSA, <span class="st">"C1--"</span>,</span>
+<span id="cb15-27"><a href=""></a>         label<span class="op">=</span><span class="ss">f"OSA  rmse=</span><span class="sc">{</span>rmse(y_arx[slc_arx:], yhat_OSA)<span class="sc">:.4g}</span><span class="ss">"</span>)</span>
+<span id="cb15-28"><a href=""></a>plt.plot(t_arx, yhat_MPO, <span class="st">"C2--"</span>,</span>
+<span id="cb15-29"><a href=""></a>         label<span class="op">=</span><span class="ss">f"MPO  rmse=</span><span class="sc">{</span>rmse(y_arx[slc_arx:], yhat_MPO[slc_arx:])<span class="sc">:.4g}</span><span class="ss">"</span>)</span>
+<span id="cb15-30"><a href=""></a>plt.legend()</span>
+<span id="cb15-31"><a href=""></a>plt.title(<span class="st">"GP NARX — linear system (OSA vs MPO)"</span>)</span>
+<span id="cb15-32"><a href=""></a>plt.tight_layout()</span>
+<span id="cb15-33"><a href=""></a>plt.show()</span>
+<span id="cb15-34"><a href=""></a><span class="bu">print</span>(<span class="st">"Optimised kernel:"</span>, gp.kernel_)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="AR_slides_files/figure-revealjs/..-02_AR-gp-linear-output-1.png" id="gp-linear"></p>
+</figure>
+</div>
+</div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Optimised kernel: 316**2 * RBF(length_scale=526) + WhiteKernel(noise_level=1e-05)</code></pre>
 </div>
-<div class="cell-output cell-output-display">
-<div>
-<figure>
-<p><img data-src="AR_slides_files/figure-revealjs/..-02_AR-gp-linear-output-2.png" id="gp-linear"></p>
-</figure>
-</div>
-</div>
 </div>
 </div>
 </section>
-<section id="gp-narx-duffing-oscillator" class="slide level2 center">
-<h2>GP NARX — Duffing oscillator</h2>
-<div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-gp-duffing">
-<div id="cell-gp-duffing" class="cell" data-execution_count="58">
+<section id="section-60" class="slide level2 output-only center" data-transition="none">
+<h2></h2>
+<div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-gp-linear">
+<div id="cell-gp-linear" class="cell" data-execution_count="130">
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="AR_slides_files/figure-revealjs/..-02_AR-gp-linear-output-1.png" id="gp-linear"></p>
+</figure>
+</div>
+</div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Optimised kernel: 9.66**2 * RBF(length_scale=10.7) + WhiteKernel(noise_level=1e-05)</code></pre>
-</div>
-<div class="cell-output cell-output-display">
-<div>
-<figure>
-<p><img data-src="AR_slides_files/figure-revealjs/..-02_AR-gp-duffing-output-2.png" id="gp-duffing"></p>
-</figure>
-</div>
+<pre><code>Optimised kernel: 316**2 * RBF(length_scale=526) + WhiteKernel(noise_level=1e-05)</code></pre>
 </div>
 </div>
 </div>
 </section>
-<section id="gp-narx-uncertainty-propagation" class="slide level2 center">
-<h2>GP NARX — uncertainty propagation</h2>
+<section id="section-61" class="slide level2 code-only center" data-transition="none">
+<h2></h2>
+<div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-gp-duffing">
+<div id="cell-gp-duffing" class="cell" data-execution_count="131">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href=""></a>duff_data <span class="op">=</span> np.load(<span class="st">"../slides/duffing_data.npz"</span>)</span>
+<span id="cb18-2"><a href=""></a>t_duff <span class="op">=</span> duff_data[<span class="st">"t"</span>]</span>
+<span id="cb18-3"><a href=""></a>u_duff <span class="op">=</span> duff_data[<span class="st">"u"</span>]</span>
+<span id="cb18-4"><a href=""></a>y_duff <span class="op">=</span> duff_data[<span class="st">"y"</span>][:, <span class="dv">0</span>]</span>
+<span id="cb18-5"><a href=""></a></span>
+<span id="cb18-6"><a href=""></a>lags_u <span class="op">=</span> np.arange(<span class="dv">0</span>, <span class="dv">2</span>)</span>
+<span id="cb18-7"><a href=""></a>lags_y <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="dv">3</span>)</span>
+<span id="cb18-8"><a href=""></a>H_duff, slc_duff <span class="op">=</span> get_io_hankel(u_duff, y_duff, lags_u, lags_y)</span>
+<span id="cb18-9"><a href=""></a></span>
+<span id="cb18-10"><a href=""></a>scaler <span class="op">=</span> StandardScaler()</span>
+<span id="cb18-11"><a href=""></a>H_duff_s <span class="op">=</span> scaler.fit_transform(H_duff)</span>
+<span id="cb18-12"><a href=""></a></span>
+<span id="cb18-13"><a href=""></a><span class="co"># Exact GP is O(n^3) — subsample randomly for tractability</span></span>
+<span id="cb18-14"><a href=""></a>train_idx <span class="op">=</span> rng.choice(H_duff_s.shape[<span class="dv">0</span>], size<span class="op">=</span><span class="dv">1000</span>, replace<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb18-15"><a href=""></a></span>
+<span id="cb18-16"><a href=""></a>kernel <span class="op">=</span> ConstantKernel() <span class="op">*</span> RBF() <span class="op">+</span> WhiteKernel()</span>
+<span id="cb18-17"><a href=""></a>gp <span class="op">=</span> GaussianProcessRegressor(kernel<span class="op">=</span>kernel, n_restarts_optimizer<span class="op">=</span><span class="dv">0</span>, normalize_y<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb18-18"><a href=""></a>gp.fit(H_duff_s[train_idx], y_duff[slc_duff:][train_idx])</span>
+<span id="cb18-19"><a href=""></a></span>
+<span id="cb18-20"><a href=""></a>yhat_OSA <span class="op">=</span> gp.predict(H_duff_s)</span>
+<span id="cb18-21"><a href=""></a></span>
+<span id="cb18-22"><a href=""></a><span class="kw">def</span> Phi_duff(h):</span>
+<span id="cb18-23"><a href=""></a>    <span class="cf">return</span> gp.predict(scaler.transform(h[<span class="va">None</span>])).squeeze()</span>
+<span id="cb18-24"><a href=""></a></span>
+<span id="cb18-25"><a href=""></a>yhat_MPO <span class="op">=</span> MPO(Phi_duff, u_duff, y_duff, lags_u, lags_y)</span>
+<span id="cb18-26"><a href=""></a></span>
+<span id="cb18-27"><a href=""></a>plt.figure()</span>
+<span id="cb18-28"><a href=""></a>plt.plot(t_duff, y_duff, c<span class="op">=</span><span class="st">"C0"</span>, label<span class="op">=</span><span class="st">"Truth"</span>)</span>
+<span id="cb18-29"><a href=""></a>plt.plot(t_duff[slc_duff:], yhat_OSA, <span class="st">"C1--"</span>, label<span class="op">=</span><span class="ss">f"OSA  rmse=</span><span class="sc">{</span>rmse(y_duff[slc_duff:], yhat_OSA)<span class="sc">:.4g}</span><span class="ss">"</span>)</span>
+<span id="cb18-30"><a href=""></a>plt.plot(t_duff, yhat_MPO, <span class="st">"C2--"</span>, label<span class="op">=</span><span class="ss">f"MPO  rmse=</span><span class="sc">{</span>rmse(y_duff[slc_duff:], yhat_MPO[slc_duff:])<span class="sc">:.4g}</span><span class="ss">"</span>)</span>
+<span id="cb18-31"><a href=""></a>plt.legend()</span>
+<span id="cb18-32"><a href=""></a>plt.title(<span class="st">"GP NARX — Duffing oscillator (OSA vs MPO)"</span>)<span class="op">;</span> plt.tight_layout()<span class="op">;</span> plt.show()</span>
+<span id="cb18-33"><a href=""></a><span class="bu">print</span>(<span class="st">"Optimised kernel:"</span>, gp.kernel_)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="AR_slides_files/figure-revealjs/..-02_AR-gp-duffing-output-1.png" id="gp-duffing"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Optimised kernel: 10.1**2 * RBF(length_scale=10.9) + WhiteKernel(noise_level=1e-05)</code></pre>
+</div>
+</div>
+</div>
+</section>
+<section id="section-62" class="slide level2 output-only center" data-transition="none">
+<h2></h2>
+<div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-gp-duffing">
+<div id="cell-gp-duffing" class="cell" data-execution_count="131">
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="AR_slides_files/figure-revealjs/..-02_AR-gp-duffing-output-1.png" id="gp-duffing"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Optimised kernel: 10.1**2 * RBF(length_scale=10.9) + WhiteKernel(noise_level=1e-05)</code></pre>
+</div>
+</div>
+</div>
+</section>
+<section id="section-63" class="slide level2 center">
+<h2></h2>
+<p>Because the output of a GP is a probability distribution, we have to be careful when we interpret the outputs.</p>
+<p>In OSA mode, the inputs to the GP are always the <em>true</em> lagged values, so the predictive variance <span class="math inline">\(\sigma^2_*\)</span> directly reflects observation noise and model uncertainty.</p>
+<p>In MPO mode things are more complicated.</p>
+<ul>
+<li>Each prediction <span class="math inline">\(\hat{y}_t\)</span> is uncertain, and that uncertainty feeds into the next step’s input.</li>
+<li>Exactly propagating this through the GP is intractable.</li>
+</ul>
+</section>
+<section id="section-64" class="slide level2 center">
+<h2></h2>
+<p>Common practical approaches are:</p>
+<ul>
+<li>Moment matching: Approximating the distribution over inputs as Gaussian and propagate mean and variance analytically.</li>
+<li>Monte Carlo sampling: Draw many sample trajectories and average (simpler but expensive).</li>
+<li>Just ignore it! Feed the predictive mean forward, ignoring input uncertainty.</li>
+</ul>
+</section>
+<section id="section-65" class="slide level2 code-only center" data-transition="none">
+<h2></h2>
+<p>Below is a short example of MC sampling on the first 500 steps of the Duffing data:</p>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-gp-uncertainty">
-<div id="cell-gp-uncertainty" class="cell" data-execution_count="59">
+<div id="cell-gp-uncertainty" class="cell" data-execution_count="132">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href=""></a><span class="kw">def</span> Phi_duff_sample(h):</span>
+<span id="cb21-2"><a href=""></a>    mu, sigma <span class="op">=</span> gp.predict(scaler.transform(h[<span class="va">None</span>]), return_std<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb21-3"><a href=""></a>    <span class="cf">return</span> rng.normal(mu, sigma).squeeze()</span>
+<span id="cb21-4"><a href=""></a></span>
+<span id="cb21-5"><a href=""></a>N_mc <span class="op">=</span> <span class="dv">500</span></span>
+<span id="cb21-6"><a href=""></a>trajs   <span class="op">=</span> np.array([MPO(Phi_duff_sample, u_duff[:N_mc], y_duff[:N_mc], lags_u, lags_y)</span>
+<span id="cb21-7"><a href=""></a>                    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">50</span>)])</span>
+<span id="cb21-8"><a href=""></a>mc_mean <span class="op">=</span> np.nanmean(trajs, axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb21-9"><a href=""></a>mc_std  <span class="op">=</span> np.nanstd(trajs,  axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb21-10"><a href=""></a></span>
+<span id="cb21-11"><a href=""></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">4</span>))</span>
+<span id="cb21-12"><a href=""></a><span class="cf">for</span> traj <span class="kw">in</span> trajs:</span>
+<span id="cb21-13"><a href=""></a>    ax.plot(t_duff[:N_mc], traj, color<span class="op">=</span><span class="st">"C1"</span>, alpha<span class="op">=</span><span class="fl">0.05</span>, lw<span class="op">=</span><span class="fl">0.5</span>)</span>
+<span id="cb21-14"><a href=""></a>ax.plot(t_duff[:N_mc], mc_mean, <span class="st">"C1"</span>, lw<span class="op">=</span><span class="fl">1.5</span>, label<span class="op">=</span><span class="st">"MC mean"</span>)</span>
+<span id="cb21-15"><a href=""></a>ax.fill_between(t_duff[:N_mc], mc_mean <span class="op">-</span> <span class="dv">2</span><span class="op">*</span>mc_std, mc_mean <span class="op">+</span> <span class="dv">2</span><span class="op">*</span>mc_std,</span>
+<span id="cb21-16"><a href=""></a>                alpha<span class="op">=</span><span class="fl">0.3</span>, color<span class="op">=</span><span class="st">"C1"</span>, label<span class="op">=</span><span class="st">"±2 std (MC)"</span>)</span>
+<span id="cb21-17"><a href=""></a>ax.plot(t_duff[:N_mc], y_duff[:N_mc], <span class="st">"C0"</span>, lw<span class="op">=</span><span class="fl">1.5</span>, label<span class="op">=</span><span class="st">"Truth"</span>)</span>
+<span id="cb21-18"><a href=""></a>ax.legend()</span>
+<span id="cb21-19"><a href=""></a>ax.set_xlabel(<span class="st">"$t$"</span>)</span>
+<span id="cb21-20"><a href=""></a>ax.set_ylabel(<span class="st">"$y$"</span>)</span>
+<span id="cb21-21"><a href=""></a>ax.set_title(<span class="st">"GP NARX MPO — Monte Carlo uncertainty propagation"</span>)</span>
+<span id="cb21-22"><a href=""></a>plt.tight_layout()</span>
+<span id="cb21-23"><a href=""></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -1171,20 +1439,113 @@ Max Champneys, Tim Rogers
 </div>
 </div>
 </div>
+</section>
+<section id="section-66" class="slide level2 output-only center" data-transition="none">
+<h2></h2>
+<div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-gp-uncertainty">
+<div id="cell-gp-uncertainty" class="cell" data-execution_count="132">
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="AR_slides_files/figure-revealjs/..-02_AR-gp-uncertainty-output-1.png" id="gp-uncertainty"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>Note that the mean of the MC samples is not necessarily the same as the propagated mean function we used in the examples above!</p>
+</section>
+<section id="limitations-of-gp-narx" class="slide level2 center">
+<h2>Limitations of GP NARX</h2>
+<p>GPs have a lot of advantages in a NARX context, but there are also some limitations to be aware of:</p>
+<ul>
+<li>Cubic scaling: Exact GP inference costs <span class="math inline">\(\mathcal{O}(N^3)\)</span> for N datapoints*, which becomes prohibitive for N &gt; ~1k.</li>
+<li>High-dimensional inputs: GPs struggle when the Hankel matrix has many columns (many lags), as the kernel becomes increasingly difficult to tune.</li>
+</ul>
 </section></section>
 <section>
 <section id="mlp-narx" class="title-slide slide level1 center">
 <h1>MLP NARX</h1>
 
 </section>
-<section id="mlp-narx-the-idea" class="slide level2 center">
-<h2>MLP NARX: the idea</h2>
-<!-- brief description of MLP replacing Phi -->
+<section id="section-67" class="slide level2 center">
+<h2></h2>
+<p>Another common choice of regressor for NARX models is to use a neural network.</p>
+<p>A neural network is just a (highly flexible) nonlinear function that can be used to perform regression.</p>
+<p>The major advantage of neural network type approaches is that they are differentiable with respect to their parameters, meaning that we can optimise by gradient descent.</p>
+<p>There are many many approaches to building and training neural networks - today we will only consider a simple approach based on a multilayer perceptron (MLP).</p>
 </section>
-<section id="mlp-static-regression" class="slide level2 center">
-<h2>MLP static regression</h2>
+<section id="section-68" class="slide level2 center">
+<h2></h2>
+<p>A multi-layer perceptron (MLP) is a feed-forward neural network built from <span class="math inline">\(L\)</span> layers of neurons. Given an input <span class="math inline">\(\mathbf{x}\)</span>, the forward pass computes,</p>
+<p><span class="math display">\[\mathbf{h}^{(0)} = \mathbf{x}\]</span></p>
+<p><span class="math display">\[\mathbf{h}^{(l)} = \sigma\!\left(W^{(l)}\,\mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}\right), \qquad l = 1, \ldots, L-1\]</span></p>
+<p><span class="math display">\[\hat{y} = W^{(L)}\,\mathbf{h}^{(L-1)} + b^{(L)}\]</span></p>
+<p>where <span class="math inline">\(W^{(l)}\)</span> and <span class="math inline">\(\mathbf{b}^{(l)}\)</span> are learnable matricies of weights and biases, and <span class="math inline">\(\sigma\)</span> is an element-wise activation function (e.g.&nbsp;<span class="math inline">\(\tanh\)</span>, ReLU).</p>
+<p>The final layer is typically linear (unbounded) for regression tasks.</p>
+</section>
+<section id="section-69" class="slide level2 center">
+<h2></h2>
+<p>For regression, we minimise the mean squared error (MSE) loss over <span class="math inline">\(N\)</span> training examples,</p>
+<p><span class="math display">\[\mathcal{L}(\theta) = \frac{1}{N}\sum_{i=1}^{N}\bigl(y_i - \hat{y}_i(\theta)\bigr)^2\]</span></p>
+<p>where <span class="math inline">\(\theta\)</span> collects all weights and biases.</p>
+<p>We can use backpropgation to copmute the gradient of this error function with respect to each parameter in the network (see the notebook for details).</p>
+<!-- ##
+
+Because the network is a composition of differentiable functions, $\nabla_\theta \mathcal{L}$ can be evaluated exactly and efficiently by the chain rule, applied layer-by-layer in reverse.
+
+This is the idea behind backpropagation.
+
+If we define the pre-activation at layer $l$ as $\mathbf{z}^{(l)} = W^{(l)}\mathbf{h}^{(l-1)} + \mathbf{b}^{(l)}$.
+
+Starting from the output loss, the back-pass computes errors as $\boldsymbol{\delta}^{(l)} = \partial\mathcal{L}/\partial\mathbf{z}^{(l)}$ recursively:
+
+$$\boldsymbol{\delta}^{(L)} = \frac{\partial\mathcal{L}}{\partial\hat{y}}$$
+
+$$\boldsymbol{\delta}^{(l)} = \Bigl({W^{(l+1)}}^{\!\top}\boldsymbol{\delta}^{(l+1)}\Bigr) \odot \sigma'\!\left(\mathbf{z}^{(l)}\right), \qquad l = L-1,\ldots,1$$
+
+from which the parameter gradients are,
+
+$$\frac{\partial\mathcal{L}}{\partial W^{(l)}} = \boldsymbol{\delta}^{(l)}\,{\mathbf{h}^{(l-1)}}^{\!\top}, \qquad \frac{\partial\mathcal{L}}{\partial \mathbf{b}^{(l)}} = \boldsymbol{\delta}^{(l)}$$
+
+These gradients are used by an optimiser (e.g. Adam or SGD) to update $\theta$ iteratively. -->
+</section>
+<section id="section-70" class="slide level2 center">
+<h2></h2>
+<p>Let’s look at an example of using an MLP to learn a static function.</p>
+</section>
+<section id="section-71" class="slide level2 code-only center" data-transition="none">
+<h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-mlp-static">
-<div id="cell-mlp-static" class="cell" data-execution_count="60">
+<div id="cell-mlp-static" class="cell" data-execution_count="133">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href=""></a><span class="im">from</span> sklearn.neural_network <span class="im">import</span> MLPRegressor</span>
+<span id="cb22-2"><a href=""></a></span>
+<span id="cb22-3"><a href=""></a><span class="kw">def</span> f_true_mlp(x):</span>
+<span id="cb22-4"><a href=""></a>    <span class="cf">return</span> <span class="fl">1.0</span> <span class="op">-</span> <span class="fl">4.0</span> <span class="op">*</span> x <span class="op">-</span> <span class="fl">2.0</span> <span class="op">*</span> x<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> <span class="fl">8.0</span> <span class="op">*</span> x<span class="op">**</span><span class="dv">3</span> <span class="op">+</span> <span class="fl">3.0</span> <span class="op">*</span> x<span class="op">**</span><span class="dv">4</span> <span class="op">-</span> <span class="fl">6.0</span> <span class="op">*</span> x<span class="op">**</span><span class="dv">5</span></span>
+<span id="cb22-5"><a href=""></a></span>
+<span id="cb22-6"><a href=""></a>sigma <span class="op">=</span> <span class="fl">0.1</span></span>
+<span id="cb22-7"><a href=""></a>N <span class="op">=</span> <span class="dv">2000</span></span>
+<span id="cb22-8"><a href=""></a>x <span class="op">=</span> np.linspace(<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>, N)</span>
+<span id="cb22-9"><a href=""></a>y <span class="op">=</span> f_true_mlp(x) <span class="op">+</span> rng.normal(<span class="dv">0</span>, sigma, N)</span>
+<span id="cb22-10"><a href=""></a></span>
+<span id="cb22-11"><a href=""></a>mlp_static <span class="op">=</span> MLPRegressor(</span>
+<span id="cb22-12"><a href=""></a>    hidden_layer_sizes<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">16</span>, <span class="dv">8</span>, <span class="dv">8</span>),</span>
+<span id="cb22-13"><a href=""></a>    activation<span class="op">=</span><span class="st">"tanh"</span>,</span>
+<span id="cb22-14"><a href=""></a>    max_iter<span class="op">=</span><span class="dv">10_000</span>,</span>
+<span id="cb22-15"><a href=""></a>    random_state<span class="op">=</span><span class="dv">0</span>,</span>
+<span id="cb22-16"><a href=""></a>)</span>
+<span id="cb22-17"><a href=""></a>mlp_static.fit(x[:, <span class="va">None</span>], y)</span>
+<span id="cb22-18"><a href=""></a></span>
+<span id="cb22-19"><a href=""></a>x_plot <span class="op">=</span> np.linspace(<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">300</span>)</span>
+<span id="cb22-20"><a href=""></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb22-21"><a href=""></a>ax.scatter(x, y, s<span class="op">=</span><span class="dv">5</span>, alpha<span class="op">=</span><span class="fl">0.5</span>, label<span class="op">=</span><span class="st">"noisy data"</span>)</span>
+<span id="cb22-22"><a href=""></a>ax.plot(x_plot, f_true_mlp(x_plot), <span class="st">"C0--"</span>, label<span class="op">=</span><span class="st">"true"</span>)</span>
+<span id="cb22-23"><a href=""></a>ax.plot(x_plot, mlp_static.predict(x_plot[:, <span class="va">None</span>]), <span class="st">"C1-"</span>, label<span class="op">=</span><span class="st">"MLP fit"</span>)</span>
+<span id="cb22-24"><a href=""></a>ax.set_xlabel(<span class="st">"x"</span>)</span>
+<span id="cb22-25"><a href=""></a>ax.set_ylabel(<span class="st">"y"</span>)</span>
+<span id="cb22-26"><a href=""></a>ax.legend()</span>
+<span id="cb22-27"><a href=""></a>ax.set_title(<span class="st">"MLP static regression"</span>)</span>
+<span id="cb22-28"><a href=""></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -1195,10 +1556,79 @@ Max Champneys, Tim Rogers
 </div>
 </div>
 </section>
-<section id="mlp-narx-linear-system" class="slide level2 center">
-<h2>MLP NARX — linear system</h2>
+<section id="section-72" class="slide level2 output-only center" data-transition="none">
+<h2></h2>
+<div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-mlp-static">
+<div id="cell-mlp-static" class="cell" data-execution_count="133">
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="AR_slides_files/figure-revealjs/..-02_AR-mlp-static-output-1.png" id="mlp-static"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="section-73" class="slide level2 center">
+<h2></h2>
+<p>The MLP replaces <span class="math inline">\(\Phi\)</span> in the NARX framework directly: we feed each row of the Hankel matrix <span class="math inline">\(H_t\)</span> into the network and train to minimise the one-step-ahead MSE.</p>
+<p>Because the prediction equation is just the network forward pass, we can plug it straight into the <code>MPO</code> function used for all previous models.</p>
+<blockquote>
+<p>As with GP NARX, it is important to scale the input features before fitting. A common approach for neural networks is to scale the data onto the range [-1,1] as this is where the activation functions are the most expressive.</p>
+</blockquote>
+</section>
+<section id="section-74" class="slide level2 code-only center" data-transition="none">
+<h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-mlp-linear">
-<div id="cell-mlp-linear" class="cell" data-execution_count="61">
+<div id="cell-mlp-linear" class="cell" data-execution_count="134">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href=""></a>lin_data <span class="op">=</span> np.load(<span class="st">"../slides/arx_data.npz"</span>)</span>
+<span id="cb23-2"><a href=""></a>t_arx    <span class="op">=</span> lin_data[<span class="st">"t"</span>]</span>
+<span id="cb23-3"><a href=""></a>y_arx    <span class="op">=</span> lin_data[<span class="st">"y"</span>]</span>
+<span id="cb23-4"><a href=""></a>u_arx    <span class="op">=</span> lin_data[<span class="st">"u"</span>].squeeze()</span>
+<span id="cb23-5"><a href=""></a></span>
+<span id="cb23-6"><a href=""></a>lags_u <span class="op">=</span> np.arange(<span class="dv">0</span>, <span class="dv">5</span>)</span>
+<span id="cb23-7"><a href=""></a>lags_y <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="dv">5</span>)</span>
+<span id="cb23-8"><a href=""></a>H_arx, slc_arx <span class="op">=</span> get_io_hankel(u_arx, y_arx, lags_u, lags_y)</span>
+<span id="cb23-9"><a href=""></a></span>
+<span id="cb23-10"><a href=""></a>scaler_arx_x <span class="op">=</span> MinMaxScaler((<span class="op">-</span><span class="dv">1</span>,<span class="dv">1</span>))</span>
+<span id="cb23-11"><a href=""></a>H_arx_s      <span class="op">=</span> scaler_arx_x.fit_transform(H_arx)</span>
+<span id="cb23-12"><a href=""></a></span>
+<span id="cb23-13"><a href=""></a>scaler_arx_y <span class="op">=</span> MinMaxScaler((<span class="op">-</span><span class="dv">1</span>,<span class="dv">1</span>))</span>
+<span id="cb23-14"><a href=""></a>y_arx_s      <span class="op">=</span> scaler_arx_y.fit_transform(y_arx[slc_arx:, <span class="va">None</span>]).ravel()</span>
+<span id="cb23-15"><a href=""></a></span>
+<span id="cb23-16"><a href=""></a>mlp_arx <span class="op">=</span> MLPRegressor(</span>
+<span id="cb23-17"><a href=""></a>    hidden_layer_sizes<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">16</span>, <span class="dv">8</span>),</span>
+<span id="cb23-18"><a href=""></a>    activation<span class="op">=</span><span class="st">"tanh"</span>,</span>
+<span id="cb23-19"><a href=""></a>    max_iter<span class="op">=</span><span class="dv">1_000</span>,</span>
+<span id="cb23-20"><a href=""></a>    tol<span class="op">=</span><span class="fl">1e-10</span>,</span>
+<span id="cb23-21"><a href=""></a>    early_stopping<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb23-22"><a href=""></a>    validation_fraction<span class="op">=</span><span class="fl">0.2</span>,</span>
+<span id="cb23-23"><a href=""></a>    shuffle<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb23-24"><a href=""></a>    random_state<span class="op">=</span><span class="dv">0</span>,</span>
+<span id="cb23-25"><a href=""></a>)</span>
+<span id="cb23-26"><a href=""></a>mlp_arx.fit(H_arx_s, y_arx_s)</span>
+<span id="cb23-27"><a href=""></a></span>
+<span id="cb23-28"><a href=""></a>yhat_OSA <span class="op">=</span> scaler_arx_y.inverse_transform(</span>
+<span id="cb23-29"><a href=""></a>    mlp_arx.predict(H_arx_s)[:, <span class="va">None</span>]</span>
+<span id="cb23-30"><a href=""></a>).ravel()</span>
+<span id="cb23-31"><a href=""></a></span>
+<span id="cb23-32"><a href=""></a><span class="kw">def</span> Phi_mlp_arx(h):</span>
+<span id="cb23-33"><a href=""></a>    y_s <span class="op">=</span> mlp_arx.predict(scaler_arx_x.transform(h[<span class="va">None</span>]))</span>
+<span id="cb23-34"><a href=""></a>    <span class="cf">return</span> scaler_arx_y.inverse_transform(y_s[:, <span class="va">None</span>]).squeeze()</span>
+<span id="cb23-35"><a href=""></a></span>
+<span id="cb23-36"><a href=""></a>yhat_MPO <span class="op">=</span> MPO(Phi_mlp_arx, u_arx, y_arx, lags_u, lags_y)</span>
+<span id="cb23-37"><a href=""></a></span>
+<span id="cb23-38"><a href=""></a>plt.figure()</span>
+<span id="cb23-39"><a href=""></a>plt.plot(t_arx, y_arx, c<span class="op">=</span><span class="st">"C0"</span>, label<span class="op">=</span><span class="st">"Truth"</span>)</span>
+<span id="cb23-40"><a href=""></a>plt.plot(t_arx[slc_arx:], yhat_OSA, <span class="st">"C1--"</span>,</span>
+<span id="cb23-41"><a href=""></a>         label<span class="op">=</span><span class="ss">f"OSA  rmse=</span><span class="sc">{</span>rmse(y_arx[slc_arx:], yhat_OSA)<span class="sc">:.4g}</span><span class="ss">"</span>)</span>
+<span id="cb23-42"><a href=""></a>plt.plot(t_arx, yhat_MPO, <span class="st">"C2--"</span>,</span>
+<span id="cb23-43"><a href=""></a>         label<span class="op">=</span><span class="ss">f"MPO  rmse=</span><span class="sc">{</span>rmse(y_arx[slc_arx:], yhat_MPO[slc_arx:])<span class="sc">:.4g}</span><span class="ss">"</span>)</span>
+<span id="cb23-44"><a href=""></a>plt.legend()</span>
+<span id="cb23-45"><a href=""></a>plt.title(<span class="st">"MLP NARX — linear data"</span>)</span>
+<span id="cb23-46"><a href=""></a>plt.tight_layout()</span>
+<span id="cb23-47"><a href=""></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -1209,10 +1639,70 @@ Max Champneys, Tim Rogers
 </div>
 </div>
 </section>
-<section id="mlp-narx-duffing-oscillator" class="slide level2 center">
-<h2>MLP NARX — Duffing oscillator</h2>
+<section id="section-75" class="slide level2 output-only center" data-transition="none">
+<h2></h2>
+<div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-mlp-linear">
+<div id="cell-mlp-linear" class="cell" data-execution_count="134">
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="AR_slides_files/figure-revealjs/..-02_AR-mlp-linear-output-1.png" id="mlp-linear"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="section-76" class="slide level2 code-only center" data-transition="none">
+<h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-mlp-duffing">
-<div id="cell-mlp-duffing" class="cell" data-execution_count="62">
+<div id="cell-mlp-duffing" class="cell" data-execution_count="135">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href=""></a>duff_data <span class="op">=</span> np.load(<span class="st">"../slides/duffing_data.npz"</span>)</span>
+<span id="cb24-2"><a href=""></a>t_duff    <span class="op">=</span> duff_data[<span class="st">"t"</span>]</span>
+<span id="cb24-3"><a href=""></a>u_duff    <span class="op">=</span> duff_data[<span class="st">"u"</span>]</span>
+<span id="cb24-4"><a href=""></a>y_duff    <span class="op">=</span> duff_data[<span class="st">"y"</span>][:, <span class="dv">0</span>]</span>
+<span id="cb24-5"><a href=""></a></span>
+<span id="cb24-6"><a href=""></a>lags_u <span class="op">=</span> np.arange(<span class="dv">0</span>, <span class="dv">2</span>)</span>
+<span id="cb24-7"><a href=""></a>lags_y <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="dv">3</span>)</span>
+<span id="cb24-8"><a href=""></a>H_duff, slc_duff <span class="op">=</span> get_io_hankel(u_duff, y_duff, lags_u, lags_y)</span>
+<span id="cb24-9"><a href=""></a></span>
+<span id="cb24-10"><a href=""></a>scaler_duff_x <span class="op">=</span> MinMaxScaler((<span class="op">-</span><span class="dv">1</span>,<span class="dv">1</span>))</span>
+<span id="cb24-11"><a href=""></a>H_duff_s      <span class="op">=</span> scaler_duff_x.fit_transform(H_duff)</span>
+<span id="cb24-12"><a href=""></a></span>
+<span id="cb24-13"><a href=""></a>scaler_duff_y <span class="op">=</span> MinMaxScaler((<span class="op">-</span><span class="dv">1</span>,<span class="dv">1</span>))</span>
+<span id="cb24-14"><a href=""></a>y_duff_s      <span class="op">=</span> scaler_duff_y.fit_transform(y_duff[slc_duff:, <span class="va">None</span>]).ravel()</span>
+<span id="cb24-15"><a href=""></a></span>
+<span id="cb24-16"><a href=""></a>mlp_duff <span class="op">=</span> MLPRegressor(</span>
+<span id="cb24-17"><a href=""></a>    hidden_layer_sizes<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">16</span>, <span class="dv">8</span>),</span>
+<span id="cb24-18"><a href=""></a>    activation<span class="op">=</span><span class="st">"tanh"</span>,</span>
+<span id="cb24-19"><a href=""></a>    max_iter<span class="op">=</span><span class="dv">1_000</span>,</span>
+<span id="cb24-20"><a href=""></a>    tol<span class="op">=</span><span class="fl">1e-10</span>,</span>
+<span id="cb24-21"><a href=""></a>    early_stopping<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb24-22"><a href=""></a>    validation_fraction<span class="op">=</span><span class="fl">0.2</span>,</span>
+<span id="cb24-23"><a href=""></a>    shuffle<span class="op">=</span> <span class="va">False</span></span>
+<span id="cb24-24"><a href=""></a>)</span>
+<span id="cb24-25"><a href=""></a>mlp_duff.fit(H_duff_s, y_duff_s)</span>
+<span id="cb24-26"><a href=""></a></span>
+<span id="cb24-27"><a href=""></a>yhat_OSA <span class="op">=</span> scaler_duff_y.inverse_transform(</span>
+<span id="cb24-28"><a href=""></a>    mlp_duff.predict(H_duff_s)[:, <span class="va">None</span>]</span>
+<span id="cb24-29"><a href=""></a>).ravel()</span>
+<span id="cb24-30"><a href=""></a></span>
+<span id="cb24-31"><a href=""></a><span class="kw">def</span> Phi_mlp_duff(h):</span>
+<span id="cb24-32"><a href=""></a>    y_s <span class="op">=</span> mlp_duff.predict(scaler_duff_x.transform(h[<span class="va">None</span>]))</span>
+<span id="cb24-33"><a href=""></a>    <span class="cf">return</span> scaler_duff_y.inverse_transform(y_s[:, <span class="va">None</span>]).squeeze()</span>
+<span id="cb24-34"><a href=""></a></span>
+<span id="cb24-35"><a href=""></a>yhat_MPO <span class="op">=</span> MPO(Phi_mlp_duff, u_duff, y_duff, lags_u, lags_y)</span>
+<span id="cb24-36"><a href=""></a></span>
+<span id="cb24-37"><a href=""></a>plt.figure()</span>
+<span id="cb24-38"><a href=""></a>plt.plot(t_duff, y_duff, c<span class="op">=</span><span class="st">"C0"</span>, label<span class="op">=</span><span class="st">"Truth"</span>)</span>
+<span id="cb24-39"><a href=""></a>plt.plot(t_duff[slc_duff:], yhat_OSA, <span class="st">"C1--"</span>,</span>
+<span id="cb24-40"><a href=""></a>         label<span class="op">=</span><span class="ss">f"OSA  rmse=</span><span class="sc">{</span>rmse(y_duff[slc_duff:], yhat_OSA)<span class="sc">:.4g}</span><span class="ss">"</span>)</span>
+<span id="cb24-41"><a href=""></a>plt.plot(t_duff, yhat_MPO, <span class="st">"C2--"</span>,</span>
+<span id="cb24-42"><a href=""></a>         label<span class="op">=</span><span class="ss">f"MPO  rmse=</span><span class="sc">{</span>rmse(y_duff[slc_duff:], yhat_MPO[slc_duff:])<span class="sc">:.4g}</span><span class="ss">"</span>)</span>
+<span id="cb24-43"><a href=""></a>plt.legend()</span>
+<span id="cb24-44"><a href=""></a>plt.title(<span class="st">"MLP NARX — Duffing oscillator"</span>)</span>
+<span id="cb24-45"><a href=""></a>plt.tight_layout()</span>
+<span id="cb24-46"><a href=""></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -1223,22 +1713,51 @@ Max Champneys, Tim Rogers
 </div>
 </div>
 </section>
-<section id="real-data-cascaded-tanks" class="slide level2 center">
-<h2>Real data: cascaded tanks</h2>
+<section id="section-77" class="slide level2 output-only center" data-transition="none">
+<h2></h2>
+<div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-mlp-duffing">
+<div id="cell-mlp-duffing" class="cell" data-execution_count="135">
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="AR_slides_files/figure-revealjs/..-02_AR-mlp-duffing-output-1.png" id="mlp-duffing"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="section-78" class="slide level2 center">
+<h2></h2>
+<p>On the <strong>linear data</strong>, both OSA and MPO performance are excellent: a small MLP has enough capacity to learn a linear map, and because it sees all training data in one pass, errors do not accumulate badly in MPO (although the performance is still not great).</p>
+<p>On the <strong>Duffing oscillator</strong>, OSA performance is strong — the network has seen the full attractor during training so it can interpolate well one step at a time. MPO is the harder test: without the true history to anchor each step, small errors feed back through the lag terms.</p>
+</section></section>
+<section>
+<section id="tutorial-2" class="title-slide slide level1 center">
+<h1>Tutorial 2</h1>
+<p>Now over to you!</p>
+<p>Head to the notebook and see if you can fit a GPNARX or MLP NARX to one of the benchmark systems from the workshop (cascaded tanks) using the code example there.</p>
+<p>Report your error on the test dataset - lets see who can get the best rmse score!</p>
+<p><a href="https://www.nonlinearbenchmark.org/benchmarks/cascaded-tanks">More info on the benchmark system here.</a></p>
+<p><a href="https://docs.google.com/spreadsheets/d/11qXEYX8NhD5URPkoXOv8x_8qXkcHzSuMJBs3Zf8pppQ/">Published results (rmse) here.</a> (SOTA ~0.3 for black boxes on cascaded tanks)</p>
+<p>Some hints / things to consider:</p>
+<ul>
+<li>effect of lag selection</li>
+<li>polynomial order</li>
+<li>data normalisation</li>
+<li>cross-validation to select hyperparameters / lags</li>
+</ul>
+</section>
+<section id="section-79" class="slide level2 center">
+<h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\02_autoregression\02_AR.ipynb" data-notebook-title="NLSYSID26 Mini course - 02 Autoregressive Models" data-notebook-cellid="cell-cascaded-tanks">
-<div id="cascaded-tanks" class="cell" data-execution_count="63">
-<div class="cell-output cell-output-display">
-<div>
-<figure>
+<div id="cascaded-tanks" class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
 <p><img data-src="AR_slides_files/figure-revealjs/..-02_AR-cascaded-tanks-output-1.png" id="cascaded-tanks-1"></p>
-</figure>
 </div>
-</div>
-<div class="cell-output cell-output-display">
-<div>
-<figure>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
 <p><img data-src="AR_slides_files/figure-revealjs/..-02_AR-cascaded-tanks-output-2.png" id="cascaded-tanks-2"></p>
-</figure>
 </div>
 </div>
 </div>
@@ -1249,12 +1768,65 @@ Max Champneys, Tim Rogers
 <h1>Summary</h1>
 
 </section>
-<section id="key-takeaways" class="slide level2 center">
-<h2>Key takeaways</h2>
+<section id="section-80" class="slide level2 center">
+<h2></h2>
+<p>In this session we built up a complete picture of nonlinear autoregressive (NARX) models, from simple linear methods to Advanced nonlinear regressors:</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 17%">
+<col style="width: 22%">
+<col style="width: 27%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th><span class="math inline">\(\Phi\)</span></th>
+<th>Fit method</th>
+<th>Uncertainty</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ARX</td>
+<td>linear</td>
+<td>OLS (closed form)</td>
+<td>No</td>
+<td>Fast; fails on nonlinear dynamics</td>
+</tr>
+<tr class="even">
+<td>Polynomial NARX</td>
+<td>polynomial basis</td>
+<td>OLS (closed form)</td>
+<td>No</td>
+<td>Interpretable; feature count can grow fast</td>
+</tr>
+<tr class="odd">
+<td>GP NARX</td>
+<td>kernel regression</td>
+<td>NLML optimisation</td>
+<td>Yes</td>
+<td>Calibrated uncertainty; <span class="math inline">\(\mathcal{O}(N^3)\)</span></td>
+</tr>
+<tr class="even">
+<td>MLP NARX</td>
+<td>neural network</td>
+<td>SGD / Adam</td>
+<td>No</td>
+<td>Flexible; needs tuning; scales to large data</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="section-81" class="slide level2 center">
+<h2></h2>
+<p>Conclusions</p>
 <ul>
 <li>NARX reduces dynamical system ID to <strong>static regression</strong> via the Hankel matrix</li>
 <li>OSA is optimistic — always evaluate in <strong>free-running simulation (MPO)</strong></li>
-<li><strong>Scale</strong> inputs/outputs for GP and MLP methods</li>
+<li>Scale inputs/outputs for GP and MLP methods</li>
 <li>Lag selection matters for all methods</li>
 <li>GPs give calibrated uncertainty at <span class="math inline">\(\mathcal{O}(N^3)\)</span> cost</li>
 <li>MLPs scale to large data but need careful tuning</li>
