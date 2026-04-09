@@ -742,7 +742,7 @@ Practical advice for doing NLSID in the wild!
 
 
 
-<!-- Practical advice for NLSID in the wild - Max + Tim (1hr) -->
+<!-- Practical advice for NLSID in the wild - Max (1hr) -->
 
 # Model choice and decisions
 

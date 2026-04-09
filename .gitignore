@@ -208,6 +208,7 @@ __marimo__/
 
 # Project Specifics
 slides/pres_files/*
+slides/statespace/statespace_files/*
 uv.lock
 .DS_Store
 /.quarto/

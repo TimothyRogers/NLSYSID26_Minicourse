@@ -1,0 +1,120 @@
+---
+title: "State Space Methods"
+author: "Tim Rogers"
+format: 
+    revealjs:
+        theme: default
+        logo: "drg-logo.png"
+        slide-number: true
+        css: styles.css
+        smaller: true
+        scrollable: true
+        self-contained-math: true
+        html-math-method: mathjax
+---
+
+## Why State Space?
+
+![](imgs/SSM.png){width=80%, fig-align="center"}
+
+## A General SSM
+
+We get a richer model which separates *transition* and *observation*.
+$$
+\begin{aligned}
+    x_{t+1} &\sim f_\theta(x_t, u_t)\\
+    y_{t} &\sim g_\theta(x_t, u_t)\\
+\end{aligned}
+$$
+
+In a Bayesian world these $f(\cdot)$ and $g(\cdot)$ are distributions which also encode the process and measurement noise.
+
+**Problem**: We now also have unknown *states* $\mathbf{x}_{0:T}$ which we must also learn.
+
+We will consider the filtering task
+$$
+p(x_t | y_{1:t})
+$$
+and smoothing
+$$
+p(x_t | y_{1:T})
+$$
+
+## Tasks Using SSMs
+
+![](imgs/grey_slide.png){width=80%, fig-align="center"}
+
+:::{.fragment}
+### Challenges
+
+1. Unknown states
+2. Unknown states and parameters
+3. Unknown states, parameters and partial model
+4. Unknown states and model
+
+:::
+
+## The Linear Case
+
+The linear filtering/smoothing case is solveable in closed form using the famous Kalman Filter
+
+$$
+\begin{aligned}
+x_{t+1} &= Ax_t + Bu_t + v_t, \quad &v_t\sim\mathcal{N}(0,Q)\\
+y_{t} &= Cx_t + Du_t + w_t, \quad &w_t\sim\mathcal{N}(0,R)\\
+\end{aligned}
+$$
+
+We progress in two steps:
+
+1. Prediction - move $x_t$ forward in time
+2. Update - adjust $x_t$ to match $y_t$
+
+This will be the basis of nonlinear filtering as well so worth understanding.
+
+## The Kalman Filter
+
+Prediction step from affine transformation on a Gaussian:
+
+$$
+\begin{aligned}
+    x_{t+1} &\sim \mathcal{N}(m^+, P^+)\\
+    m^+ &= Am_t + Bu_t\\
+    P^+ &= AP_tA^\text{T} + Q 
+\end{aligned}
+$$
+
+Update step from conditioning on the joint model:
+
+$$
+
+$$
+
+
+
+
+## Nonlinear Case
+
+EKF
+(UKF)
+PF
+
+## How to Learn Parameters
+
+Optimise whole SSM - energy function
+
+State-Augmentation Approach
+
+Something Bayesian
+
+## Partial Model
+
+PNLSS
+
+## Black Box
+
+RNNs
+GPSSM
+Neural ODE
+
+
