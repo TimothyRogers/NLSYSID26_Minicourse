@@ -464,6 +464,14 @@ Some hints / things to consider:
 - cross-validation to select hyperparameters / lags
 
 ##
+The Cascaded Tanks benchmark is a real nonlinear hydraulic system that is one of the most popular benchmark systems at the workshop every year.
+
+<div style="text-align: center;">
+  <img src="imgs/CT.png" style="width: 40%;">
+</div>
+
+
+##
 {{< embed ../02_AR.ipynb#benchmark >}}
 
 # Advanced NARX methods
