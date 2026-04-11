@@ -116,6 +116,7 @@ $$\operatorname{RMSE}(\theta) = \sqrt{\frac{1}{N}\sum_{i=1}^N \bigl(y_i - \hat{y
 
 # Iterative solvers
 
+##
 Iterative solvers start from an initial guess $\theta_0$ and repeatedly update it to reduce $J(\theta)$.
 
 Common choices include:
@@ -219,7 +220,7 @@ A huge number of heuristic search algorithms have been proposed, often accompani
 # Inference
 
 ##
-Optimisation gives us **point estimates** $\theta^*$.
+Optimisation gives us point estimates of $\theta^*$.
 
 Inference methods target a posterior probability distribution,
 $$p(\theta \mid y)$$
@@ -247,20 +248,20 @@ Instead, there are a number of ways to build approximations to $p(\theta\mid y)$
 
 - MCMC: Generate samples from $p(\theta\mid y)$ by constructing a Markov chain with the posterior as its stationary density.
 - Importance sampling: Generate samples in parameter space and weight them by $p(\theta)p(y\mid\theta)$ to form a particle approximation.
-- Variational inference: Make the approximation $q(\theta; \phi) ~ p(\theta\mid y)$ and optimise the hyperparameters $\phi$.
+- Variational inference: Make the approximation $q(\theta; \phi) \approx p(\theta\mid y)$ and optimise the hyperparameters $\phi$.
 - Others...
 
 # MCMC
 
 ##
 
-**MCMC** constructs a Markov chain — each draw depends only on the previous one — whose stationary distribution is exactly $p(\theta \mid y)$. After a burn-in period, the iterates are (correlated) posterior samples.
+**MCMC** constructs a Markov chain (each draw depends only on the previous one) whose stationary distribution is exactly $p(\theta \mid y)$. 
 
 MCMC methods could be a whole mini-course on their own - sadly no time for detail here!
 
 However, an important variant worth knowing is Hamiltonian Monte Carlo (HMC).
 
-HMC uses $\nabla_\theta \log p(\theta \mid y)$ to propose large, informed moves accepted with high probability — far more efficient than random-walk proposals. 
+HMC exploits the gradient $\nabla_\theta \log p(\theta \mid y)$ to more efficiently explore parameter space. 
 
 ## {transition="none" .code-only}
 {{< embed ../04_whitebox.ipynb#inference-hmc echo=true >}}
@@ -268,13 +269,13 @@ HMC uses $\nabla_\theta \log p(\theta \mid y)$ to propose large, informed moves 
 ## {transition="none" .output-only}
 {{< embed ../04_whitebox.ipynb#inference-hmc >}}
 
-# Stochastic Variational Inference
+# Variational Inference
 
 ##
 
 Sampling can be slow for high-dimensional parameter spaces or expensive models.
 
-**Variational inference** instead *approximates* the posterior with a simple family of distributions $q(\theta ; \phi)$, optimised to minimise the KL divergence from the true posterior,
+**Variational inference** instead *approximates* the posterior with a simple distribution $q(\theta ; \phi)$ and then minimises the KL divergence from the true posterior,
 
 $$\phi^* = \operatorname{arg\,min}_\phi\, \operatorname{KL}\!\left[q(\theta; \phi)\,\|\,p(\theta \mid y)\right]$$
 

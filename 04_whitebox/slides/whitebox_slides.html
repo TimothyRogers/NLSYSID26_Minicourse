@@ -473,6 +473,10 @@ Max Champneys, Tim Rogers
 <section>
 <section id="iterative-solvers" class="title-slide slide level1 center">
 <h1>Iterative solvers</h1>
+
+</section>
+<section id="section-9" class="slide level2 center">
+<h2></h2>
 <p>Iterative solvers start from an initial guess <span class="math inline">\(\theta_0\)</span> and repeatedly update it to reduce <span class="math inline">\(J(\theta)\)</span>.</p>
 <p>Common choices include:</p>
 <ul>
@@ -482,7 +486,7 @@ Max Champneys, Tim Rogers
 </ul>
 <p>Implementations of all of these and more are widely available.</p>
 </section>
-<section id="section-9" class="slide level2 center">
+<section id="section-10" class="slide level2 center">
 <h2></h2>
 <p>The <strong>Nelder-Mead</strong> method is a gradient-free iterative optimiser.</p>
 <p>It maintains a <em>simplex</em> — a geometric shape with <span class="math inline">\(d+1\)</span> vertices in <span class="math inline">\(d\)</span>-dimensional parameter space — and iteratively reflects, expands, and contracts it to descend towards the minimum.</p>
@@ -491,7 +495,7 @@ Max Champneys, Tim Rogers
 </div>
 <p>Let’s see how this optimiser performs on our linear and Duffing equation datasets.</p>
 </section>
-<section id="section-10" class="slide level2 code-only center" data-transition="none" data-line-numbers="3,11">
+<section id="section-11" class="slide level2 code-only center" data-transition="none" data-line-numbers="3,11">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-opt-nelder-mead-close">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href=""></a><span class="im">from</span> scipy.optimize <span class="im">import</span> minimize</span>
@@ -528,7 +532,7 @@ Max Champneys, Tim Rogers
 <span id="cb4-32"><a href=""></a><span class="bu">print</span>(<span class="ss">f"  NM linear:  [</span><span class="sc">{</span>result_lin_nm<span class="sc">.</span>x[<span class="dv">0</span>]<span class="sc">:.4g}</span><span class="ss">, </span><span class="sc">{</span>result_lin_nm<span class="sc">.</span>x[<span class="dv">1</span>]<span class="sc">:.4g}</span><span class="ss">, </span><span class="sc">{</span>result_lin_nm<span class="sc">.</span>x[<span class="dv">2</span>]<span class="sc">:.4g}</span><span class="ss">]  RMSE=</span><span class="sc">{</span>result_lin_nm<span class="sc">.</span>fun<span class="sc">:.4g}</span><span class="ss">"</span>)</span>
 <span id="cb4-33"><a href=""></a><span class="bu">print</span>(<span class="st">"True Duffing:  [1.0, 2.0, 1.0, 1.0]"</span>)</span>
 <span id="cb4-34"><a href=""></a><span class="bu">print</span>(<span class="ss">f" NM Duffing: [</span><span class="sc">{</span>result_duf_nm<span class="sc">.</span>x[<span class="dv">0</span>]<span class="sc">:.4g}</span><span class="ss">, </span><span class="sc">{</span>result_duf_nm<span class="sc">.</span>x[<span class="dv">1</span>]<span class="sc">:.4g}</span><span class="ss">, </span><span class="sc">{</span>result_duf_nm<span class="sc">.</span>x[<span class="dv">2</span>]<span class="sc">:.4g}</span><span class="ss">, </span><span class="sc">{</span>result_duf_nm<span class="sc">.</span>x[<span class="dv">3</span>]<span class="sc">:.4g}</span><span class="ss">]  RMSE=</span><span class="sc">{</span>result_duf_nm<span class="sc">.</span>fun<span class="sc">:.4g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="opt-nelder-mead-close" class="cell quarto-layout-panel" data-layout-ncol="2" data-execution_count="59">
+<div id="opt-nelder-mead-close" class="cell quarto-layout-panel" data-execution_count="59" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
 <p><img data-src="whitebox_slides_files/figure-revealjs/..-04_whitebox-opt-nelder-mead-close-output-1.png" id="opt-nelder-mead-close-1"></p>
@@ -548,10 +552,10 @@ True Duffing:  [1.0, 2.0, 1.0, 1.0]
 </div>
 </div>
 </section>
-<section id="section-11" class="slide level2 output-only center" data-transition="none">
+<section id="section-12" class="slide level2 output-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-opt-nelder-mead-close">
-<div id="opt-nelder-mead-close" class="cell quarto-layout-panel" data-layout-ncol="2" data-execution_count="59">
+<div id="opt-nelder-mead-close" class="cell quarto-layout-panel" data-execution_count="59" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
 <p><img data-src="whitebox_slides_files/figure-revealjs/..-04_whitebox-opt-nelder-mead-close-output-1.png" id="opt-nelder-mead-close-1"></p>
@@ -571,7 +575,7 @@ True Duffing:  [1.0, 2.0, 1.0, 1.0]
 </div>
 </div>
 </section>
-<section id="section-12" class="slide level2 code-only center" data-transition="none" data-line-numbers="1,9">
+<section id="section-13" class="slide level2 code-only center" data-transition="none" data-line-numbers="1,9">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-opt-nelder-mead-far">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href=""></a>theta0_linear_far <span class="op">=</span> [<span class="fl">2.1</span>, <span class="fl">1.2</span>, <span class="fl">0.4</span>] <span class="co"># far initial guess: m*=1, c*=0.6, k*=0.9</span></span>
@@ -626,7 +630,7 @@ True Duffing:  [1.0, 2.0, 1.0, 1.0]
 </div>
 </div>
 </section>
-<section id="section-13" class="slide level2 output-only center" data-transition="none">
+<section id="section-14" class="slide level2 output-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-opt-nelder-mead-far">
 <div id="opt-nelder-mead-far" class="cell quarto-layout-panel" data-layout-ncol="2">
@@ -649,7 +653,7 @@ True Duffing:  [1.0, 2.0, 1.0, 1.0]
 </div>
 </div>
 </section>
-<section id="section-14" class="slide level2 center">
+<section id="section-15" class="slide level2 center">
 <h2></h2>
 <p>As we can see, when our initial guess is far from the true parameters the optimiser converges, but to a sub-optimal parameter set.</p>
 <p>We call this a <strong>local minimum</strong> of the objective function.</p>
@@ -663,7 +667,7 @@ True Duffing:  [1.0, 2.0, 1.0, 1.0]
 <h1>Gradient descent</h1>
 
 </section>
-<section id="section-15" class="slide level2 center">
+<section id="section-16" class="slide level2 center">
 <h2></h2>
 <p><strong>Gradient descent</strong> uses the gradient <span class="math inline">\(\nabla_\theta J(\theta)\)</span> to take informed steps downhill.</p>
 <p>Common approaches include:</p>
@@ -677,7 +681,7 @@ True Duffing:  [1.0, 2.0, 1.0, 1.0]
 <p>Because our ODE solver is written in JAX, gradients are available for free via automatic differentiation.</p>
 </blockquote>
 </section>
-<section id="section-16" class="slide level2 code-only center" data-transition="none">
+<section id="section-17" class="slide level2 code-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-opt-gradient-lin">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href=""></a><span class="im">import</span> optax</span>
@@ -726,7 +730,7 @@ True Duffing:  [1.0, 2.0, 1.0, 1.0]
 <span id="cb10-44"><a href=""></a>plt.show()</span>
 <span id="cb10-45"><a href=""></a></span>
 <span id="cb10-46"><a href=""></a><span class="bu">print</span>(<span class="ss">f"Best: [</span><span class="sc">{</span>all_theta[best_idx][<span class="dv">0</span>]<span class="sc">:.4g}</span><span class="ss">, </span><span class="sc">{</span>all_theta[best_idx][<span class="dv">1</span>]<span class="sc">:.4g}</span><span class="ss">, </span><span class="sc">{</span>all_theta[best_idx][<span class="dv">2</span>]<span class="sc">:.4g}</span><span class="ss">]  RMSE=</span><span class="sc">{</span>all_losses[<span class="op">-</span><span class="dv">1</span>][best_idx]<span class="sc">:.4g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="opt-gradient-lin" class="cell quarto-layout-panel" data-layout-ncol="2" data-execution_count="61">
+<div id="opt-gradient-lin" class="cell quarto-layout-panel" data-execution_count="61" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
 <p><img data-src="whitebox_slides_files/figure-revealjs/..-04_whitebox-opt-gradient-lin-output-1.png" id="opt-gradient-lin-1"></p>
@@ -743,10 +747,10 @@ True Duffing:  [1.0, 2.0, 1.0, 1.0]
 </div>
 </div>
 </section>
-<section id="section-17" class="slide level2 output-only center" data-transition="none">
+<section id="section-18" class="slide level2 output-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-opt-gradient-lin">
-<div id="opt-gradient-lin" class="cell quarto-layout-panel" data-layout-ncol="2" data-execution_count="61">
+<div id="opt-gradient-lin" class="cell quarto-layout-panel" data-execution_count="61" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
 <p><img data-src="whitebox_slides_files/figure-revealjs/..-04_whitebox-opt-gradient-lin-output-1.png" id="opt-gradient-lin-1"></p>
@@ -763,7 +767,7 @@ True Duffing:  [1.0, 2.0, 1.0, 1.0]
 </div>
 </div>
 </section>
-<section id="section-18" class="slide level2 code-only center" data-transition="none">
+<section id="section-19" class="slide level2 code-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-opt-gradient-duf">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href=""></a><span class="co"># random restarts: sample theta0 uniformly within rough bounds</span></span>
@@ -808,7 +812,7 @@ True Duffing:  [1.0, 2.0, 1.0, 1.0]
 <span id="cb13-40"><a href=""></a>plt.show()</span>
 <span id="cb13-41"><a href=""></a></span>
 <span id="cb13-42"><a href=""></a><span class="bu">print</span>(<span class="ss">f"Best: [</span><span class="sc">{</span>all_theta[best_idx][<span class="dv">0</span>]<span class="sc">:.4g}</span><span class="ss">, </span><span class="sc">{</span>all_theta[best_idx][<span class="dv">1</span>]<span class="sc">:.4g}</span><span class="ss">, </span><span class="sc">{</span>all_theta[best_idx][<span class="dv">2</span>]<span class="sc">:.4g}</span><span class="ss">, </span><span class="sc">{</span>all_theta[best_idx][<span class="dv">3</span>]<span class="sc">:.4g}</span><span class="ss">]  RMSE=</span><span class="sc">{</span>all_losses[<span class="op">-</span><span class="dv">1</span>][best_idx]<span class="sc">:.4g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="opt-gradient-duf" class="cell quarto-layout-panel" data-layout-ncol="2" data-execution_count="60">
+<div id="opt-gradient-duf" class="cell quarto-layout-panel" data-execution_count="60" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
 <p><img data-src="whitebox_slides_files/figure-revealjs/..-04_whitebox-opt-gradient-duf-output-1.png" id="opt-gradient-duf-1"></p>
@@ -825,10 +829,10 @@ True Duffing:  [1.0, 2.0, 1.0, 1.0]
 </div>
 </div>
 </section>
-<section id="section-19" class="slide level2 output-only center" data-transition="none">
+<section id="section-20" class="slide level2 output-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-opt-gradient-duf">
-<div id="opt-gradient-duf" class="cell quarto-layout-panel" data-layout-ncol="2" data-execution_count="60">
+<div id="opt-gradient-duf" class="cell quarto-layout-panel" data-execution_count="60" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
 <p><img data-src="whitebox_slides_files/figure-revealjs/..-04_whitebox-opt-gradient-duf-output-1.png" id="opt-gradient-duf-1"></p>
@@ -850,7 +854,7 @@ True Duffing:  [1.0, 2.0, 1.0, 1.0]
 <h1>Heuristic search</h1>
 
 </section>
-<section id="section-20" class="slide level2 center">
+<section id="section-21" class="slide level2 center">
 <h2></h2>
 <p>Gradient-free heuristic search is useful when gradients are unavailable or the objective landscape is highly multimodal.</p>
 <p><strong>Differential Evolution (DE)</strong> maintains a <em>population</em> of candidate solutions and evolves them via mutation and crossover.</p>
@@ -862,7 +866,7 @@ True Duffing:  [1.0, 2.0, 1.0, 1.0]
 </ul>
 <p>A huge number of heuristic search algorithms have been proposed, often accompanied by dubious motivations from biology!</p>
 </section>
-<section id="section-21" class="slide level2 code-only center" data-transition="none">
+<section id="section-22" class="slide level2 code-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-opt-heuristic">
 <div id="opt-heuristic" class="cell" data-execution_count="46">
@@ -916,13 +920,13 @@ True Duffing:  [1.0, 2.0, 1.0, 1.0]
 </div>
 </div>
 </section>
-<section id="section-22" class="slide level2 center">
+<section id="section-23" class="slide level2 center">
 <h2></h2>
 <div style="text-align: center;">
 <p><img src="imgs/de_particles.gif" style="width: 70%;"></p>
 </div>
 </section>
-<section id="section-23" class="slide level2 output-only center" data-transition="none">
+<section id="section-24" class="slide level2 output-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-opt-heuristic">
 <div id="opt-heuristic" class="cell" data-execution_count="46">
@@ -947,13 +951,13 @@ True Duffing:  [1.0, 2.0, 1.0, 1.0]
 <h1>Inference</h1>
 
 </section>
-<section id="section-24" class="slide level2 center">
+<section id="section-25" class="slide level2 center">
 <h2></h2>
-<p>Optimisation gives us <strong>point estimates</strong> <span class="math inline">\(\theta^*\)</span>.</p>
+<p>Optimisation gives us point estimates of <span class="math inline">\(\theta^*\)</span>.</p>
 <p>Inference methods target a posterior probability distribution, <span class="math display">\[p(\theta \mid y)\]</span></p>
 <p>This distribution contains our uncertainty about the parameters <span class="math inline">\(\theta\)</span> <em>given</em> our observed data <span class="math inline">\(y\)</span>.</p>
 </section>
-<section id="section-25" class="slide level2 center">
+<section id="section-26" class="slide level2 center">
 <h2></h2>
 <p>We can compute the posterior using Bayes rule:</p>
 <p><span class="math display">\[\overbrace{p(\theta \mid y)}^{\text{posterior}} = \frac{\overbrace{p(\theta)}^{\text{prior}}\overbrace{p(y \mid \theta)}^{\text{likelihood}}}{\underbrace{p(y )}^{\text{evidence}}} \]</span></p>
@@ -963,19 +967,19 @@ True Duffing:  [1.0, 2.0, 1.0, 1.0]
 <li>The <strong>evidence</strong> tells us about how well our model is supported by the data.</li>
 </ul>
 </section>
-<section id="section-26" class="slide level2 center">
+<section id="section-27" class="slide level2 center">
 <h2></h2>
 <p>The challenge for Bayesian approaches is that we are almost never able to compute <span class="math inline">\(p(\theta\mid y)\)</span> in closed form, because the evidence term is given by the integral</p>
 <p><span class="math display">\[p(y) = \int p(\theta)p(y \mid \theta) d\theta\]</span></p>
 <p>and is intractable for all but the simplest models and priors.</p>
 </section>
-<section id="section-27" class="slide level2 center">
+<section id="section-28" class="slide level2 center">
 <h2></h2>
 <p>Instead, there are a number of ways to build approximations to <span class="math inline">\(p(\theta\mid y)\)</span>.</p>
 <ul>
 <li>MCMC: Generate samples from <span class="math inline">\(p(\theta\mid y)\)</span> by constructing a Markov chain with the posterior as its stationary density.</li>
 <li>Importance sampling: Generate samples in parameter space and weight them by <span class="math inline">\(p(\theta)p(y\mid\theta)\)</span> to form a particle approximation.</li>
-<li>Variational inference: Make the approximation <span class="math inline">\(q(\theta; \phi) ~ p(\theta\mid y)\)</span> and optimise the hyperparameters <span class="math inline">\(\phi\)</span>.</li>
+<li>Variational inference: Make the approximation <span class="math inline">\(q(\theta; \phi) \approx p(\theta\mid y)\)</span> and optimise the hyperparameters <span class="math inline">\(\phi\)</span>.</li>
 <li>Others…</li>
 </ul>
 </section></section>
@@ -984,14 +988,14 @@ True Duffing:  [1.0, 2.0, 1.0, 1.0]
 <h1>MCMC</h1>
 
 </section>
-<section id="section-28" class="slide level2 center">
+<section id="section-29" class="slide level2 center">
 <h2></h2>
-<p><strong>MCMC</strong> constructs a Markov chain — each draw depends only on the previous one — whose stationary distribution is exactly <span class="math inline">\(p(\theta \mid y)\)</span>. After a burn-in period, the iterates are (correlated) posterior samples.</p>
+<p><strong>MCMC</strong> constructs a Markov chain (each draw depends only on the previous one) whose stationary distribution is exactly <span class="math inline">\(p(\theta \mid y)\)</span>.</p>
 <p>MCMC methods could be a whole mini-course on their own - sadly no time for detail here!</p>
 <p>However, an important variant worth knowing is Hamiltonian Monte Carlo (HMC).</p>
-<p>HMC uses <span class="math inline">\(\nabla_\theta \log p(\theta \mid y)\)</span> to propose large, informed moves accepted with high probability — far more efficient than random-walk proposals.</p>
+<p>HMC exploits the gradient <span class="math inline">\(\nabla_\theta \log p(\theta \mid y)\)</span> to more efficiently explore parameter space.</p>
 </section>
-<section id="section-29" class="slide level2 code-only center" data-transition="none">
+<section id="section-30" class="slide level2 code-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-inference-hmc">
 <div id="cell-inference-hmc" class="cell" data-execution_count="63">
@@ -1042,7 +1046,7 @@ Number of divergences: 136</code></pre>
 </div>
 </div>
 </section>
-<section id="section-30" class="slide level2 output-only center" data-transition="none">
+<section id="section-31" class="slide level2 output-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-inference-hmc">
 <div id="cell-inference-hmc" class="cell" data-execution_count="63">
@@ -1067,14 +1071,14 @@ Number of divergences: 136</code></pre>
 </div>
 </section></section>
 <section>
-<section id="stochastic-variational-inference" class="title-slide slide level1 center">
-<h1>Stochastic Variational Inference</h1>
+<section id="variational-inference" class="title-slide slide level1 center">
+<h1>Variational Inference</h1>
 
 </section>
-<section id="section-31" class="slide level2 center">
+<section id="section-32" class="slide level2 center">
 <h2></h2>
 <p>Sampling can be slow for high-dimensional parameter spaces or expensive models.</p>
-<p><strong>Variational inference</strong> instead <em>approximates</em> the posterior with a simple family of distributions <span class="math inline">\(q(\theta ; \phi)\)</span>, optimised to minimise the KL divergence from the true posterior,</p>
+<p><strong>Variational inference</strong> instead <em>approximates</em> the posterior with a simple distribution <span class="math inline">\(q(\theta ; \phi)\)</span> and then minimises the KL divergence from the true posterior,</p>
 <p><span class="math display">\[\phi^* = \operatorname{arg\,min}_\phi\, \operatorname{KL}\!\left[q(\theta; \phi)\,\|\,p(\theta \mid y)\right]\]</span></p>
 <p>Where the KL divergence is given by,</p>
 <p><span class="math display">\[\operatorname{KL}(p \| q) = \int_{-\infty}^{\infty} q(\theta) \log \frac{q(\theta)}{p(\theta)} \, d\theta\]</span></p>
@@ -1082,13 +1086,13 @@ Number of divergences: 136</code></pre>
 <p>Intuitively, the KL divergence penalises confidence in our approximation that is not supported by our posterior. This can lead to mode-seeking behaviour and underprediction of variance.</p>
 </blockquote>
 </section>
-<section id="section-32" class="slide level2 center">
+<section id="section-33" class="slide level2 center">
 <h2></h2>
 <p>Minimising the KL divergence is (by Jensen’s inequality) equivalent to maximising the <strong>Evidence Lower Bound (ELBO)</strong>,</p>
 <p><span class="math display">\[\mathcal{L}(\phi) = \mathbb{E}_{q_\phi}\!\left[\log p(y \mid \theta)\right] - \operatorname{KL}\!\left[q_\phi(\theta)\,\|\,p(\theta)\right]\]</span></p>
 <p>Giving us an objective function that we can optimise to fit our parameters and uncertainty in one go.</p>
 </section>
-<section id="section-33" class="slide level2 code-only center" data-transition="none">
+<section id="section-34" class="slide level2 code-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-inference-svi">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href=""></a><span class="im">from</span> numpyro.infer <span class="im">import</span> SVI, Trace_ELBO</span>
@@ -1134,22 +1138,7 @@ Number of divergences: 136</code></pre>
 <span id="cb24-41"><a href=""></a>plt.plot(linear[<span class="dv">0</span>], yhats_svi.mean(<span class="dv">0</span>), <span class="st">'C1'</span>, lw<span class="op">=</span><span class="dv">2</span>, label<span class="op">=</span><span class="st">'SVI posterior mean'</span>)</span>
 <span id="cb24-42"><a href=""></a>plt.xlabel(<span class="st">'t'</span>)<span class="op">;</span> plt.ylabel(<span class="st">'y'</span>)<span class="op">;</span> plt.legend()<span class="op">;</span> plt.title(<span class="st">'SVI posterior predictive — linear SDOF'</span>)</span>
 <span id="cb24-43"><a href=""></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="inference-svi" class="cell quarto-layout-panel" data-layout-ncol="2" data-execution_count="66">
-<div class="quarto-layout-row">
-<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
-<p><img data-src="whitebox_slides_files/figure-revealjs/..-04_whitebox-inference-svi-output-1.png" id="inference-svi-1"></p>
-</div>
-<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
-<p><img data-src="whitebox_slides_files/figure-revealjs/..-04_whitebox-inference-svi-output-2.png" id="inference-svi-2"></p>
-</div>
-</div>
-</div>
-</div>
-</section>
-<section id="section-34" class="slide level2 output-only center" data-transition="none">
-<h2></h2>
-<div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-inference-svi">
-<div id="inference-svi" class="cell quarto-layout-panel" data-layout-ncol="2" data-execution_count="66">
+<div id="inference-svi" class="cell quarto-layout-panel" data-execution_count="66" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
 <p><img data-src="whitebox_slides_files/figure-revealjs/..-04_whitebox-inference-svi-output-1.png" id="inference-svi-1"></p>
@@ -1163,8 +1152,23 @@ Number of divergences: 136</code></pre>
 </section>
 <section id="section-35" class="slide level2 output-only center" data-transition="none">
 <h2></h2>
+<div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-inference-svi">
+<div id="inference-svi" class="cell quarto-layout-panel" data-execution_count="66" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img data-src="whitebox_slides_files/figure-revealjs/..-04_whitebox-inference-svi-output-1.png" id="inference-svi-1"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img data-src="whitebox_slides_files/figure-revealjs/..-04_whitebox-inference-svi-output-2.png" id="inference-svi-2"></p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="section-36" class="slide level2 output-only center" data-transition="none">
+<h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-param-uq">
-<div id="param-uq" class="cell quarto-layout-panel" data-layout-ncol="2" data-execution_count="83">
+<div id="param-uq" class="cell quarto-layout-panel" data-execution_count="83" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
 <p><img data-src="whitebox_slides_files/figure-revealjs/..-04_whitebox-param-uq-output-1.png" id="param-uq-1"></p>
@@ -1181,21 +1185,21 @@ Number of divergences: 136</code></pre>
 <h1>Case study - Cascaded tanks system</h1>
 
 </section>
-<section id="section-36" class="slide level2 center">
+<section id="section-37" class="slide level2 center">
 <h2></h2>
 <p>The Cascaded Tanks benchmark is a real nonlinear hydraulic system that is one of the most popular benchmark systems at the workshop every year.</p>
 <div style="text-align: center;">
 <p><img src="imgs/CT.png" style="width: 40%;"></p>
 </div>
 </section>
-<section id="section-37" class="slide level2 center">
+<section id="section-38" class="slide level2 center">
 <h2></h2>
 <p>The physical model is derived from Bernoulli’s principle and modified to account for losses and overflow of the top tank into the lower one.</p>
 <p><span class="math display">\[\dot{x}_1(t) = -k_1\sqrt{x_1(t)} + k_4 u(t)\]</span> <span class="math display">\[\dot{x}_2(t) = \begin{cases} k_1\sqrt{x_1(t)} - k_3\sqrt{x_2(t)}, &amp; x_1(t) \leq 10 \\ k_1\sqrt{x_1(t)} - k_3\sqrt{x_2(t)} + k_5 u(t), &amp; x_1(t) &gt; 10 \end{cases}\]</span></p>
 <p>Because only the height of the bottom tank is measured, we must also learn the inital state.</p>
 <p>Here <span class="math inline">\(\theta = (k_1, k_3, k_4, k_5, k_6, x_1(0))\)</span> are the unknown parameters we fit from data.</p>
 </section>
-<section id="section-38" class="slide level2 code-only center" data-transition="none">
+<section id="section-39" class="slide level2 code-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-ct-model">
 <div id="ct-model" class="cell" data-execution_count="50">
@@ -1247,7 +1251,7 @@ Number of divergences: 136</code></pre>
 <section id="fitting-with-differential-evolution" class="slide level2 center">
 <h2>Fitting with Differential Evolution</h2>
 </section>
-<section id="section-39" class="slide level2 code-only center" data-transition="none">
+<section id="section-40" class="slide level2 code-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-ct-de">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href=""></a>de <span class="op">=</span> freelunch.DE(</span>
@@ -1280,7 +1284,7 @@ Number of divergences: 136</code></pre>
 <span id="cb26-28"><a href=""></a>plt.show()</span>
 <span id="cb26-29"><a href=""></a></span>
 <span id="cb26-30"><a href=""></a><span class="bu">print</span>(<span class="ss">f"DE result: theta=</span><span class="sc">{</span>best_theta<span class="sc">}</span><span class="ss">, RMSE=</span><span class="sc">{</span>best_score<span class="sc">:.4g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="ct-de" class="cell quarto-layout-panel" data-layout-ncol="2" data-execution_count="85">
+<div id="ct-de" class="cell quarto-layout-panel" data-execution_count="85" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
 <p><img data-src="whitebox_slides_files/figure-revealjs/..-04_whitebox-ct-de-output-1.png" id="ct-de-1"></p>
@@ -1298,10 +1302,10 @@ Number of divergences: 136</code></pre>
 </div>
 </div>
 </section>
-<section id="section-40" class="slide level2 output-only center" data-transition="none">
+<section id="section-41" class="slide level2 output-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-ct-de">
-<div id="ct-de" class="cell quarto-layout-panel" data-layout-ncol="2" data-execution_count="85">
+<div id="ct-de" class="cell quarto-layout-panel" data-execution_count="85" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
 <p><img data-src="whitebox_slides_files/figure-revealjs/..-04_whitebox-ct-de-output-1.png" id="ct-de-1"></p>
@@ -1326,7 +1330,7 @@ Number of divergences: 136</code></pre>
 <p><span class="math display">\[\hat{y}(t) = \underbrace{\hat{y}_\text{WB}(t;\,\theta^*)}_{\text{white box}} + \underbrace{r(t)}_{\text{residual}}\]</span></p>
 <p>The residual <span class="math inline">\(r(t)\)</span> is itself a dynamical system, which we model with a polynomial NARX approach from the previous session.</p>
 </section>
-<section id="section-41" class="slide level2 center scrollable">
+<section id="section-42" class="slide level2 center scrollable">
 <h2></h2>
 <p>The procedure is:</p>
 <ol type="1">
@@ -1341,7 +1345,7 @@ Number of divergences: 136</code></pre>
 <li>The NARX residual corrects for model mismatch</li>
 </ul>
 </section>
-<section id="section-42" class="slide level2 code-only center" data-transition="none">
+<section id="section-43" class="slide level2 code-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-grey-box">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href=""></a><span class="kw">def</span> _hank(y, lags):</span>
@@ -1432,7 +1436,7 @@ Number of divergences: 136</code></pre>
 <span id="cb29-86"><a href=""></a>plt.legend()</span>
 <span id="cb29-87"><a href=""></a>plt.title(<span class="st">'Grey-box NARX — test data'</span>)</span>
 <span id="cb29-88"><a href=""></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="grey-box" class="cell quarto-layout-panel" data-layout-ncol="2" data-execution_count="68">
+<div id="grey-box" class="cell quarto-layout-panel" data-execution_count="68" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
 <p><img data-src="whitebox_slides_files/figure-revealjs/..-04_whitebox-grey-box-output-1.png" id="grey-box-1"></p>
@@ -1444,10 +1448,10 @@ Number of divergences: 136</code></pre>
 </div>
 </div>
 </section>
-<section id="section-43" class="slide level2 output-only center" data-transition="none">
+<section id="section-44" class="slide level2 output-only center" data-transition="none">
 <h2></h2>
 <div class="quarto-embed-nb-cell" data-notebook="C:\Users\me1mcz\Documents\Fellowship\talks\NLSYSID26_Minicourse\04_whitebox\04_whitebox.ipynb" data-notebook-title="Introduction" data-notebook-cellid="cell-grey-box">
-<div id="grey-box" class="cell quarto-layout-panel" data-layout-ncol="2" data-execution_count="68">
+<div id="grey-box" class="cell quarto-layout-panel" data-execution_count="68" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
 <p><img data-src="whitebox_slides_files/figure-revealjs/..-04_whitebox-grey-box-output-1.png" id="grey-box-1"></p>
@@ -1464,11 +1468,11 @@ Number of divergences: 136</code></pre>
 <h1>Summary</h1>
 
 </section>
-<section id="section-44" class="slide level2 center">
+<section id="section-45" class="slide level2 center">
 <h2></h2>
 <p><strong>White-box modelling</strong>: Specify the ODE first, then learn the parameters <span class="math inline">\(\theta\)</span> from data.</p>
 </section>
-<section id="section-45" class="slide level2 center">
+<section id="section-46" class="slide level2 center">
 <h2></h2>
 <p>When we only want point-estimates of parameters, <strong>optimisation</strong> methods:</p>
 <ul>
@@ -1477,7 +1481,7 @@ Number of divergences: 136</code></pre>
 <li>Heuristic methods: Robust for multimodal landscapes and non-smooth objectives (can be slow to converge)</li>
 </ul>
 </section>
-<section id="section-46" class="slide level2 center">
+<section id="section-47" class="slide level2 center">
 <h2></h2>
 <p>If uncertainty over parameters is important:</p>
 <ul>
@@ -1485,7 +1489,7 @@ Number of divergences: 136</code></pre>
 <li><strong>VI</strong>: Fast approximate approach that turns inference back into optimisation of KL divergence, but can underpredict variance.</li>
 </ul>
 </section>
-<section id="section-47" class="slide level2 center">
+<section id="section-48" class="slide level2 center">
 <h2></h2>
 <p>Any questions?</p>
 
