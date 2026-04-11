@@ -217,3 +217,5 @@ scratch.py
 scratch/
 .claude
 02_autoregression/slides/AR_slides_files
+04_whitebox/slides/whitebox_slides_files
+nlb_env
