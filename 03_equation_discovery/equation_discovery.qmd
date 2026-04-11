@@ -1,0 +1,1007 @@
+---
+title: "Equation Discovery"
+author: "Tim Rogers"
+format: 
+    revealjs:
+        theme: default
+        logo: "drg-logo.png"
+        slide-number: true
+        css: styles.css
+        smaller: true
+        scrollable: true
+        self-contained-math: true
+        html-math-method: mathjax
+---
+
+# Overview
+
+```{python}
+
+import numpy as np
+from jax import numpy as jnp
+from jax.random import key, split, PRNGKey, uniform
+from itertools import chain, combinations_with_replacement
+from matplotlib import pyplot as plt
+from typing import NamedTuple, Callable, Tuple, AnyStr
+import diffrax
+
+
+def multisine(
+    prng: PRNGKey,
+    f0: float,
+    fmax: float,
+    nf: int,
+) -> Callable:
+    """Generate Multisine
+
+    Factory for consistent multisine generation which provides a deterministic
+    closure with fixed random phases and frequency spacings.
+
+    Args:
+        prng (PRNGKey): prng key
+        f0 (float): start frequency
+        fmax (float): end frequency
+        nf (int): number of frequencies
+
+    Returns:
+        Callable: multisine callable t (T, 1) or (T, ) -> y (T, )
+    """
+
+    _, prng = split(prng)
+    phi = 2 * jnp.pi * uniform(prng, (1, nf))  # (1, nf)
+    freqs = jnp.linspace(f0, fmax, nf)[None]  # (1, nf)
+
+    def _multisine(t: jnp.ndarray) -> jnp.ndarray:
+        return jnp.sin(jnp.atleast_2d(t.squeeze()).T * freqs + phi).sum(1) / nf
+
+    return _multisine
+
+
+class Duffing(NamedTuple):
+    m: float
+    c: float
+    k: float
+    k3: float
+
+
+def sim_duffing(
+    t: jnp.ndarray,
+    props: Duffing,
+    u: Callable,
+    y0: jnp.ndarray = jnp.array([0.0, 0.0]),
+    dt0=1e-4,
+):
+
+    def ode_field(t, y, args):
+        dy = jnp.array(
+            [
+                y[1],
+                (
+                    u(t).squeeze()
+                    - y[0] * props.k
+                    - y[1] * props.c
+                    - y[0] ** 3 * props.k3
+                )
+                / props.m,
+            ]
+        )
+        return dy
+
+    tend = t[-1]
+    term = diffrax.ODETerm(ode_field)
+    solver = diffrax.Dopri5()
+    saveat = diffrax.SaveAt(ts=t)
+    sol = diffrax.diffeqsolve(
+        term,
+        solver,
+        dt0=dt0,
+        t0=0.0,
+        t1=tend,
+        y0=y0,
+        saveat=saveat,
+        max_steps=int(1e6),
+    )
+
+    return sol
+
+
+
+```
+
+## What is "Equation Discovery"?
+
+![](imgs/grey_slide.png){width="80%" fig-align="center"}
+
+- (N)ARX models we have seen are a "black-box"
+- Remember that we might not just want to get best simulation MSE
+- We also tend to have more confidence in models which are *interpretable*
+- The aim in equation discovery to to **uncover physics from data**
+
+## Why Use Equation Discovery?
+![](imgs/grey_slide.png){width="80%" fig-align="center"}
+
+- We don't necessarily known the physical laws of a system
+- We want to have these interpretable models
+- Physically motivated models might be expected to perform better in *extrapolation*
+
+## Main Approaches
+
+There are a range of possible models for equation discovery:
+
+- ["Dictionary Learners"]{.fragment .highlight-red}
+- Grammar-based methods
+- Symbolic regression
+- Tree-based methods
+
+## What is a Dictionary Learner?
+
+Broad steps:
+
+1. Construct a "dictionary" of candidate terms
+2. Select appropriate elements from the dictionary
+3. Learn their coefficients
+
+Predominantly, this will work where for a problem
+$$ y = f(x) + n $$
+we can write 
+$$ f(x) = \Xi(x)\mathbf{w} $$
+
+# Preliminaries
+
+## Ordinary Least Squares
+
+Looking at our model
+$$
+y = \Xi(x)\mathbf{w} + e
+$$
+
+we can see this is an OLS problem where the noise and model error are captured in $e$.
+
+This is a super common problem (we have already seen it in ARX and P-NARX!) with a known solution
+$$
+\hat{\mathbf{w}} = (\Xi^\text{T}\Xi)^{-1}(\Xi y)
+$$
+
+```{python}
+# | echo: true
+def ols(X, y):
+    # np.linalg.solve(X.T@X, X.T@y)
+    return np.linalg.lstsq(X, y)[0]
+```
+
+## Building the Dictionary
+
+We can make our dictionary $\Xi(x)$ out of any function of $x$.
+
+E.g. $\sin(x)$, $\exp(x)$, $x^3$, $J_\alpha(x)$.
+
+```{python}
+# |echo: true
+# |code-fold: true
+def multinomial(X, n):
+    X = X.reshape(X.shape[0], -1)
+    return jnp.array([X[:, i].prod(-1) for i in multicomb(jnp.arange(X.shape[1]), n)]).T
+
+
+def multicomb(iterable, r, empty=False):
+    s = list(iterable)
+    gen = chain.from_iterable(combinations_with_replacement(s, r) for r in range(r + 1))
+    if not empty:
+        _ = gen.__next__()  # exclude empty set
+    return gen
+
+
+def monomials(X, n):
+    return jnp.hstack([multinomial(xx, n) for xx in X.T])
+
+
+def dict_labels(input_names: Tuple[AnyStr], order: int):
+    labels = []
+    for n in input_names:
+        labels.append(n)
+        for o in range(2, order + 1):
+            labels.append(n + f"^{o}")
+    return np.array(labels)
+```
+
+```{python}
+x = np.linspace(-1, 1, 200)
+X = monomials(x[:, None], 5)
+fig = plt.figure()
+axs = fig.subplots(1, 5)
+for i in range(5):
+    axs[i].plot(X[:, i], x)
+    if i == 0:
+        axs[i].set_ylabel("x")
+    axs[i].set_title(f"x^{i + 1}")
+fig.tight_layout()
+```
+
+## OLS On A Simple Function
+
+```{python}
+# |echo: true
+# |code-fold: show
+# |fig-align: center
+
+# An example on a static function
+x = np.linspace(-1, 1, 200)
+y = 5.0 + 2.0 * x - 6.1 * x**3
+w_true = np.array([5.0, 2.0, -6.1])
+yn = y + 0.05 * np.random.standard_normal(y.shape)
+
+
+X = np.hstack((np.ones_like(x[:, None]), monomials(x[:, None], 6)))
+w_ols = ols(X, yn)
+```
+
+```{python}
+# |echo: true
+# |code-fold: true
+# |fig-align: center
+plt.figure()
+plt.scatter(x, yn, label=r"$y_n$")
+plt.plot(x, y, label=r"$f(x)$")
+plt.plot(x, X @ w_ols, label=r"$\Xi \hat{w}_{ols}$")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.legend()
+plt.show()
+```
+
+## Ridge Regression
+
+We can extend the OLS solution to also include some form of *regularisation*, i.e. to try promote weights closer to zero.
+
+```{python}
+def ridge(X, y, alpha=0.1):
+    return np.linalg.solve(X.T @ X + alpha * np.identity(X.shape[1]), X.T @ y)
+
+w_ridge = ridge(X, yn, alpha=0.1)
+```
+
+```{python}
+# |echo: true
+# |code-fold: true
+# |fig-align: center
+plt.figure()
+plt.scatter(x, yn, label=r"$y_n$")
+plt.plot(x, y, label=r"$f(x)$")
+plt.plot(x, X @ w_ols, label=r"$\Xi \hat{w}_{ols}$")
+plt.plot(x, X @ w_ols, label=r"$\Xi \hat{w}_{rid}$")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.legend()
+plt.show()
+```
+
+## Sparse Regression
+
+We might have a case where we have an OLS problem where we have a very big basis set/dictionary.
+
+$$
+y = \Xi\mathbf{w} + n
+$$
+
+where maybe $\Xi$ even has more columns than rows! 
+
+Rather than solving for least-squares error we also remove terms bigger than a threshold
+$$
+ \min _{\mathbf{w}}\left\{{\frac {1}{N}}\left\|y-\Xi\mathbf{w} \right\|_{2}^{2}\right\}{\text{ with }}\|\mathbf{w} \|_{1}\leq \alpha
+$$
+This is the LASSO problem which can also be written.
+$$
+ \min _{\mathbf{w}}\left\{{\frac {1}{N}}\left\|y-\Xi\mathbf{w} \right\|_{2}^{2} + \lambda\|\mathbf{w} \|_{1}\right\}
+$$
+
+## Avoiding LASSO
+
+- Solving the LASSO problem is actually quite annoying. So instead, we can try an easier more approximate method.
+
+- We repeatedly solve an OLS/Ridge Regression problem where we remove terms which have small absolute values after every iteration.
+
+- This method is called *sequential thresholded least squares* and is the preference of most SINDy papers, e.g. by Brunton.
+
+## STLS
+
+Here is one implementation of the STLS approach
+
+```{python}
+# | echo: true
+# | code-fold: show
+
+
+def stls(X, y, thresh, max_iters=50, alpha=0.0):
+
+    # Some kind of scaling to sort out threshold
+    sx = jnp.linalg.norm(X, axis=0)
+    X /= sx
+    sy = jnp.linalg.norm(y)
+    y /= sy
+
+    active = np.ones((X.shape[1]), dtype=bool)
+
+    for _ in range(max_iters):
+        # Regular OLS on active terms
+        w = ridge(X[:, active], y, alpha=alpha)
+
+        # Update active terms
+        active_old = active.copy()
+        active[active] = np.abs(w) > thresh
+
+        if np.all(active == active_old):
+            break
+
+    return active, w * sy / sx[active]
+```
+
+```{python}
+# | echo: true
+# | code-fold: true
+
+# Compare OLS, Ridge and STLS
+X = np.hstack((np.ones_like(x[:, None]), monomials(x[:, None], 6)))
+terms = dict_labels(("x"), 6)
+terms = np.concat((["1"], terms))
+w_ols = ols(X, yn)
+w_ridge = ridge(X, yn, alpha=0.01)
+print(f"{w_true=}")
+print(f"{w_ols=}")
+print(f"{w_ridge=}")
+w_stls = stls(X, yn, thresh=0.02)
+print(f"STLS = {terms[w_stls[0]]}: {w_stls[1]}")
+```
+
+# SINDy
+
+## SINDy
+
+Finally we make it to [SINDy](https://www.pnas.org/doi/10.1073/pnas.1517384113). 
+
+- Remember our system ID problem is to learn 
+$$
+\dot{y} = f(y, u)
+$$
+- If we have $y$ and $\dot{y}$ then we can use the machinery we just saw with some *candidate* terms to "discover" the equation
+- Note, we can also do "discrete SINDy"
+$$
+y_{t+1} = g(y_t, u_t)
+$$
+which will typically be,
+    1. much more difficult
+    2. essentially the NARX approach we previously saw
+
+## Key Steps in SINDy 
+
+This is the sketch of SINDy
+
+1. Aquire $\dot{y}$, $y$ and $u$.
+2. Propose a dictionary of candidate terms $\Xi(x, u)$
+3. Solve sparse regression for weights and terms
+$$
+ \min _{\mathbf{w}}\left\{{\frac {1}{N}}\left\|\dot{y}-\Xi\mathbf{w} \right\|_{2}^{2}\right\}{\text{ with }}\|\mathbf{w} \|_{1}\leq \alpha
+$$
+
+## Linear System
+
+Let's test this on a linear system 
+$$ \ddot{y} + 20\dot{y} + 10^4 y = u$$
+
+:::{.fragment .only-center}
+```{python}
+# | fig-align: center
+
+# Linear system
+props = Duffing(1.0, 20.0, 1e4, 0.0)  # N.B. 0 cubic stiffness = linear
+prng = key(0)
+u = lambda tt: 100 * multisine(prng, 60, 200, 50)(tt)
+# u = lambda tt: jnp.sin(80*tt)
+t = jnp.linspace(0, 4, 8001)
+sol = sim_duffing(t, props, u)
+yddot = (u(sol.ts) - props.k * sol.ys[:, 0] - props.c * sol.ys[:, 1]) / props.m
+
+
+fig = plt.figure()
+axs = fig.subplots(2, 1)
+axs[0].plot(sol.ts, u(sol.ts))
+axs[0].set_xlabel("t")
+axs[0].set_ylabel("u(t)")
+axs[1].plot(sol.ts, sol.ys[:, 0])
+axs[1].set_xlabel("t")
+axs[1].set_ylabel("y(t)")
+plt.show()
+
+# fig= plt.figure()
+# ax=fig.add_subplot(projection="3d")
+# ax.scatter(sol.ys[2000:,0], sol.ys[2000:,1], yddot[2000:])
+```
+:::
+
+:::{.fragment}
+```{python}
+# | echo: true
+inputs = jnp.hstack((u(sol.ts)[:, None], sol.ys))
+dictionary = monomials(inputs, 5)
+terms = dict_labels(("u", "y", "ydot"), 5)
+ac, w = stls(dictionary, yddot, 0.02)
+
+print(f"Full Terms: {terms}")
+print(f"Learnt: {terms[ac]}, {w}")
+```
+:::
+
+## Duffing System
+
+Now we can also see the nonlinear case. 
+$$ \ddot{y} + 20\dot{y} + 10^4 y + 10^9y^3 = u$$
+
+:::{.fragment .only-center}
+```{python}
+# | fig-align: center
+
+# Linear system
+props = Duffing(1.0, 20.0, 1e4, 1e9)  # N.B. 0 cubic stiffness = linear
+prng = key(0)
+u = lambda tt: 100 * multisine(prng, 60, 200, 50)(tt)
+# u = lambda tt: jnp.sin(80*tt)
+t = jnp.linspace(0, 4, 8001)
+sol = sim_duffing(t, props, u)
+yddot = (
+    u(sol.ts)
+    - props.k * sol.ys[:, 0]
+    - props.c * sol.ys[:, 1]
+    - props.k3 * sol.ys[:, 0] ** 3
+) / props.m
+
+
+fig = plt.figure()
+axs = fig.subplots(2, 1)
+axs[0].plot(sol.ts, u(sol.ts))
+axs[0].set_xlabel("t")
+axs[0].set_ylabel("u(t)")
+axs[1].plot(sol.ts, sol.ys[:, 0])
+axs[1].set_xlabel("t")
+axs[1].set_ylabel("y(t)")
+plt.show()
+
+# fig= plt.figure()
+# ax=fig.add_subplot(projection="3d")
+# ax.scatter(sol.ys[2000:,0], sol.ys[2000:,1], yddot[2000:])
+```
+:::
+
+:::{.fragment}
+```{python}
+# | echo: true
+inputs = jnp.hstack((u(sol.ts)[:, None], sol.ys))
+dictionary = monomials(inputs, 5)
+terms = dict_labels(("u", "y", "ydot"), 5)
+ac, w = stls(dictionary, yddot, 0.02)
+
+
+print(f"Full Terms: {terms}")
+print(f"Learnt: {terms[ac]}, {w}")
+```
+:::
+
+:::{.fragment}
+```{python}
+# | fig-align: center
+
+plt.figure()
+plt.plot(sol.ts, yddot, label=r"$\ddot{y}$")
+plt.plot(sol.ts, (w * dictionary[:, ac]).sum(1), label=r"$\hat{\ddot{y}}$")
+plt.plot(sol.ts, (w * dictionary[:, ac]).sum(1) - yddot, label="Residual")
+plt.legend()
+plt.show()
+```
+:::
+
+#
+
+:::{.r-stack .r-fit-text}
+Problem solved... [not quite]{.fragment}
+:::
+
+## The Sharp Bits
+
+<div style="height: 500px; overflow-y: hidden;">
+
+Remember that we are using "sparse regression" to fit
+$$
+\dot{y} = f(y,u)
+$$
+[This means we need observations of all our inputs, states and their derivatives[^1].]{.fragment .highlight-red fragment-index=1} Then to build a dictionary $\Xi$. Then to do the thresholded least squares
+
+
+Three problems arise:
+
+1. What if we can't measure all of these?
+2. What if we don't know what to put in $\Xi$
+3. How do we set the threshold?
+
+
+
+[^1]: If our system is not first order, this includes all derivatives up to the full model order.
+
+</div>
+
+## Getting The States
+
+We can always apply some numerical scheme to get access to those missing states.
+
+:::{.fragment .only-center}
+$$
+\begin{aligned}
+    \dot{x}_t &= \frac{x_{t+1}-x_{t-1}}{2\Delta_t}\\
+    \ddot{x}_t &= \frac{x_{t+1}-2x_t +x_{t-1}}{\Delta_t^2}
+\end{aligned}
+$$
+:::
+
+```{python}
+def rms(y):
+    return np.sqrt(np.mean(y**2))
+```
+
+
+```{python}
+def finite_difference_forward(t: jnp.ndarray, x: jnp.ndarray):
+    dx = x[1:] - x[:-1]
+    dt = t[1:] - t[:-1]
+    return dx / dt
+
+
+def finite_difference_central(x: jnp.ndarray, dt: float):
+    dx = x[2:] - x[:-2]
+    return dx / dt / 2
+```
+
+:::{.fragment}
+```{python}
+#| echo: true
+
+def finite_difference_first_and_second(x: jnp.ndarray, dt: float):
+    dx = (x[2:] - x[:-2]) / (2 * dt)
+    ddx = (x[2:] - 2 * x[1:-1] + x[:-2]) / dt**2
+    return dx, ddx
+```
+:::
+
+:::{.fragment .only-center}
+```{python}
+# | echo: false
+# | code-fold: true
+# | fig-align: "center"
+
+
+fig = plt.figure()
+axs = fig.subplots(3, 1)
+axs[0].plot(sol.ts, sol.ys[:, 0])
+axs[0].set_xlabel("t")
+axs[0].set_ylabel("y")
+
+dy, ddy = finite_difference_first_and_second(sol.ys[:, 0], sol.ts[1])
+axs[1].plot(sol.ts, sol.ys[:, 1])
+axs[1].plot(sol.ts[1:-1], dy)
+axs[1].plot(sol.ts[1:-1], sol.ys[1:-1, 1] - dy)
+axs[1].set_xlabel("t")
+axs[1].set_ylabel("dy")
+
+axs[2].plot(sol.ts, yddot)
+axs[2].plot(sol.ts[1:-1], ddy)
+axs[2].plot(sol.ts[1:-1], yddot[1:-1] - ddy)
+axs[2].set_xlabel("t")
+axs[2].set_ylabel("ddy")
+plt.show()
+```
+:::
+
+:::{.fragment}
+```{python}
+#| echo: true
+
+# Check SINDy works
+inputs = jnp.hstack((u(sol.ts)[1:-1, None], sol.ys[1:-1, 0][:, None], dy[:, None]))
+dictionary = monomials(inputs, 5)
+terms = dict_labels(("u", "y", "ydot"), 5)
+ac_nd, w_nd = stls(dictionary, ddy, 0.02)
+print(f"Exact states: {terms[ac]}, {w}")
+print(f"Numerical: {terms[ac_nd]}, {w_nd}")
+```
+:::
+
+## Numerical Differentiation problems
+
+However, if we have a little bit of noise (3% RMS)
+
+```{python}
+# Measurement Noise Messes us around a lot!
+yobs = sol.ys[:, 0] + 0.03 * rms(sol.ys[:, 0]) * np.random.standard_normal(
+    sol.ys[:, 0].shape
+)
+```
+
+:::{.fragment .only-center}
+```{python}
+fig = plt.figure()
+axs = fig.subplots(3, 1)
+axs[0].plot(sol.ts, sol.ys[:, 0])
+axs[0].plot(sol.ts, yobs)
+axs[0].set_xlabel("t")
+axs[0].set_ylabel("y")
+
+dy, ddy = finite_difference_first_and_second(yobs, sol.ts[1])
+axs[1].plot(sol.ts, sol.ys[:, 1])
+axs[1].plot(sol.ts[1:-1], dy)
+axs[1].plot(sol.ts[1:-1], sol.ys[1:-1, 1] - dy)
+axs[1].set_xlabel("t")
+axs[1].set_ylabel("dy")
+
+axs[2].plot(sol.ts, yddot)
+axs[2].plot(sol.ts[1:-1], ddy)
+axs[2].plot(sol.ts[1:-1], yddot[1:-1] - ddy)
+axs[2].set_xlabel("t")
+axs[2].set_ylabel("ddy")
+plt.show()
+```
+:::
+
+:::{.fragment}
+```{python}
+# |echo: true
+
+# Check SINDy works
+inputs = jnp.hstack((u(sol.ts)[1:-1, None], yobs[1:-1, None], dy[:, None]))
+dictionary = monomials(inputs, 5)
+terms = dict_labels(("u", "y", "ydot"), 5)
+ac_nd, w_nd = stls(dictionary, ddy, 0.02)
+print(terms[ac], w)
+print(terms[ac_nd], w_nd)
+```
+:::
+
+## Better Numerical Differentiation?
+
+<div style="height: 100%; overflow-y: hidden;">
+
+The trick is to integrate a certain amount of smoothing into the process. Here we fix the differentiation and smoothing in one go by fitting a model[^2] to the data which has exact derivatives.
+```{python}
+# Can we fix with splines?
+# def cubic_bspline(x, y, lam=0.01):
+
+# Cubic B-Spline, evenly spaced knots
+B = np.array([[-1, 3, -3, 1], [3, -6, 3, 0], [-3, 0, 3, 0], [1, 4, 1, 0]]) / 6.0
+
+
+def bspline_bases(x, n_basis):
+
+    n_samples = len(x)
+    x_norm = (x - x.min()) / (x.max() - x.min()) * (n_basis - 3)
+    h = (n_basis - 3) / (x.max() - x.min())
+
+    B = np.zeros((n_samples, n_basis))
+    dB = np.zeros((n_samples, n_basis))
+    ddB = np.zeros((n_samples, n_basis))
+
+    for i in range(n_samples):
+        # Determine which knot interval we are in
+        knot_idx = int(np.floor(x_norm[i]))
+        if knot_idx > n_basis - 4:
+            knot_idx = n_basis - 4
+
+        t = x_norm[i] - knot_idx
+
+        B[i, knot_idx] = (1 - t) ** 3 / 6.0
+        B[i, knot_idx + 1] = (3 * t**3 - 6 * t**2 + 4) / 6.0
+        B[i, knot_idx + 2] = (-3 * t**3 + 3 * t**2 + 3 * t + 1) / 6.0
+        B[i, knot_idx + 3] = t**3 / 6.0
+
+        dB[i, knot_idx] = (-3 * (1 - t) ** 2) / 6.0
+        dB[i, knot_idx + 1] = (9 * t**2 - 12 * t) / 6.0
+        dB[i, knot_idx + 2] = (-9 * t**2 + 6 * t + 3) / 6.0
+        dB[i, knot_idx + 3] = (3 * t**2) / 6.0
+
+        ddB[i, knot_idx] = (6 * (1 - t)) / 6.0
+        ddB[i, knot_idx + 1] = (18 * t - 12) / 6.0
+        ddB[i, knot_idx + 2] = (-18 * t + 6) / 6.0
+        ddB[i, knot_idx + 3] = (6 * t) / 6.0
+
+    return B, dB * h, ddB * h**2
+
+
+def smooth_bspline_second_order(x, y, n_basis=None, lam=1e-1):
+
+    if n_basis is None:
+        n_basis = x.shape[0] - 5
+
+    B, dB, ddB = bspline_bases(x, n_basis)
+
+    D = np.diff(np.identity(n_basis), n=2, axis=0)
+    penalty = D.T @ D
+
+    coeffs = np.linalg.solve(B.T @ B + lam * penalty, B.T @ y)
+
+    return B @ coeffs, dB @ coeffs, ddB @ coeffs
+
+
+ysm, dysm, ddysm = smooth_bspline_second_order(
+    sol.ts, yobs, n_basis=sol.ts.shape[0], lam=10.0
+)
+
+fig = plt.figure()
+axs = fig.subplots(3, 1)
+axs[0].plot(sol.ts, yobs)
+axs[0].plot(sol.ts, ysm)
+axs[0].plot(sol.ts, yobs - ysm)
+axs[0].set_xlabel("t")
+axs[0].set_ylabel("y (smoothed)")
+
+
+axs[1].plot(sol.ts, sol.ys[:, 1])
+axs[1].plot(sol.ts, dysm)
+axs[1].plot(sol.ts, sol.ys[:, 1] - dysm)
+axs[0].set_xlabel("t")
+axs[0].set_ylabel("dy (smoothed)")
+
+axs[2].plot(sol.ts, yddot)
+axs[2].plot(sol.ts, ddysm)
+axs[2].plot(sol.ts, yddot - ddysm)
+axs[0].set_xlabel("t")
+axs[0].set_ylabel("ddy (smoothed)")
+plt.show()
+```
+
+
+```{python}
+# Check SINDy works
+inputs = jnp.hstack((u(sol.ts)[:, None], ysm[:, None], dysm[:, None]))
+dictionary = monomials(inputs, 5)
+terms = dict_labels(("u", "y", "ydot"), 5)
+ac_nd, w_nd = stls(dictionary, ddysm, 0.05)
+print(terms[ac], w)
+print(terms[ac_nd], w_nd)
+```
+
+[^2]: We are using a cubic b-spline here, see notebook, but many models are possible.
+
+</div>
+
+# Uncertainty Quantification
+
+## Why?
+
+- We have already seen a good bit of variability in our results.
+- 
+
+# Ensemble SINDy
+
+## eSINDy
+
+
+
+# Bayesian Viewpoint
+
+## Some More Background
+
+## ARD Priors
+
+## BINDy...
+
+# Conclusion
+
+We will walk through a variety of useful tools to be able to equation discovery in a way similar to the SINDy approach with a few extensions.
+
+<!-- 
+
+
+
+## Differentiation
+
+
+
+
+
+## Ensemble SINDy
+
+We won't do library bagging here but it is basically the same idea.
+
+```{python}
+def eSINDy(X, y, threshold=0.01, nboot=500, bootsize=500):
+    nterms = X.shape[1]
+    rng = np.random.default_rng()
+    inc = np.zeros((1, nterms))
+    ws = np.zeros((nboot, nterms))
+    for b in range(nboot):
+        idx = rng.choice(X.shape[0], (bootsize), replace=True)
+        ac, w = stls(X[idx], y[idx], thresh=threshold)
+        inc += ac
+        ws[b, ac] = w
+    # N.B. there are other more memory efficient ways to do this, e.g. inc is implicit in ws here.
+    # Also ws is sparse (hopefully...)
+    return inc / nboot, ws
+
+
+inc_prob, all_w = eSINDy(dictionary, ddysm, 0.05, nboot=500, bootsize=1000)
+
+plt.figure()
+plt.bar(terms, inc_prob.squeeze())
+plt.xticks(rotation=45, ha="right")
+
+fig = plt.figure()
+axs = fig.subplots(5, 3)
+for i in np.arange(15).reshape(3, 5).T.ravel():
+    axs[i % 5, i // 5].hist(all_w[all_w[:, i] != 0, i])
+    axs[i % 5, i // 5].set_xlabel(terms[i])
+plt.tight_layout()
+plt.show()
+```
+
+## Bayesian Approach
+
+```{python}
+class NIG(NamedTuple):
+    mu: np.ndarray
+    sig: np.ndarray
+    a: float
+    b: float
+
+
+def blr_known_noise(mu0, sig0, X, y, sn2):
+    sig = np.linalg.inv(np.linalg.inv(sig0) + (X.T @ X) / sn2)
+    mu = sig @ (np.linalg.solve(sig0, mu0) + (X.T @ y) / sn2)
+    return mu, sig
+
+
+def blr(prior: NIG, X: np.ndarray, y: np.ndarray):
+    sig = np.linalg.inv(np.linalg.inv(prior.sig) + X.T @ X)
+    mu = sig @ (np.linalg.solve(prior.sig, prior.mu) + X.T @ y)
+    a = prior.a + X.shape[0] / 2
+    b = prior.b + 0.5 * (
+        prior.mu.T @ np.linalg.solve(prior.sig, prior.mu)
+        + (y**2).sum()
+        - mu.T @ np.linalg.solve(sig, mu)
+    )
+    return NIG(mu, sig, a, b)
+
+
+prior = NIG(np.zeros((4,)), 1000 * np.identity(4), 1.0, 1e-4)  # fairly broad
+X = np.hstack((u(sol.ts)[:, None], sol.ys, sol.ys[:, 0][:, None] ** 3))
+sx = np.linalg.norm(X, axis=0)
+target = yddot + 0.05 * rms(yddot) * np.random.standard_normal(yddot.shape)
+st = np.linalg.norm(target)
+posterior = blr(prior, X / sx, target / st)
+print(posterior.mu)
+print(posterior.mu * st / sx)
+print(ols(X, target))
+print((posterior.b * st**2 / (posterior.a - 1)))
+print((0.05 * rms(yddot)) ** 2)
+```
+
+```{python}
+class ARD(NamedTuple):
+    w: np.ndarray
+    V: np.ndarray
+    a: float
+    b: float
+    c: float
+    d: np.ndarray
+
+
+class BARD(NamedTuple):
+    prior: ARD
+    posterior: ARD
+
+    def updateSelf(self, vals):
+        return BARD(self.prior, ARD(**(self.posterior._asdict() | vals)))
+
+    def updateWeight(self, X, y):
+        VN = np.linalg.inv(self.expect_A() + np.einsum("ij, ik -> jk", X, X))
+        wN = VN @ np.einsum("ij,i->j", X, y)
+        return self.updateSelf({"w": wN, "V": VN})
+
+    def updateNoise(self, X, y):
+        aN = self.prior.a + y.shape[0] / 2
+        bN = self.prior.b + 0.5 * (
+            ((X @ self.posterior.w - y) ** 2).sum()
+            + self.posterior.w.T @ self.expect_A() @ self.posterior.w
+        )
+        return self.updateSelf({"a": aN, "b": bN})
+
+    def updateRelevance(self):
+        cN = self.prior.c + 0.5
+        dN = self.prior.d + 0.5 * self.except_tw2()
+        return self.updateSelf({"c": cN, "d": dN})
+
+    def expect_A(self):
+        return np.diag(self.posterior.c / self.posterior.d)
+
+    def except_tw2(self):
+        return (
+            self.posterior.w**2 * self.posterior.a / self.posterior.b
+            + np.diag(self.posterior.V) ** 2
+        )
+
+    def elbo(self, X, y): ...
+
+
+prior = ARD(
+    np.zeros((4,)),
+    1000 * np.identity(4),
+    1e-2,
+    1e-4,
+    1e-2,
+    1e-4 * np.ones((X.shape[1])),
+)
+
+# N.B. We only support zero mean weights currently!
+infer = BARD(prior, prior)
+for _ in range(100):
+    infer = infer.updateWeight(X / sx, target / st)
+    infer = infer.updateNoise(X / sx, target / st)
+    infer = infer.updateRelevance()
+print(infer.posterior.w * st / sx)
+```
+
+```{python}
+# inputs = jnp.hstack((u(sol.ts)[:, None], sol.ys))
+inputs = jnp.hstack((u(sol.ts)[:, None], ysm[:, None], dysm[:, None]))
+order = 5
+dictionary = monomials(inputs, order)
+terms = dict_labels(("u", "y", "ydot"), order)
+# target = yddot + 0.05 * rms(yddot) * np.random.standard_normal(yddot.shape)
+target = ddysm
+
+sx = np.linalg.norm(dictionary, axis=0)
+st = np.linalg.norm(target)
+
+nterms = dictionary.shape[1]
+
+prior = ARD(
+    w=np.zeros((nterms,)),  # NB does nothing in prior...
+    V=1000 * np.identity(nterms),
+    a=1e-2,
+    b=1e-4,
+    c=1e-2,
+    d=1e-3 * np.ones((nterms)),
+)
+
+# prior = NIG(
+#     mu=np.zeros((nterms,)),  # NB does nothing in prior...
+#     sig=1000 * np.identity(nterms),
+#     a=1e-2,
+#     b=1e-4,
+# )
+# posterior = blr(prior, dictionary, target)
+
+
+infer = BARD(prior, prior)
+for _ in range(20):
+    infer = infer.updateWeight(dictionary / sx, target / st)
+    infer = infer.updateNoise(dictionary / sx, target / st)
+    infer = infer.updateRelevance()
+
+for t, v, s in zip(
+    terms, infer.posterior.w * st / sx, infer.posterior.V.diagonal() * (st / sx) ** 2
+):
+    print(f"{t}: {v:.4e}, {np.sqrt(s) / v:.4e}")
+
+
+# fig = plt.figure()
+# axs = fig.subplots(5, 3)
+# for i in np.arange(15).reshape(3, 5).T.ravel():
+#     s = np.sqrt(infer.posterior.V.diagonal()[i])
+#     axs[i % 5, i // 5].plot()
+#     axs[i % 5, i // 5].set_xlabel(terms[i])
+# plt.tight_layout()
+# plt.show()
+```
+
+```{python}
+inputs = jnp.hstack((u(sol.ts)[:, None], sol.ys))
+
+plt.figure()
+plt.plot(dictionary/sx)
+plt.show()
+```
+ -->
