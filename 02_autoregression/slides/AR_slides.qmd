@@ -204,7 +204,7 @@ Taking the log and dropping constants that do not depend on $\boldsymbol{\alpha}
 
 $$\log p(\mathbf{y} \mid \boldsymbol{\alpha}) = -\frac{1}{2\sigma^2}\|\mathbf{y} - H\boldsymbol{\alpha}\|_2^2 + \text{const}$$
 
-Maximising the log-likelihood with respect to $\boldsymbol{\alpha}$ is therefore equivalent to minimising the sum of squared residuals — hence the name: **least-squares**,
+Maximising the log-likelihood with respect to $\boldsymbol{\alpha}$ is therefore equivalent to minimising the sum of squared residuals  -  hence the name: **least-squares**,
 
 $$\hat{\boldsymbol{\alpha}} = \underset{\boldsymbol{\alpha}}{\arg\min}\;\|\mathbf{y} - H\boldsymbol{\alpha}\|_2^2$$
 
@@ -716,7 +716,7 @@ Because the prediction equation is just the network forward pass, we can plug it
 ## 
 On the **linear data**, both OSA and MPO performance are excellent: a small MLP has enough capacity to learn a linear map, and because it sees all training data in one pass, errors do not accumulate badly in MPO (although the performance is still not great).
 
-On the **Duffing oscillator**, OSA performance is strong — the network has seen the full attractor during training so it can interpolate well one step at a time. MPO is the harder test: without the true history to anchor each step, small errors feed back through the lag terms.  
+On the **Duffing oscillator**, OSA performance is strong  -  the network has seen the full attractor during training so it can interpolate well one step at a time. MPO is the harder test: without the true history to anchor each step, small errors feed back through the lag terms.  
 
 
 # Tutorial 2
@@ -759,7 +759,7 @@ In this session we built up a complete picture of nonlinear autoregressive (NARX
 Conclusions
 
 - NARX reduces dynamical system ID to **static regression** via the Hankel matrix
-- OSA is optimistic — always evaluate in **free-running simulation (MPO)**
+- OSA is optimistic  -  always evaluate in **free-running simulation (MPO)**
 - Scale inputs/outputs for GP and MLP methods
 - Lag selection matters for all methods
 - GPs give calibrated uncertainty at $\mathcal{O}(N^3)$ cost
