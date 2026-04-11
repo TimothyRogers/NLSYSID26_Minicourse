@@ -78,7 +78,7 @@ Prediction step from affine transformation on a Gaussian:
 
 $$
 \begin{aligned}
-    x_{t+1} &\sim \mathcal{N}(m^+, P^+)\\
+    x_{t+1}|x_t, u_t &\sim \mathcal{N}(m^+, P^+)\\
     m^+ &= Am_t + Bu_t\\
     P^+ &= AP_tA^\text{T} + Q 
 \end{aligned}
@@ -87,17 +87,62 @@ $$
 Update step from conditioning on the joint model:
 
 $$
-
+\begin{aligned}
+x_t | y_t, u_t &\sim \mathcal{N}(m, P)\\
+m &= m^+ + Kv_t\\
+P &= \left(\mathbb{I} - KC\right)P^+\\
+K &= P^+C^\text{T}S^{-1}\\
+v_t &= y_t - (Cm^+ + Du_t)\\
+S &= CP^+C^\text{T} + R
+\end{aligned}
 $$
 
 
+![](imgs/Figure%2078.png){width=90%, fig-align="center"}
+
+![](imgs/Figure%2078_zoom.png){width=90%, fig-align="center"}
 
 
 ## Nonlinear Case
 
-EKF
-(UKF)
-PF
+In the nonlinear case we don't have a closed form to compute the filtering or smoothing distribution so need to rely on some approximations.
+
+Three of the most popular families are:
+
+1. Extended Kalman Filter
+2. [Unscented Kalman Filter]{.fragment .highlight-red}
+3. Particle Filter
+
+
+
+## Particle Filter
+
+When our systems are more nonlinear we need a different approach. 
+
+:::{.fragment .only}
+We want to approximate $p(x_t|x_{t-1}, y_t)$ as a (weighted) set of point masses by doing *sequential importance-sampling resampling*.
+
+At each step:
+
+1. Propose a set of particles from $q(x_t | x_{t-1})$ --- commonly $p(x_{t}|x_{t-1})$
+2. Calculate the weights of those particles:
+$$
+\tilde{w}_{t}^{(i)} = w_{t-1}^{(i)}\frac{p(y_t|x_t)p(x_t|x_{t-1})}{q(x_t|x_{t-1})}
+$$ 
+3. Normalise the weights 
+4. (Optional) resample according to weights
+
+:::
+
+
+:::{.fragment .only-center}
+![](imgs/propagation.png){width=80%, fig-align="center"}
+:::
+
+:::{.fragment .only-center}
+![](imgs/resampling.png){width=80%, fig-align="center"}
+:::
+
 
 ## How to Learn Parameters
 

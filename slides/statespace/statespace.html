@@ -194,16 +194,72 @@ y_{t} &amp;= Cx_t + Du_t + w_t, \quad &amp;w_t\sim\mathcal{N}(0,R)\\
 <p>Prediction step from affine transformation on a Gaussian:</p>
 <p><span class="math display">\[
 \begin{aligned}
-    x_{t+1} &amp;\sim \mathcal{N}(m^+, P^+)\\
+    x_{t+1}|x_t, u_t &amp;\sim \mathcal{N}(m^+, P^+)\\
     m^+ &amp;= Am_t + Bu_t\\
     P^+ &amp;= AP_tA^\text{T} + Q
 \end{aligned}
 \]</span></p>
-<p>Update step:</p>
+<p>Update step from conditioning on the joint model:</p>
+<p><span class="math display">\[
+\begin{aligned}
+x_t | y_t, u_t &amp;\sim \mathcal{N}(m, P)\\
+m &amp;= m^+ + Kv_t\\
+P &amp;= \left(\mathbb{I} - KC\right)P^+\\
+K &amp;= P^+C^\text{T}S^{-1}\\
+v_t &amp;= y_t - (Cm^+ + Du_t)\\
+S &amp;= CP^+C^\text{T} + R
+\end{aligned}
+\]</span></p>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="imgs/Figure%2078.png" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="imgs/Figure%2078_zoom.png" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
 </section>
-<section id="nonlinear-case" class="slide level2">
+<section id="nonlinear-case" class="slide level2 scrollable">
 <h2>Nonlinear Case</h2>
-<p>EKF (UKF) PF</p>
+<p>In the nonlinear case we don’t have a closed form to compute the filtering or smoothing distribution so need to rely on some approximations.</p>
+<p>Three of the most popular families are:</p>
+<ol type="1">
+<li>Extended Kalman Filter</li>
+<li><span class="fragment highlight-red">Unscented Kalman Filter</span></li>
+<li>Particle Filter</li>
+</ol>
+</section>
+<section id="particle-filter" class="slide level2 scrollable">
+<h2>Particle Filter</h2>
+<p>When our systems are more nonlinear we need a different approach.</p>
+<div class="fragment only">
+<p>We want to approximate <span class="math inline">\(p(x_t|x_{t-1}, y_t)\)</span> as a (weighted) set of point masses by doing <em>sequential importance-sampling resampling</em>.</p>
+<p>At each step:</p>
+<ol type="1">
+<li>Propose a set of particles from <span class="math inline">\(q(x_t | x_{t-1})\)</span> — commonly <span class="math inline">\(p(x_{t}|x_{t-1})\)</span></li>
+<li>Calculate the weights of those particles: <span class="math display">\[
+\tilde{w}_{t}^{(i)} = w_{t-1}^{(i)}\frac{p(y_t|x_t)p(x_t|x_{t-1})}{q(x_t|x_{t-1})}
+\]</span></li>
+<li>Normalise the weights</li>
+<li>(Optional) resample according to weights</li>
+</ol>
+</div>
+<div class="fragment only-center">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="imgs/propagation.png" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
+<div class="fragment only-center">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="imgs/resampling.png" class="quarto-figure quarto-figure-center"></p>
+</figure>
+</div>
+</div>
 </section>
 <section id="how-to-learn-parameters" class="slide level2">
 <h2>How to Learn Parameters</h2>
