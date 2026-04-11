@@ -1,0 +1,388 @@
+---
+title: "04 - White box Modelling"
+author: "Max Champneys, Tim Rogers"
+format:
+    revealjs:
+        theme: default
+        logo: "drg-logo.png"
+        slide-number: true
+        css: styles.css
+        smaller: true
+        scrollable: true
+        self-contained-math: true
+        html-math-method: mathjax
+        code-block-height: 800px
+        fig-align: center
+        center: true
+        include-in-header: line-highlight.html
+crossref:
+  fig-title: ""
+  fig-prefix: ""
+---
+
+
+## What we will cover
+
+- Background
+  - When can we use white-box / physical models?
+  - The learning problem
+- Optimisation approaches
+  - Iterative solvers
+  - Gradient descent
+  - Heuristic search
+- Inference approaches
+  - MCMC
+  - Variational Inference
+- Grey-box models
+  - Residual models
+
+# Background
+
+## When can we use white-box models?
+White-box (or physical) modelling is appropriate any time we know (or can make a reasonable guess at) the **governing dynamics** of a system.
+
+We might do this by appealing to:
+
+- Physical laws (Newton, Hooke, Kirchhoff, etc.)
+- Empirical engineering models (Morison's equation, drag coefficients, etc.)
+
+##
+Regardless of its origin, white-box modelling involves specifying the physics **before** we see any data.
+
+For today, we will focus on ODEs, in the general form,
+
+$$\dot{x} = f_{\text{physics}}(x, u, t;\, \theta)$$
+
+The goal is to tune any unknown parameters $\theta$ from data.
+
+## Making predictions
+In order to compare model performance with different parameters, we need a way to make predictions.
+
+For ODE systems, it is sufficient to integrate forward in time numerically with some solver.
+
+We do this by rearranging second-order (or higher) dynamics into **first-order state-space form**.
+
+##
+For the second-order linear system we saw yesterday,
+
+$$m\ddot{y} + c\dot{y} + ky = u(t)$$
+
+in state-space form $\dot{x} = Ax + Bu$, $y = x_0$, $\dot{y} = x_1$:
+
+$$A = \begin{bmatrix} 0 & 1 \\ -k/m & -c/m \end{bmatrix}, \quad B = \begin{bmatrix} 0 \\ 1/m \end{bmatrix}$$
+
+##
+For the **Duffing** equation we say yesterday,
+
+$$m\ddot{y} + c\dot{y} + ky + k_3 y^3 = u(t)$$
+
+We additionally need a term in $y^3$.
+
+Let's see how integrating these look in code.
+
+## {transition="none" .code-only}
+{{< embed ../04_whitebox.ipynb#model-linear echo=true >}}
+
+## {transition="none" .output-only}
+{{< embed ../04_whitebox.ipynb#model-linear >}}
+
+
+## {transition="none" .code-only}
+{{< embed ../04_whitebox.ipynb#model-duffing echo=true >}}
+
+## {transition="none" .output-only}
+{{< embed ../04_whitebox.ipynb#model-duffing >}}
+
+# Optimisation
+
+##
+Optimisation approaches try to find **optimal** values of the unknown parameters $\theta^*$,
+
+To achieve this, we need a measure of the quality of any given set of parameters $\theta$ — an **objective function** $J(\theta)$, such that,
+
+$$\theta_* = \arg\min_{\theta} J(\theta)$$
+
+The function $J(\theta)$ tells us *how well* a particular parameter set represents our data!
+
+However, it tells us nothing about the quality of our model!
+
+Today, we will use the RMSE metric from the previous sessions,
+
+$$\operatorname{RMSE}(\theta) = \sqrt{\frac{1}{N}\sum_{i=1}^N \bigl(y_i - \hat{y}_i(\theta)\bigr)^2}$$
+
+
+## {transition="none"}
+{{< embed ../04_whitebox.ipynb#obj echo=true >}}
+
+# Iterative solvers
+
+Iterative solvers start from an initial guess $\theta_0$ and repeatedly update it to reduce $J(\theta)$.
+
+Common choices include:
+
+- Nelder-Mead: gradient-free simplex method
+- L-BFGS-B: quasi-Newton method using gradient approximations; supports box constraints
+- Trust-region methods: constrain each step to a region where a local quadratic model is trusted
+
+Implementations of all of these and more are widely available.
+
+##
+The **Nelder-Mead** method is a gradient-free iterative optimiser.
+
+It maintains a *simplex* — a geometric shape with $d+1$ vertices in $d$-dimensional parameter space — and iteratively reflects, expands, and contracts it to descend towards the minimum.
+
+<div style="text-align: center;">
+  <img src="imgs/NM.gif" style="width: 30%;">
+</div>
+
+Let's see how this optimiser performs on our linear and Duffing equation datasets.
+
+## {transition="none" .code-only data-line-numbers="3,11"}
+{{< embed ../04_whitebox.ipynb#opt-nelder-mead-close echo=true >}}
+
+## {transition="none" .output-only}
+{{< embed ../04_whitebox.ipynb#opt-nelder-mead-close >}}
+
+## {transition="none" .code-only data-line-numbers="1,9"}
+{{< embed ../04_whitebox.ipynb#opt-nelder-mead-far echo=true >}}
+
+## {transition="none" .output-only}
+{{< embed ../04_whitebox.ipynb#opt-nelder-mead-far >}}
+
+##
+As we can see, when our initial guess is far from the true parameters the optimiser converges, but to a sub-optimal parameter set.
+
+We call this a **local minimum** of the objective function.
+
+<div style="text-align: center;">
+  <img src="imgs/locmin.png" style="width: 50%;">
+</div>
+
+Iterative solvers can easily become trapped in local minima. One solution is **multiple restarts**, re-run the optimisation many times from different initial conditions, keeping the best result.
+
+# Gradient descent
+
+##
+
+**Gradient descent** uses the gradient $\nabla_\theta J(\theta)$ to take informed steps downhill.
+
+Common approaches include:
+
+- Euler methods
+- Stochastic gradient descent
+- Many, many variants of the above
+
+Here, we will show an example of the ADAM optimiser (Kingma & Ba, 2015) that adapts parameter learning rates using estimates of first and second moments of the gradients.
+
+> Because our ODE solver is written in JAX, gradients are available for free via automatic differentiation.
+
+## {transition="none" .code-only}
+{{< embed ../04_whitebox.ipynb#opt-gradient-lin echo=true >}}
+
+## {transition="none" .output-only}
+{{< embed ../04_whitebox.ipynb#opt-gradient-lin >}}
+
+## {transition="none" .code-only}
+{{< embed ../04_whitebox.ipynb#opt-gradient-duf echo=true >}}
+
+## {transition="none" .output-only}
+{{< embed ../04_whitebox.ipynb#opt-gradient-duf >}}
+
+# Heuristic search
+
+##
+
+Gradient-free heuristic search is useful when gradients are unavailable or the objective landscape is highly multimodal.
+
+**Differential Evolution (DE)** maintains a *population* of candidate solutions and evolves them via mutation and crossover.
+
+The key advantages are:
+
+- No gradient computation required
+- Robust to local minima (population explores the space globally)
+- Easy to bound the search region
+
+A huge number of heuristic search algorithms have been proposed, often accompanied by dubious motivations from biology!
+
+
+## {transition="none" .code-only}
+{{< embed ../04_whitebox.ipynb#opt-heuristic echo=true >}}
+
+##
+<div style="text-align: center;">
+  <img src="imgs/de_particles.gif" style="width: 70%;">
+</div>
+
+## {transition="none" .output-only}
+{{< embed ../04_whitebox.ipynb#opt-heuristic >}}
+
+# Inference
+
+##
+Optimisation gives us **point estimates** $\theta^*$.
+
+Inference methods target a posterior probability distribution,
+$$p(\theta \mid y)$$
+
+This distribution contains our uncertainty about the parameters $\theta$ *given* our observed data $y$.
+
+##
+We can compute the posterior using Bayes rule:
+
+$$\overbrace{p(\theta \mid y)}^{\text{posterior}} = \frac{\overbrace{p(\theta)}^{\text{prior}}\overbrace{p(y \mid \theta)}^{\text{likelihood}}}{\underbrace{p(y )}^{\text{evidence}}} $$
+
+- The **prior** encodes our knowledge about $\theta$ *before* seeing the data.
+- The **likelihood** is our model of reality.
+- The **evidence** tells us about how well our model is supported by the data.
+
+##
+The challenge for Bayesian approaches is that we are almost never able to compute $p(\theta\mid y)$ in closed form, because the evidence term is given by the integral
+
+$$p(y) = \int p(\theta)p(y \mid \theta) d\theta$$
+
+and is intractable for all but the simplest models and priors.
+
+##
+Instead, there are a number of ways to build approximations to $p(\theta\mid y)$.
+
+- MCMC: Generate samples from $p(\theta\mid y)$ by constructing a Markov chain with the posterior as its stationary density.
+- Importance sampling: Generate samples in parameter space and weight them by $p(\theta)p(y\mid\theta)$ to form a particle approximation.
+- Variational inference: Make the approximation $q(\theta; \phi) ~ p(\theta\mid y)$ and optimise the hyperparameters $\phi$.
+- Others...
+
+# MCMC
+
+##
+
+**MCMC** constructs a Markov chain — each draw depends only on the previous one — whose stationary distribution is exactly $p(\theta \mid y)$. After a burn-in period, the iterates are (correlated) posterior samples.
+
+MCMC methods could be a whole mini-course on their own - sadly no time for detail here!
+
+However, an important variant worth knowing is Hamiltonian Monte Carlo (HMC).
+
+HMC uses $\nabla_\theta \log p(\theta \mid y)$ to propose large, informed moves accepted with high probability — far more efficient than random-walk proposals. 
+
+## {transition="none" .code-only}
+{{< embed ../04_whitebox.ipynb#inference-hmc echo=true >}}
+
+## {transition="none" .output-only}
+{{< embed ../04_whitebox.ipynb#inference-hmc >}}
+
+# Stochastic Variational Inference
+
+##
+
+Sampling can be slow for high-dimensional parameter spaces or expensive models.
+
+**Variational inference** instead *approximates* the posterior with a simple family of distributions $q(\theta ; \phi)$, optimised to minimise the KL divergence from the true posterior,
+
+$$\phi^* = \operatorname{arg\,min}_\phi\, \operatorname{KL}\!\left[q(\theta; \phi)\,\|\,p(\theta \mid y)\right]$$
+
+Where the KL divergence is given by,
+
+$$\operatorname{KL}(p \| q) = \int_{-\infty}^{\infty} q(\theta) \log \frac{q(\theta)}{p(\theta)} \, d\theta$$
+
+> Intuitively, the KL divergence penalises confidence in our approximation that is not supported by our posterior. This can lead to mode-seeking behaviour and underprediction of variance.
+
+##
+Minimising the KL divergence is (by Jensen's inequality) equivalent to maximising the **Evidence Lower Bound (ELBO)**,
+
+$$\mathcal{L}(\phi) = \mathbb{E}_{q_\phi}\!\left[\log p(y \mid \theta)\right] - \operatorname{KL}\!\left[q_\phi(\theta)\,\|\,p(\theta)\right]$$
+
+Giving us an objective function that we can optimise to fit our parameters and uncertainty in one go. 
+
+## {transition="none" .code-only}
+{{< embed ../04_whitebox.ipynb#inference-svi echo=true >}}
+
+## {transition="none" .output-only}
+{{< embed ../04_whitebox.ipynb#inference-svi >}}
+
+## {transition="none" .output-only}
+{{< embed ../04_whitebox.ipynb#param-uq >}}
+
+# Case study - Cascaded tanks system
+
+##
+The Cascaded Tanks benchmark is a real nonlinear hydraulic system that is one of the most popular benchmark systems at the workshop every year.
+
+<div style="text-align: center;">
+  <img src="imgs/CT.png" style="width: 40%;"> 
+</div>
+
+##
+The physical model is derived from Bernoulli's principle and modified to account for losses and overflow of the top tank into the lower one. 
+
+$$\dot{x}_1(t) = -k_1\sqrt{x_1(t)} + k_4 u(t)$$
+$$\dot{x}_2(t) = \begin{cases} k_1\sqrt{x_1(t)} - k_3\sqrt{x_2(t)}, & x_1(t) \leq 10 \\ k_1\sqrt{x_1(t)} - k_3\sqrt{x_2(t)} + k_5 u(t), & x_1(t) > 10 \end{cases}$$
+
+Because only the height of the bottom tank is measured, we must also learn the inital state. 
+
+Here $\theta = (k_1, k_3, k_4, k_5, k_6, x_1(0))$ are the unknown parameters we fit from data.
+
+## {transition="none" .code-only}
+{{< embed ../04_whitebox.ipynb#ct-model echo=true >}}
+
+## Fitting with Differential Evolution
+
+## {transition="none" .code-only}
+{{< embed ../04_whitebox.ipynb#ct-de echo=true >}}
+
+## {transition="none" .output-only}
+{{< embed ../04_whitebox.ipynb#ct-de >}}
+
+## Grey-box (Physics + NARX)
+
+
+Even a well-specified physical model will have residual errors due to unmodelled dynamics, parameter uncertainty, or noise.
+
+A **grey-box** approach combines the white-box model with a black-box residual corrector,
+
+$$\hat{y}(t) = \underbrace{\hat{y}_\text{WB}(t;\,\theta^*)}_{\text{white box}} + \underbrace{r(t)}_{\text{residual}}$$
+
+The residual $r(t)$ is itself a dynamical system, which we model with a polynomial NARX approach from the previous session.
+
+##
+
+The procedure is:
+
+1. Fit the white-box model $\hat{y}_\text{WB}$ to the data (e.g. by DE)
+2. Compute residuals $r_t = y_t - \hat{y}_\text{WB,t}$
+3. Fit a NARX model to the residuals $r(t)$
+4. At test time, combine both predictions
+
+This can be powerful because:
+
+- The white-box model captures the dominant physics
+- The NARX residual corrects for model mismatch
+
+
+## {transition="none" .code-only}
+{{< embed ../04_whitebox.ipynb#grey-box echo=true >}}
+
+## {transition="none" .output-only}
+{{< embed ../04_whitebox.ipynb#grey-box >}}
+
+# Summary
+
+##
+
+**White-box modelling**: Specify the ODE first, then learn the parameters $\theta$ from data.
+
+##
+
+When we only want point-estimates of parameters, **optimisation** methods:
+
+- Iterative solvers: Great in low to medium parameter regime, suffer when objective is multimodal 
+- Gradient methods: Fast when the model is differentiable - multiple restarts to avoid local minima
+- Heuristic methods: Robust for multimodal landscapes and non-smooth objectives (can be slow to converge)
+
+##
+
+If uncertainty over parameters is important:
+
+- **MCMC**: Robust family of approaches but can be very slow if the model is complex, although access to gradients can speed this up!
+- **VI**: Fast approximate approach that turns inference back into optimisation of KL divergence, but can underpredict variance. 
+
+##
+
+Any questions?

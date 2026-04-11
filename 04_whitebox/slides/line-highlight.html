@@ -1,0 +1,37 @@
+<script>
+window.addEventListener('load', function () {
+  applyLineHighlights();
+
+  function applyLineHighlights() {
+    document.querySelectorAll('.slides section[data-line-numbers]').forEach(function (section) {
+      var nums = section.getAttribute('data-line-numbers');
+      var code = section.querySelector('pre code');
+      if (!code) return;
+
+      var highlighted = parseLines(nums);
+
+      code.querySelectorAll('span[id]').forEach(function (span) {
+        var m = span.id.match(/-(\d+)$/);
+        if (m && highlighted.has(parseInt(m[1]))) {
+          span.style.backgroundColor = 'rgba(255, 220, 0, 0.25)';
+          span.style.borderLeft = '3px solid #f0a500';
+          span.style.paddingLeft = '4px';
+        }
+      });
+    });
+  }
+
+  function parseLines(str) {
+    var set = new Set();
+    str.split(',').forEach(function (part) {
+      var r = part.trim().split('-');
+      if (r.length === 2) {
+        for (var i = parseInt(r[0]); i <= parseInt(r[1]); i++) set.add(i);
+      } else {
+        set.add(parseInt(part.trim()));
+      }
+    });
+    return set;
+  }
+});
+</script>

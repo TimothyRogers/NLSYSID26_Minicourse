@@ -1,0 +1,60 @@
+/* 
+This provides "only show on this fragment so it doesn't push other content
+Fair warning Gemini created this css but it looks like it works...
+*/
+
+/* The 'only' class: hidden by default */
+.reveal .only:not(.current-fragment) {
+    display: none;
+}
+
+/* Ensure it shows up when it is the active fragment */
+.reveal .only.current-fragment {
+    display: inline-block;
+    /* or block */
+}
+
+/* 1. The 'only-center' fragment: 
+      Completely hidden from layout when not active */
+.reveal .fragment.only-center:not(.current-fragment) {
+    display: none !important;
+}
+
+/* 2. When it becomes the current fragment:
+      Switch to flexbox for perfect centering */
+.reveal .fragment.only-center.current-fragment {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+/* 3. Ensure the Quarto output container inside plays nice */
+.only-center .cell-output-display {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+/* Hide output on slides with class .code-only */
+.reveal .code-only .cell-output-display { display: none !important; }
+.reveal .code-only .cell-output { display: none !important; }
+.reveal .code-only .cell-output-stdout { display: none !important; }
+.reveal .code-only .cell-output-stderr { display: none !important; }
+.reveal .code-only .quarto-layout-panel { display: none !important; }
+
+/* Hide code on slides with class .output-only */
+.reveal .output-only .sourceCode { display: none !important; }
+.reveal .output-only details { display: none !important; }
+
+/* Fix embedded notebook code rendering as single line */
+.reveal pre code {
+    white-space: pre;
+}
+
+/* Centre embedded notebook outputs */
+.reveal .cell-output-display {
+    display: flex;
+    justify-content: center;
+}
