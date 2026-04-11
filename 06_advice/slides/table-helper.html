@@ -1,0 +1,142 @@
+<style>
+/* ── bench-table: modern minimal ───────────────────────────────────── */
+
+/* Hide the invisible fragment trigger spans */
+.reveal .bench-table .hl-trigger { display: none !important; }
+
+.reveal .bench-table table {
+  border-collapse: collapse;
+  font-size: 0.72em;
+  margin: 0 auto;
+  width: 100%;
+  border-top:    2px solid #111;
+  border-bottom: 2px solid #111;
+}
+.reveal .bench-table th,
+.reveal .bench-table td {
+  padding: 5px 13px;
+  text-align: right;
+  border: none;
+  background: none;       /* defeat RevealJS theme defaults */
+}
+.reveal .bench-table thead th {
+  font-size: 0.86em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #111;
+  border-bottom: 1.5px solid #555;
+  padding-bottom: 7px;
+}
+.reveal .bench-table thead th:first-child,
+.reveal .bench-table tbody td:first-child {
+  text-align: left;
+  font-weight: 600;
+  padding-right: 18px;
+}
+.reveal .bench-table tbody tr {
+  border-bottom: 1px solid #e5e7eb;
+}
+.reveal .bench-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+/* SOTA row: thin rule above, italic */
+.reveal .bench-table tr.sota {
+  border-top: 1.5px solid #555;
+  font-style: italic;
+}
+
+/* ── Highlights ─────────────────────────────────────────────────────── */
+/* Row: warm amber */
+.reveal .bench-table tr.hl-row > td                { background-color: #fef3c7 !important; }
+.reveal .bench-table tr.hl-row > td:first-child    { background-color: #fde68a !important; }
+/* Column: cool blue */
+.reveal .bench-table td.hl-col                     { background-color: #dbeafe !important; }
+.reveal .bench-table thead th.hl-col               { background-color: #bfdbfe !important; }
+/* Intersection: teal green */
+.reveal .bench-table tr.hl-row > td.hl-col         { background-color: #d1fae5 !important; }
+</style>
+
+<script>
+/*
+ * bench-table highlight helper
+ * ─────────────────────────────
+ * Watches for RevealJS fragment events and applies row/column highlights
+ * to any .bench-table containing .hl-trigger spans.
+ *
+ * Trigger span attributes:
+ *   data-hl-rows      comma-separated 0-based tbody row indices to turn ON   e.g. "5,6,7,8"
+ *   data-hl-cols      comma-separated 0-based column indices to turn ON      e.g. "5"
+ *   data-hl-rows-off  row indices to turn OFF (removes highlight)            e.g. "0,1,2"
+ *   data-hl-cols-off  column indices to turn OFF                             e.g. "3"
+ *   data-fragment-index  the RevealJS fragment step                          e.g. "1"
+ *
+ * Going backwards (fragmenthidden) reverses all of the above automatically.
+ * Multiple triggers per table are fine; each fires independently.
+ */
+(function () {
+  function applyHL(container, rows, cols, rowsOff, colsOff, on) {
+    var table = container.querySelector('table');
+    if (!table) return;
+    var trs = table.querySelectorAll('tbody tr');
+    if (rows) {
+      rows.split(',').forEach(function (i) {
+        var tr = trs[+i.trim()];
+        if (tr) tr.classList.toggle('hl-row', on);
+      });
+    }
+    if (rowsOff) {
+      rowsOff.split(',').forEach(function (i) {
+        var tr = trs[+i.trim()];
+        if (tr) tr.classList.toggle('hl-row', !on);  /* reverse: off when forward, on when back */
+      });
+    }
+    if (cols) {
+      cols.split(',').forEach(function (c) {
+        var nth = +c.trim() + 1;
+        table.querySelectorAll('tr > *:nth-child(' + nth + ')').forEach(function (cell) {
+          cell.classList.toggle('hl-col', on);
+        });
+      });
+    }
+    if (colsOff) {
+      colsOff.split(',').forEach(function (c) {
+        var nth = +c.trim() + 1;
+        table.querySelectorAll('tr > *:nth-child(' + nth + ')').forEach(function (cell) {
+          cell.classList.toggle('hl-col', !on);
+        });
+      });
+    }
+  }
+
+  function setup() {
+    Reveal.on('fragmentshown', function (e) {
+      var el = e.fragment;
+      if (!el.classList.contains('hl-trigger')) return;
+      var ct = el.closest('.bench-table');
+      if (ct) applyHL(ct, el.dataset.hlRows, el.dataset.hlCols,
+                          el.dataset.hlRowsOff, el.dataset.hlColsOff, true);
+    });
+    Reveal.on('fragmenthidden', function (e) {
+      var el = e.fragment;
+      if (!el.classList.contains('hl-trigger')) return;
+      var ct = el.closest('.bench-table');
+      if (ct) applyHL(ct, el.dataset.hlRows, el.dataset.hlCols,
+                          el.dataset.hlRowsOff, el.dataset.hlColsOff, false);
+    });
+  }
+
+  function trySetup() {
+    if (typeof Reveal === 'undefined') return;
+    if (Reveal.isReady && Reveal.isReady()) { setup(); }
+    else { Reveal.on('ready', setup); }
+  }
+
+  /* Reveal.initialize() is called at end of <body>, before DOMContentLoaded.
+     By the time DOMContentLoaded fires, isReady() is already true, so we
+     call setup() directly rather than waiting for the 'ready' event again. */
+  document.addEventListener('DOMContentLoaded', trySetup);
+  trySetup(); /* also try immediately in case script runs after init */
+})();
+</script>
