@@ -1,0 +1,68 @@
+\documentclass[tikz, border=10pt, convert={density=300,size=1080x800,outext=.png}]{standalone}
+\usetikzlibrary{arrows.meta}
+\usepackage{xcolor}
+
+% Define the DRG-inspired colors
+\definecolor{drgFill}{HTML}{6A5ACD}
+\definecolor{drgOutline}{HTML}{2D294A}
+
+\begin{document}
+\begin{tikzpicture}[
+    % Style for the circles
+    node_circle/.style={
+        circle,
+        draw=drgOutline,
+        fill=drgFill,
+        minimum size=1cm,
+        line width=1.5pt
+    },
+	pred_circle/.style={
+        circle,
+        draw=drgOutline,
+        fill=drgFill!20,
+        minimum size=1cm,
+        line width=1.5pt
+    },
+    % Style for the arrows
+    connect_arrow/.style={
+        -{Stealth[scale=1.2]},
+        thick,
+        drgOutline,
+        shorten >=2pt, % Prevents arrow from touching the circle outline
+        shorten <=2pt
+    }
+]
+
+    \foreach \i in {1,...,4} {
+        \node[node_circle] (n\i) at (\i*2, 0) {};
+    }
+	\node[pred_circle](n5) at (10, 0) {};
+	\node (OSA) at (0,0){Prediction};
+	
+    \foreach \i [evaluate=\i as \nexti using int(\i+1)] in {1,...,4} {
+		\draw[connect_arrow] (n\i.20) to [bend left=25] (n\nexti.160);
+		}
+		
+	\node[node_circle](m1) at (2, -3) {};
+	\foreach \i in {2,...,5} {
+		\node[pred_circle] (m\i) at (\i*2, -3) {};
+		}
+	\node (OSA) at (0,-3){Simulation};
+	
+    \foreach \i [evaluate=\i as \nexti using int(\i+1)] in {1,...,4} {
+		\draw[connect_arrow] (m\i.20) to [bend left=25] (m\nexti.160);
+		}
+		
+	\node (TT) at (0,-4.5){Time Step};
+	\foreach \i in {1,...,5} {
+		\node (t\i) at (\i*2, -4.5) {\i};
+	}
+
+	\foreach \i in {1,...,5} {
+        \draw[dashed] (m\i.north) to  (n\i.south);
+		\draw[dashed] (t\i.north) to  (m\i.south);
+
+    }
+
+\end{tikzpicture}
+\end{document}

@@ -42,8 +42,12 @@ for i, d in enumerate(data):
     img.save(f"imgs/qr_{i}.png")
 ```
 
-:::{.fragment .only-center}
-![](imgs/lvv_plane.jpg){fig-align="center"}
+:::{.fragment .only-center fragment-index=0}
+
+::: {style="width: 100%; margin: auto;"}
+![](imgs/lvv_plane.jpg){width="60%" fig-align="center"}
+:::
+
 :::
 
 
@@ -104,56 +108,86 @@ from utils import (
 - The content is inevitably biased towards our personal opinions 
 - An overview of the main methods available with one big exception!
 - To try and give an appreciation of the trade-offs involved in different methods
--  
+- Chances to see how to make some of these methods work on your data / benchmarks 
 
 ## How to follow along
-- access the notebook (collab, QR link)
-- download the resources (script in the collab) 
-- run the notebook + follow along the slides
-- opportunities to  
+
+::::{.columns}
+
+:::{.column width="70%"}
+
+- All the materials for the course are available on Github
+- The repo is organised by session / topic
+- You can inspect the slides in the .qmd files 
+- For some tutorials we provide Python notebooks
+- To run these we recommend
+    - [Python](https://python.org) (essential!)
+    - [UV](https://docs.astral.sh/uv/) --- recommended 
+- Then clone the repository and use
+
+::: {style="font-size: 1.5em; text-align: center; width: 60%; margin: auto;" }
+```
+uv init
+uv sync
+```
+:::
+
+- Check the dependencies in the `pyproject.toml` file 
+
+:::
+
+:::{.column width="30%" .center}
+![](imgs/qr_1.png)
+
+Github Link
+
+[NLSYSID26_Minicourse](https://github.com/TimothyRogers/NLSYSID26_Minicourse){style="word-break: break-word;"}
+
+:::
+
+::::
+
 
 ## Why do system ID?
-- Reality is dynamical
+
+- Most things that we are really interested in are dynamic, i.e. they change through time.
+- Not just that they change in time but that the **response** of the system is dependent on its previous state
+- One way to think of this is that it is anything governed by a *differential equation* --- involving rates of change in time
+
+. . . 
+
+- It is very hard for us to accurately write down models of these systems even if we are confident in the equations, e.g. turbulent fluid flow
+
+. . . 
+
+- However we want to be able to:
+    1. Make predictions / simulations of system response
+    2. Understand why systems behave like they do
+    3. Control the time-dependent behaviour 
 
 ## What makes dynamical systems hard?
-- Not static
-- too much / too little data
-- too much noise
-- nonlinearity 
-
-## Measuring success/failure?
-- Metrics (error / UQ / bounds)
-- MPO vs. OSA
-
-## Benchmark systems - why we are here!
-
-- Overview of some systems
-- The nonlinear benchmark data loader (thanks to Gerben!)
-
-```{python}
-# load the data
 
 
+::::{.columns}
 
-train_val, test = nlb.Silverbox()
+:::{.column width="60%"}
 
-plt.figure()
-plt.plot(train_val.y)
-```
+- We are by now pretty good at learning how to fit functions
+- For dynamic systems, however, it is hard to see these patterns
+- We also might be able to describe the differential equation
+$$
+\dot{y} = f(y)
+$$
+- ... But can often not solve it exactly
+- Finally, getting the data we want can be really difficult
 
+:::
 
-<!-- Overview of Main Techniques - Tim, (1hr) -->
+:::{.column width="40%"}
 
-# Overview of approaches to NLSID 
-
-## From Operators to Regression
-
-- We are interested in dynamic systems $$ \dot{x} = f(x, u) $$
-- ...but we observed sequences of values $\{y_t=g(x_t)\}_{t=1}^T$
-
-:::{.fragment .only-center fragment-index=0 }
 ```{python}
 # | fig-align: center
+
 # Simple linear oscillator
 wn = 30
 zeta = 0.005
@@ -176,6 +210,163 @@ y0 = jnp.array([0.0, 0.0])
 sol = diffrax.diffeqsolve(
     term, solver, dt0=0.0005, t0=0.0, t1=tend, y0=y0, saveat=saveat, max_steps=int(1e6)
 )
+
+
+fig = plt.figure(figsize=(5, 5))
+axs = fig.subplots(2, 1)
+x = np.linspace(-2, 2, 75)
+y = (3 * x - 0.2 * x**2) / (np.sin(3 * x) + 1.2)
+axs[0].plot(x, y + 0.5 * np.random.standard_normal(y.shape), ".")
+axs[0].set_xlabel("x")
+axs[0].set_ylabel("y")
+
+axs[1].plot(u(sol.ts), sol.ys[:, 0], ".")
+axs[1].set_xlabel("u")
+axs[1].set_ylabel("y")
+
+
+plt.tight_layout()
+plt.show()
+```
+:::
+
+::::
+
+## Measuring Success/Failure?
+
+- One major question is how do we know if our system ID worked?
+- There will be a number of metrics people use:
+    - Variants on absolute error
+    - Measures of uncertainty quantification
+    - Quality of controllers using the models
+- Perhaps the most popular will be something like
+$$
+NMSE = \frac{100}{N\sigma^2}\sum_{n=1}^N\left(y_n - \hat{y}_n\right)^2
+$$
+or 
+$$
+rMSE = \sqrt{\sum_{n=1}^N\left(y_n - \hat{y}_n\right)^2}
+$$
+
+## Measuring Success/Failure?
+
+- Much more difficult is assessing how well we have understood the uncertainty
+    - Many models don't give us a sense of this at all
+- One of the most rigorous tests is to look at the (auto-)correlation in the residuals of our model not just the error/residual
+
+:::{.fragment .only-center}
+```{python}
+# | fig-align: center
+X = np.hstack((sol.ys[:-2, 0][:, None], sol.ys[1:-1, 0][:, None]))
+y = sol.ys[2:, 0]
+y += 5e-3 * np.random.standard_normal(y.shape)
+
+w = np.linalg.lstsq(X, y)[0]
+
+
+plt.figure()
+plt.plot(sol.ts[300:400], y[300:400], label=r"$y$")
+plt.plot(sol.ts[300:400], X[300:400] @ w, label=r"$\hat{y}$")
+plt.show()
+
+print(f"NMSE of Truth: {100 / y.var() / y.shape[0] * ((y - sol.ys[2:, 0]) ** 2).sum()}")
+print(f"NMSE: {100 / y.var() / y.shape[0] * ((y - X @ w) ** 2).sum()}")
+print(f"rMSE: {np.sqrt(((y - X @ w) ** 2).sum())}")
+
+fig, ax = plt.subplots()
+ax.acorr((y - X @ w), maxlags=20, lw=2)
+ax.set_title("Autocorrelation", color="#2d294a", fontsize=16)
+plt.show()
+```
+:::
+
+:::{.fragment .only-center}
+```{python}
+# | fig-align: center
+
+w = np.linalg.lstsq(X, y)[0]
+w += 0.2
+
+
+plt.figure()
+plt.plot(sol.ts[300:400], y[300:400], label=r"$y$")
+plt.plot(sol.ts[300:400], X[300:400] @ w, label=r"$\hat{y}$")
+plt.show()
+
+print(f"NMSE of Truth: {100 / y.var() / y.shape[0] * ((y - sol.ys[2:, 0]) ** 2).sum()}")
+print(f"NMSE: {100 / y.var() / y.shape[0] * ((y - X @ w) ** 2).sum()}")
+print(f"rMSE: {np.sqrt(((y - X @ w) ** 2).sum())}")
+
+fig, ax = plt.subplots()
+ax.acorr((y - X @ w), maxlags=20, lw=2)
+ax.set_title("Autocorrelation", color="#2d294a", fontsize=16)
+plt.show()
+```
+:::
+
+
+
+## Prediction vs Simulation
+
+Since we are dealing with dynamic systems there also exists another decision.
+
+::: {style="width: 100%; margin: auto;"}
+![](imgs/predsim.png){width="50%" fig-align="center"}
+:::
+
+We can either think about only one step into the future or multiple.
+
+## Benchmark systems
+
+You can find out all about the benchmarks [here](https://www.nonlinearbenchmark.org/benchmarks)
+
+::::{.columns}
+
+:::{.column width="50%"}
+- Unsteady Fluid Mechanics
+- Industrial Robot
+- Frame with Hysteresis
+- Cortical Responses
+- EMPS
+- Coupled Electric Drives
+- F-16 Ground Vibration
+:::
+
+:::{.column width="50%"}
+- Cascaded Tanks
+- W-H
+- W-H Process Noise
+- Bouc-Wen
+- Parallel W-H
+- Silverbox
+:::
+
+::::
+
+There exists a python package to access the data (thanks to Gerben): [benchmarks package](https://github.com/MaartenSchoukens/nonlinear_benchmarks)
+
+<!-- ```{python}
+# load the data
+
+
+
+train_val, test = nlb.Silverbox()
+
+plt.figure()
+plt.plot(train_val.y)
+``` -->
+
+
+# Overview of Some Approaches to NLSID 
+
+## From Operators to Regression
+
+- We are interested in dynamic systems $$ \dot{x} = f(x, u) $$
+- ...but we observed sequences of values $\{y_t=g(x_t)\}_{t=1}^T$
+
+:::{.fragment .only-center fragment-index=0 }
+```{python}
+# | fig-align: center
 
 # Create the figure
 fig = plt.figure(figsize=(10, 4.5))
@@ -295,7 +486,6 @@ plt.show()
     - Transformer-type models
 - Remember all of these will reduce to approximating a function
 
-
 ## State-space 
 
 - So far we have considered the input $\{u_t\}_{t=1}^T$ to output $\{y_t=\}_{t=1}^T$ relationship more or less directly.
@@ -310,7 +500,47 @@ plt.show()
 - The most famous approach being [SINDy](https://www.sciencedirect.com/science/article/pii/S2405896316318298) from Brunton and Kutz
 - This is an example of a *dictionary learner* where we have 
 $$
-\dot{y} = \Theta(y)\mathbf{w} + e
+\dot{y} = \Xi(y)\mathbf{w} + e
 $$
 and try to elimate some $\mathbf{w}$.
+
+## White-box Models
+
+If we know the physics which governs our system and we are able to write it down
+
+$$
+\dot{y} = g(y, u; \theta)
+$$
+
+Then our problem might become a bit simpler. As we can think of the system ID problem becoming one of choosing the best $\theta$.
+
+Tools to do this:
+
+::::{.columns}
+
+:::{.column}
+- Optimisation
+    - Gradient based
+    - Genetic algorithms
+    - Trust region methods
+    - Many more...
+:::
+
+:::{.column}
+- Bayesian inference
+    - Exact (if you're lucky)
+    - MCMC / HMC
+    - Importance sampling / SMC
+    - Variational inference
+:::
+::::
+
+## Things To Think About
+
+- How much do we know about the process we are modelling?
+- How will our models get used?
+- Is it viable to build a physical model? 
+- Can we reduce our problem this way?
+- How do we know if we did a good job?
+
 
