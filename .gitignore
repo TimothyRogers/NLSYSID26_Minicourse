@@ -207,8 +207,7 @@ marimo/_lsp/
 __marimo__/
 
 # Project Specifics
-slides/pres_files/*
-slides/statespace/statespace_files/*
+
 uv.lock
 .DS_Store
 /.quarto/
@@ -216,9 +215,4 @@ uv.lock
 scratch.py
 scratch/
 .claude
-02_autoregression/slides/AR_slides_files
-04_whitebox/slides/whitebox_slides_files
 nlb_env
-06_advice/slides/advice_files
-03_equation_discovery/equation_discovery_files
-01_introduction/introduction_files
