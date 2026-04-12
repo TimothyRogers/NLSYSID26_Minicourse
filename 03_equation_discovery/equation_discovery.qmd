@@ -11,8 +11,7 @@ format:
         scrollable: true
         self-contained-math: true
         html-math-method: mathjax
-    ipynb: 
-        wrap: none
+    ipynb: default
         
 ---
 
@@ -382,6 +381,7 @@ print(f"STLS = {terms[w_stls[0]]}: {w_stls[1]}")
 ```
 
 ::: {.content-visible when-format="ipynb"}
+
 ## Tutorial Task 3
 
 Again you can check that if you change the function STLS still finds the right terms.

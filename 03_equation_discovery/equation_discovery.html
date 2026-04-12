@@ -264,7 +264,7 @@ y = \Xi(x)\mathbf{w} + e
 <p>This is a super common problem (we have already seen it in ARX and P-NARX!) with a known solution <span class="math display">\[
 \hat{\mathbf{w}} = (\Xi^\text{T}\Xi)^{-1}(\Xi y)
 \]</span></p>
-<div id="9a704a18" class="cell" data-execution_count="2">
+<div id="1c7275ec" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href=""></a><span class="kw">def</span> ols(X, y):</span>
 <span id="cb1-2"><a href=""></a>    <span class="co"># np.linalg.solve(X.T@X, X.T@y)</span></span>
 <span id="cb1-3"><a href=""></a>    <span class="cf">return</span> np.linalg.lstsq(X, y)[<span class="dv">0</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -274,7 +274,7 @@ y = \Xi(x)\mathbf{w} + e
 <h2>Building the Dictionary</h2>
 <p>We can make our dictionary <span class="math inline">\(\Xi(x)\)</span> out of any function of <span class="math inline">\(x\)</span>.</p>
 <p>E.g. <span class="math inline">\(\sin(x)\)</span>, <span class="math inline">\(\exp(x)\)</span>, <span class="math inline">\(x^3\)</span>, <span class="math inline">\(J_\alpha(x)\)</span>.</p>
-<div id="e57e43b8" class="cell" data-execution_count="3">
+<div id="172a64c2" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href=""></a><span class="kw">def</span> multinomial(X, n):</span>
@@ -303,7 +303,7 @@ y = \Xi(x)\mathbf{w} + e
 <span id="cb2-24"><a href=""></a>    <span class="cf">return</span> np.array(labels)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="cc932a19" class="cell" data-execution_count="4">
+<div id="d299a3e1" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -315,7 +315,7 @@ y = \Xi(x)\mathbf{w} + e
 </section>
 <section id="ols-on-a-simple-function" class="slide level2">
 <h2>OLS On A Simple Function</h2>
-<div id="670fc739" class="cell" data-execution_count="5">
+<div id="4681835f" class="cell" data-execution_count="5">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href=""></a><span class="co"># An example on a static function</span></span>
@@ -329,7 +329,7 @@ y = \Xi(x)\mathbf{w} + e
 <span id="cb3-9"><a href=""></a>w_ols <span class="op">=</span> ols(X, yn)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="ab676463" class="cell" data-execution_count="6">
+<div id="ea8f175a" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href=""></a>plt.figure()</span>
@@ -353,7 +353,7 @@ y = \Xi(x)\mathbf{w} + e
 <section id="ridge-regression" class="slide level2">
 <h2>Ridge Regression</h2>
 <p>We can extend the OLS solution to also include some form of <em>regularisation</em>, i.e.&nbsp;to try promote weights closer to zero.</p>
-<div id="4e541a9a" class="cell" data-execution_count="8">
+<div id="29db333d" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href=""></a>plt.figure()</span>
@@ -399,7 +399,7 @@ y = \Xi\mathbf{w} + n
 <section id="stls" class="slide level2">
 <h2>STLS</h2>
 <p>Here is one implementation of the STLS approach</p>
-<div id="b61983be" class="cell" data-execution_count="9">
+<div id="c6532fd6" class="cell" data-execution_count="9">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href=""></a><span class="kw">def</span> stls(X, y, thresh, max_iters<span class="op">=</span><span class="dv">50</span>, alpha<span class="op">=</span><span class="fl">0.0</span>):</span>
@@ -426,7 +426,7 @@ y = \Xi\mathbf{w} + n
 <span id="cb6-22"><a href=""></a>    <span class="cf">return</span> active, w <span class="op">*</span> sy <span class="op">/</span> sx[active]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="b7a90e84" class="cell" data-execution_count="10">
+<div id="753e9316" class="cell" data-execution_count="10">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href=""></a><span class="co"># Compare OLS, Ridge and STLS</span></span>
@@ -443,11 +443,11 @@ y = \Xi\mathbf{w} + n
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>w_true=array([ 5. ,  2. , -6.1])
-w_ols=array([ 5.00446814,  1.99167277, -0.02815268, -5.9965074 ,  0.15986394,
-       -0.12955473, -0.1573013 ])
-w_ridge=array([ 5.00251266e+00,  1.93066961e+00, -2.47074180e-03, -5.74235834e+00,
-        9.32624398e-02, -3.42966231e-01, -1.12138750e-01])
-STLS = ['1' 'x' 'x^3']: [ 5.004458   2.023144  -6.1419005]</code></pre>
+w_ols=array([ 5.00439079,  2.00698778, -0.05498495, -6.10173627,  0.13285836,
+       -0.01684741, -0.05879158])
+w_ridge=array([ 5.0026695 ,  1.944129  , -0.03440656, -5.83942378,  0.0816809 ,
+       -0.23733486, -0.02492675])
+STLS = ['1' 'x' 'x^3']: [ 5.0043364  2.0110862 -6.120652 ]</code></pre>
 </div>
 </div>
 </section></section>
@@ -488,7 +488,7 @@ y_{t+1} = g(y_t, u_t)
 <h2>Linear System</h2>
 <p>Let’s test this on a linear system <span class="math display">\[ \ddot{y} + 20\dot{y} + 10^4 y = u\]</span></p>
 <div class="fragment only-center">
-<div id="862f3113" class="cell" data-execution_count="11">
+<div id="525e1945" class="cell" data-execution_count="11">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -499,7 +499,7 @@ y_{t+1} = g(y_t, u_t)
 </div>
 </div>
 <div class="fragment">
-<div id="a94a4624" class="cell" data-execution_count="12">
+<div id="d591fe2a" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href=""></a>inputs <span class="op">=</span> jnp.hstack((u(sol.ts)[:, <span class="va">None</span>], sol.ys))</span>
 <span id="cb9-2"><a href=""></a>dictionary <span class="op">=</span> monomials(inputs, <span class="dv">5</span>)</span>
 <span id="cb9-3"><a href=""></a>terms <span class="op">=</span> dict_labels((<span class="st">"u"</span>, <span class="st">"y"</span>, <span class="st">"ydot"</span>), <span class="dv">5</span>)</span>
@@ -519,7 +519,7 @@ Learnt: ['u' 'y' 'ydot'], [ 1.0000001e+00 -9.9999883e+03 -2.0000010e+01]</code><
 <h2>Duffing System</h2>
 <p>Now we can also see the nonlinear case. <span class="math display">\[ \ddot{y} + 20\dot{y} + 10^4 y + 10^9y^3 = u\]</span></p>
 <div class="fragment only-center">
-<div id="dbfcdf29" class="cell" data-execution_count="13">
+<div id="3809ba4e" class="cell" data-execution_count="13">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -530,7 +530,7 @@ Learnt: ['u' 'y' 'ydot'], [ 1.0000001e+00 -9.9999883e+03 -2.0000010e+01]</code><
 </div>
 </div>
 <div class="fragment">
-<div id="7cb29e86" class="cell" data-execution_count="14">
+<div id="eeb62661" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href=""></a>inputs <span class="op">=</span> jnp.hstack((u(sol.ts)[:, <span class="va">None</span>], sol.ys))</span>
 <span id="cb11-2"><a href=""></a>dictionary <span class="op">=</span> monomials(inputs, <span class="dv">5</span>)</span>
 <span id="cb11-3"><a href=""></a>terms <span class="op">=</span> dict_labels((<span class="st">"u"</span>, <span class="st">"y"</span>, <span class="st">"ydot"</span>), <span class="dv">5</span>)</span>
@@ -547,7 +547,7 @@ Learnt: ['u' 'y' 'y^3' 'ydot'], [ 1.00000107e+00 -1.00000000e+04 -1.00000576e+09
 </div>
 </div>
 <div class="fragment">
-<div id="e8fc16a6" class="cell" data-execution_count="15">
+<div id="cd460850" class="cell" data-execution_count="15">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -591,7 +591,7 @@ Learnt: ['u' 'y' 'y^3' 'ydot'], [ 1.00000107e+00 -1.00000000e+04 -1.00000576e+09
 \]</span></p>
 </div>
 <div class="fragment">
-<div id="dced0141" class="cell" data-execution_count="18">
+<div id="3d6674e2" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href=""></a><span class="kw">def</span> finite_difference_first_and_second(x: jnp.ndarray, dt: <span class="bu">float</span>):</span>
 <span id="cb13-2"><a href=""></a>    dx <span class="op">=</span> (x[<span class="dv">2</span>:] <span class="op">-</span> x[:<span class="op">-</span><span class="dv">2</span>]) <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> dt)</span>
 <span id="cb13-3"><a href=""></a>    ddx <span class="op">=</span> (x[<span class="dv">2</span>:] <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> x[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> x[:<span class="op">-</span><span class="dv">2</span>]) <span class="op">/</span> dt<span class="op">**</span><span class="dv">2</span></span>
@@ -599,7 +599,7 @@ Learnt: ['u' 'y' 'y^3' 'ydot'], [ 1.00000107e+00 -1.00000000e+04 -1.00000576e+09
 </div>
 </div>
 <div class="fragment only-center">
-<div id="8a37796c" class="cell" data-execution_count="19">
+<div id="bb17811b" class="cell" data-execution_count="19">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -610,7 +610,7 @@ Learnt: ['u' 'y' 'y^3' 'ydot'], [ 1.00000107e+00 -1.00000000e+04 -1.00000576e+09
 </div>
 </div>
 <div class="fragment">
-<div id="263f98db" class="cell" data-execution_count="20">
+<div id="e76a5ca4" class="cell" data-execution_count="20">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href=""></a><span class="co"># Check SINDy works</span></span>
 <span id="cb14-2"><a href=""></a>inputs <span class="op">=</span> jnp.hstack((u(sol.ts)[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>, <span class="va">None</span>], sol.ys[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>][:, <span class="va">None</span>], dy[:, <span class="va">None</span>]))</span>
 <span id="cb14-3"><a href=""></a>dictionary <span class="op">=</span> monomials(inputs, <span class="dv">5</span>)</span>
@@ -629,7 +629,7 @@ Numerical: ['u' 'y' 'y^3' 'ydot'], [ 9.9908209e-01 -1.0005642e+04 -9.9810067e+08
 <h2>Numerical Differentiation problems</h2>
 <p>However, if we have a little bit of noise (3% RMS)</p>
 <div class="fragment only-center">
-<div id="4354c20f" class="cell" data-execution_count="22">
+<div id="e0c730b9" class="cell" data-execution_count="22">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -640,7 +640,7 @@ Numerical: ['u' 'y' 'y^3' 'ydot'], [ 9.9908209e-01 -1.0005642e+04 -9.9810067e+08
 </div>
 </div>
 <div class="fragment">
-<div id="2cbd6ad5" class="cell" data-execution_count="23">
+<div id="cf178d90" class="cell" data-execution_count="23">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href=""></a><span class="co"># Check SINDy works</span></span>
 <span id="cb16-2"><a href=""></a>inputs <span class="op">=</span> jnp.hstack((u(sol.ts)[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>, <span class="va">None</span>], yobs[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>, <span class="va">None</span>], dy[:, <span class="va">None</span>]))</span>
 <span id="cb16-3"><a href=""></a>dictionary <span class="op">=</span> monomials(inputs, <span class="dv">5</span>)</span>
@@ -650,7 +650,7 @@ Numerical: ['u' 'y' 'y^3' 'ydot'], [ 9.9908209e-01 -1.0005642e+04 -9.9810067e+08
 <span id="cb16-7"><a href=""></a><span class="bu">print</span>(terms[ac_nd], w_nd)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>['u' 'y' 'y^3' 'ydot'] [ 1.00000107e+00 -1.00000000e+04 -1.00000576e+09 -2.00000401e+01]
-['u' 'y' 'y^3' 'y^5'] [ 9.3388343e-01 -1.0649806e+04 -2.6221568e+09  6.0778506e+13]</code></pre>
+['u' 'y' 'y^3' 'y^5'] [ 9.3988967e-01 -1.1648447e+04 -2.3605816e+09  5.0525412e+13]</code></pre>
 </div>
 </div>
 </div>
@@ -659,7 +659,7 @@ Numerical: ['u' 'y' 'y^3' 'ydot'], [ 9.9908209e-01 -1.0005642e+04 -9.9810067e+08
 <h2>Better Numerical Differentiation?</h2>
 <div style="height: 100%; overflow-y: hidden;">
 <p>The trick is to integrate a certain amount of smoothing into the process. Here we fix the differentiation and smoothing in one go by fitting a model<sup>1</sup> to the data which has exact derivatives.</p>
-<div id="726a2f65" class="cell" data-execution_count="24">
+<div id="58ab37e0" class="cell" data-execution_count="24">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -668,10 +668,10 @@ Numerical: ['u' 'y' 'y^3' 'ydot'], [ 9.9908209e-01 -1.0005642e+04 -9.9810067e+08
 </div>
 </div>
 </div>
-<div id="f8cf8d33" class="cell" data-execution_count="25">
+<div id="fb4df70c" class="cell" data-execution_count="25">
 <div class="cell-output cell-output-stdout">
 <pre><code>['u' 'y' 'y^3' 'ydot'] [ 1.00000107e+00 -1.00000000e+04 -1.00000576e+09 -2.00000401e+01]
-['u' 'y' 'y^3' 'ydot'] [ 1.00086534e+00 -1.00266309e+04 -1.00222566e+09 -1.98865738e+01]</code></pre>
+['u' 'y' 'y^3' 'ydot'] [ 9.9677014e-01 -1.0064806e+04 -9.9578054e+08 -1.9764072e+01]</code></pre>
 </div>
 </div>
 </div>
@@ -703,7 +703,7 @@ Numerical: ['u' 'y' 'y^3' 'ydot'], [ 9.9908209e-01 -1.0005642e+04 -9.9810067e+08
 <section id="bagging-ols" class="slide level2">
 <h2>Bagging OLS</h2>
 <p>We will adapt our OLS code to do some data bagging</p>
-<div id="c1d54c4c" class="cell" data-execution_count="26">
+<div id="ad1eaed2" class="cell" data-execution_count="26">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href=""></a><span class="co"># An example on a static function</span></span>
@@ -729,11 +729,11 @@ Numerical: ['u' 'y' 'y^3' 'ydot'], [ 9.9908209e-01 -1.0005642e+04 -9.9810067e+08
 <span id="cb19-21"><a href=""></a>collect_w <span class="op">=</span> np.array(collect_w)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="cbdcd512" class="cell" data-execution_count="27">
+<div id="f3c71dfd" class="cell" data-execution_count="27">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
-<p><img data-src="equation_discovery_files/figure-revealjs/cell-28-output-1.png" width="951" height="470"></p>
+<p><img data-src="equation_discovery_files/figure-revealjs/cell-28-output-1.png" width="950" height="470"></p>
 </figure>
 </div>
 </div>
@@ -741,11 +741,11 @@ Numerical: ['u' 'y' 'y^3' 'ydot'], [ 9.9908209e-01 -1.0005642e+04 -9.9810067e+08
 </section>
 <section id="predictive-distribution" class="slide level2">
 <h2>Predictive Distribution</h2>
-<div id="d87e5dd2" class="cell" data-execution_count="28">
+<div id="e0e70536" class="cell" data-execution_count="28">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="equation_discovery_files/figure-revealjs/cell-29-output-1.png" class="quarto-figure quarto-figure-center" width="810" height="429"></p>
+<p><img data-src="equation_discovery_files/figure-revealjs/cell-29-output-1.png" class="quarto-figure quarto-figure-center" width="808" height="429"></p>
 </figure>
 </div>
 </div>
@@ -754,7 +754,7 @@ Numerical: ['u' 'y' 'y^3' 'ydot'], [ 9.9908209e-01 -1.0005642e+04 -9.9810067e+08
 <section id="application-in-sindy" class="slide level2">
 <h2>Application in SINDy</h2>
 <p>We won’t do library bagging here but it is basically the same idea.</p>
-<div id="7cc118fe" class="cell" data-execution_count="29">
+<div id="95f06f6d" class="cell" data-execution_count="29">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href=""></a><span class="kw">def</span> eSINDy(X, y, threshold<span class="op">=</span><span class="fl">0.01</span>, nboot<span class="op">=</span><span class="dv">500</span>, bootsize<span class="op">=</span><span class="dv">500</span>):</span>
@@ -773,7 +773,7 @@ Numerical: ['u' 'y' 'y^3' 'ydot'], [ 9.9908209e-01 -1.0005642e+04 -9.9810067e+08
 </details>
 </div>
 <div class="fragment">
-<div id="ee876291" class="cell" data-execution_count="31">
+<div id="adb1bca3" class="cell" data-execution_count="31">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -842,7 +842,7 @@ b_n &amp;= b_0 + \frac{1}{2}\left(y^\text{T}y + \mu_0\Sigma_0^{-1}\mu_0 - \mu_n\
 </section>
 <section id="coding-bayesian-linear-regression" class="slide level2">
 <h2>Coding Bayesian Linear Regression</h2>
-<div id="155aafec" class="cell" data-execution_count="33">
+<div id="fed6639d" class="cell" data-execution_count="33">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href=""></a><span class="kw">def</span> blr(prior: NIG, X: np.ndarray, y: np.ndarray):</span>
@@ -857,7 +857,7 @@ b_n &amp;= b_0 + \frac{1}{2}\left(y^\text{T}y + \mu_0\Sigma_0^{-1}\mu_0 - \mu_n\
 <span id="cb21-10"><a href=""></a>    <span class="cf">return</span> NIG(mu, sig, a, b)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="cfc232ad" class="cell" data-execution_count="34">
+<div id="50f5c94f" class="cell" data-execution_count="34">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href=""></a>prior <span class="op">=</span> NIG(</span>
@@ -884,10 +884,10 @@ b_n &amp;= b_0 + \frac{1}{2}\left(y^\text{T}y + \mu_0\Sigma_0^{-1}\mu_0 - \mu_n\
 <span id="cb22-22"><a href=""></a><span class="bu">print</span>(<span class="ss">f"Posterior Expected sn2: </span><span class="sc">{</span>(posterior.b <span class="op">*</span> st<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> (posterior.a <span class="op">-</span> <span class="dv">1</span>))<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>OLS Solution: [ 1.0015451e+00 -1.0008851e+04 -2.0026085e+01 -9.9888749e+08]
-Posterior Mean on w: [ 1.0000007e+00 -1.0000321e+04 -1.9974997e+01 -9.9857370e+08]
+<pre><code>OLS Solution: [ 9.9910110e-01 -1.0001171e+04 -2.0005297e+01 -1.0015825e+09]
+Posterior Mean on w: [ 9.97558296e-01 -9.99267383e+03 -1.99542580e+01 -1.00126195e+09]
 True Noise Variance: 1.9697171449661255
-Posterior Expected sn2: 2.7129690647125244</code></pre>
+Posterior Expected sn2: 2.6578636169433594</code></pre>
 </div>
 </div>
 </section>
@@ -968,7 +968,7 @@ q_\phi(\mathbf{w}, \sigma_n^2, \alpha) =  \mathcal{N}(\bar{\mu}, \sigma_n^{-2}\b
 </section>
 <section id="implementation" class="slide level2">
 <h2>Implementation</h2>
-<div id="a7db72c3" class="cell" data-execution_count="35">
+<div id="b3ea56c0" class="cell" data-execution_count="35">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href=""></a><span class="kw">class</span> ARD(NamedTuple):</span>
@@ -980,7 +980,7 @@ q_\phi(\mathbf{w}, \sigma_n^2, \alpha) =  \mathcal{N}(\bar{\mu}, \sigma_n^{-2}\b
 <span id="cb24-7"><a href=""></a>    d: np.ndarray  <span class="co"># Relevance d (per column)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="cb140f57" class="cell" data-execution_count="36">
+<div id="c13170d0" class="cell" data-execution_count="36">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href=""></a><span class="kw">class</span> BARD(NamedTuple):</span>
@@ -1024,7 +1024,7 @@ q_\phi(\mathbf{w}, \sigma_n^2, \alpha) =  \mathcal{N}(\bar{\mu}, \sigma_n^{-2}\b
 <section id="does-it-work" class="slide level2">
 <h2>Does it work?</h2>
 <p>Here we have the correct terms only in our dictionary — none should be removed.</p>
-<div id="ad876b82" class="cell" data-execution_count="37">
+<div id="d71b5df6" class="cell" data-execution_count="37">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href=""></a>prior <span class="op">=</span> ARD(</span>
 <span id="cb26-2"><a href=""></a>    np.zeros((<span class="dv">4</span>,)),</span>
 <span id="cb26-3"><a href=""></a>    <span class="dv">1000</span> <span class="op">*</span> np.identity(<span class="dv">4</span>),</span>
@@ -1044,13 +1044,13 @@ q_\phi(\mathbf{w}, \sigma_n^2, \alpha) =  \mathcal{N}(\bar{\mu}, \sigma_n^{-2}\b
 <span id="cb26-17"><a href=""></a><span class="bu">print</span>(<span class="ss">f"Posterior Weight Mean: </span><span class="sc">{</span>infer<span class="sc">.</span>posterior<span class="sc">.</span>w <span class="op">*</span> st <span class="op">/</span> sx<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>True weights: [ 1.e+00  1.e+04 -2.e+01  1.e+09]
-Posterior Weight Mean: [ 1.0015386e+00 -1.0008761e+04 -2.0025637e+01 -9.9889978e+08]</code></pre>
+Posterior Weight Mean: [ 9.9909735e-01 -1.0001190e+04 -2.0004910e+01 -1.0015848e+09]</code></pre>
 </div>
 </div>
 </section>
 <section id="does-it-work-1" class="slide level2">
 <h2>Does it work?</h2>
-<div id="12a4ff78" class="cell" data-execution_count="38">
+<div id="fcf89895" class="cell" data-execution_count="38">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href=""></a>inputs <span class="op">=</span> jnp.hstack((u(sol.ts)[:, <span class="va">None</span>], ysm[:, <span class="va">None</span>], dysm[:, <span class="va">None</span>]))</span>
@@ -1079,27 +1079,27 @@ Posterior Weight Mean: [ 1.0015386e+00 -1.0008761e+04 -2.0025637e+01 -9.9889978e
 <span id="cb28-24"><a href=""></a>    infer <span class="op">=</span> infer.updateRelevance()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="fa5a943f" class="cell" data-execution_count="39">
+<div id="b42ae956" class="cell" data-execution_count="39">
 <div class="cell-output cell-output-stdout">
 <pre><code>Term    :  Post Mean :  Relative Variance
-u       :  1.0005e+00,  1.4777e-02
-u^2     :  2.1756e-07,  1.4482e+02
-u^3     : -3.1213e-09,  3.9756e+02
-u^4     :  5.0623e-10,  8.2371e+01
-u^5     : -2.3526e-12,  5.5401e+02
-y       : -1.0051e+04,  2.0624e-02
-y^2     : -1.2723e+01,  1.1590e+02
-y^3     : -9.9478e+08,  4.9713e-02
-y^4     :  4.7218e+05,  2.6441e+02
-y^5     : -3.5817e+11,  6.3604e+00
-ydot    : -1.9856e+01,  3.6805e-02
-ydot^2  : -6.9213e-04,  1.2449e+02
-ydot^3  :  4.2213e-04,  4.5709e+02
-ydot^4  : -6.8569e-04,  5.3985e+02
-ydot^5  :  4.2809e-03,  1.5280e+02</code></pre>
+u       :  9.9592e-01,  1.4816e-02
+u^2     :  1.9701e-07,  1.5970e+02
+u^3     :  1.0691e-08,  1.1591e+02
+u^4     :  2.6166e-10,  1.5913e+02
+u^5     :  2.2948e-11,  5.6726e+01
+y       : -9.9759e+03,  2.0764e-02
+y^2     : -1.0600e+01,  1.3900e+02
+y^3     : -1.0230e+09,  4.8380e-02
+y^4     : -2.0001e+06,  6.2480e+01
+y^5     :  1.3526e+12,  1.6891e+00
+ydot    : -1.9725e+01,  3.6993e-02
+ydot^2  :  1.1007e-03,  7.8054e+01
+ydot^3  : -3.5203e-04,  5.4522e+02
+ydot^4  :  5.1385e-03,  7.1502e+01
+ydot^5  :  2.6556e-04,  2.4379e+03</code></pre>
 </div>
 </div>
-<div id="48ea9621" class="cell" data-execution_count="40">
+<div id="04b5c472" class="cell" data-execution_count="40">
 <div class="cell-output cell-output-display">
 <div>
 <figure>

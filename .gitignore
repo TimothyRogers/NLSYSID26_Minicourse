@@ -216,3 +216,6 @@ scratch.py
 scratch/
 .claude
 nlb_env
+ipynb_safety_goggles.py
+03_equation_discovery/equation_discovery_cleaner.qmd
+03_equation_discovery/equation_discovery_cleaner.ipynb
