@@ -280,8 +280,7 @@ Tim Rogers, Max Champneys
 <li>Then clone the repository and use</li>
 </ul>
 <div style="font-size: 1.5em; text-align: center; width: 60%; margin: auto;">
-<pre><code>uv init
-uv sync</code></pre>
+<pre><code>uv sync</code></pre>
 </div>
 <ul>
 <li>Check the dependencies in the <code>pyproject.toml</code> file</li>
@@ -289,7 +288,9 @@ uv sync</code></pre>
 </div><div class="column center" style="width:30%;">
 <p><img data-src="imgs/qr_1.png"></p>
 <p>Github Link</p>
-<p><a href="https://github.com/TimothyRogers/NLSYSID26_Minicourse" style="word-break: break-word;">NLSYSID26_Minicourse</a></p>
+<div style="font-size: 0.6em !important;">
+<p><a href="https://github.com/TimothyRogers/NLSYSID26_Minicourse" style="word-break: break-word;">TimothyRogers/NLSYSID26_Minicourse</a></p>
+</div>
 </div></div>
 </section>
 <section id="why-do-system-id" class="slide level2 scrollable">
@@ -329,7 +330,7 @@ uv sync</code></pre>
 <li>Finally, getting the data we want can be really difficult</li>
 </ul>
 </div><div class="column" style="width:40%;">
-<div id="4df6f8b9" class="cell" data-execution_count="3">
+<div id="7a386586" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -367,7 +368,7 @@ rMSE = \sqrt{\sum_{n=1}^N\left(y_n - \hat{y}_n\right)^2}
 <li>One of the most rigorous tests is to look at the (auto-)correlation in the residuals of our model not just the error/residual</li>
 </ul>
 <div class="fragment only-center">
-<div id="6c197ec9" class="cell" data-execution_count="4">
+<div id="82a95fb1" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -376,9 +377,9 @@ rMSE = \sqrt{\sum_{n=1}^N\left(y_n - \hat{y}_n\right)^2}
 </div>
 </div>
 <div class="cell-output cell-output-stdout">
-<pre><code>NMSE of Truth: 10.069705963134766
-NMSE: 10.14938735961914
-rMSE: 0.11180470883846283</code></pre>
+<pre><code>NMSE of Truth: 9.182777404785156
+NMSE: 9.246599197387695
+rMSE: 0.10806355625391006</code></pre>
 </div>
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -390,7 +391,7 @@ rMSE: 0.11180470883846283</code></pre>
 </div>
 </div>
 <div class="fragment only-center">
-<div id="9c1f3012" class="cell" data-execution_count="5">
+<div id="9b371294" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -399,9 +400,9 @@ rMSE: 0.11180470883846283</code></pre>
 </div>
 </div>
 <div class="cell-output cell-output-stdout">
-<pre><code>NMSE of Truth: 10.069705963134766
-NMSE: 24.27766990661621
-rMSE: 0.1729193925857544</code></pre>
+<pre><code>NMSE of Truth: 9.182777404785156
+NMSE: 23.024810791015625
+rMSE: 0.17052429914474487</code></pre>
 </div>
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
@@ -473,7 +474,7 @@ plt.plot(train_val.y)
 <li>…but we observed sequences of values <span class="math inline">\(\{y_t=g(x_t)\}_{t=1}^T\)</span></li>
 </ul>
 <div class="fragment only-center" data-fragment-index="0">
-<div id="15675bd4" class="cell" data-execution_count="6">
+<div id="3b49a96b" class="cell" data-execution_count="6">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -489,7 +490,7 @@ plt.plot(train_val.y)
 </ul>
 </div>
 <div class="fragment only-center" data-fragment-index="2">
-<div id="0520aec9" class="cell" data-execution_count="7">
+<div id="c9652d51" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -539,14 +540,14 @@ m\left(\frac{x_{t+1} - 2x_t + x_{t-1}}{\Delta_t^2}\right) + c\left(\frac{x_{t+1}
 </div>
 <div class="fragment only-center" data-fragment-index="3">
 <p><span class="math display">\[
-x_{t+1} = \frac{2\Delta_t^2 F_t - (2k\Delta_t^2 - 4m)x_t - (2m - c\Delta_t)x_{t-1}}{2m + c\Delta_t}
+x_{t+1} \approx \frac{2\Delta_t^2 F_t - (2k\Delta_t^2 - 4m)x_t - (2m - c\Delta_t)x_{t-1}}{2m + c\Delta_t}
 \]</span></p>
 </div>
 <div class="fragment">
 <ul>
 <li>FIR takes a different approach where we try to learn the impulse response</li>
 </ul>
-<div id="ee5ec678" class="cell" data-execution_count="8">
+<div id="9050d62e" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -587,7 +588,7 @@ x_{t+1} = \frac{2\Delta_t^2 F_t - (2k\Delta_t^2 - 4m)x_t - (2m - c\Delta_t)x_{t-
 <li>The most famous approach being <a href="https://www.sciencedirect.com/science/article/pii/S2405896316318298">SINDy</a> from Brunton and Kutz</li>
 <li>This is an example of a <em>dictionary learner</em> where we have <span class="math display">\[
 \dot{y} = \Xi(y)\mathbf{w} + e
-\]</span> and try to elimate some <span class="math inline">\(\mathbf{w}\)</span>.</li>
+\]</span> and try to elimate some of <span class="math inline">\(\mathbf{w}\)</span>.</li>
 </ul>
 </section>
 <section id="white-box-models" class="slide level2">
@@ -630,6 +631,85 @@ x_{t+1} = \frac{2\Delta_t^2 F_t - (2k\Delta_t^2 - 4m)x_t - (2m - c\Delta_t)x_{t-
 <li>Can we reduce our problem this way?</li>
 <li>How do we know if we did a good job?</li>
 </ul>
+</section>
+<section id="structure-1" class="slide level2">
+<h2>Structure</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Time</th>
+<th style="text-align: left;">Monday</th>
+<th style="text-align: left;">Tuesday</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>09:00 – 09:30</strong></td>
+<td style="text-align: left;">Registration &amp; Introduction</td>
+<td style="text-align: left;">Equation Discovery 2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>09:30 – 10:30</strong></td>
+<td style="text-align: left;">Overview</td>
+<td style="text-align: left;">Equation Discovery 2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>10:30 – 11:00</strong></td>
+<td style="text-align: left;"><span style="background-color: #00d1b2; display: block; border-radius: 3px;"><strong>Coffee</strong></span></td>
+<td style="text-align: left;">Tutorial 2B</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>11:00 – 11:30</strong></td>
+<td style="text-align: left;">Time Delay Embeddings 1</td>
+<td style="text-align: left;"><span style="background-color: #00d1b2; display: block; border-radius: 3px;"><strong>Coffee</strong></span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>11:30 – 12:00</strong></td>
+<td style="text-align: left;">Time Delay Embeddings 1</td>
+<td style="text-align: left;">White-box modelling</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>12:00 – 12:30</strong></td>
+<td style="text-align: left;">Tutorial 1A</td>
+<td style="text-align: left;">White-box modelling</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>12:30 – 13:30</strong></td>
+<td style="text-align: left;"><span style="background-color: #00d1b2; display: block; border-radius: 3px;"><strong>Lunch</strong></span></td>
+<td style="text-align: left;"><span style="background-color: #00d1b2; display: block; border-radius: 3px;"><strong>Lunch</strong></span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>13:30 – 14:30</strong></td>
+<td style="text-align: left;">Time Delay Embeddings 2</td>
+<td style="text-align: left;">State space</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>14:30 – 15:00</strong></td>
+<td style="text-align: left;">Tutorial 1B</td>
+<td style="text-align: left;">State space</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>15:00 – 15:30</strong></td>
+<td style="text-align: left;"><span style="background-color: #00d1b2; display: block; border-radius: 3px;"><strong>Coffee</strong></span></td>
+<td style="text-align: left;"><span style="background-color: #00d1b2; display: block; border-radius: 3px;"><strong>Coffee</strong></span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>15:30 – 16:30</strong></td>
+<td style="text-align: left;">Equation Discovery 1</td>
+<td style="text-align: left;">Latent force approaches</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>16:30 – 17:00</strong></td>
+<td style="text-align: left;">Tutorial 2A</td>
+<td style="text-align: left;">Model choice &amp; decision</td>
+</tr>
+</tbody>
+</table>
 
 </section></section>
     </div>

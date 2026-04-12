@@ -1288,6 +1288,7 @@ plt.show()
 
 # Conclusion
 
+## Parting Words
 - We have looked at a range of "dictionary learners" 
 - All of these have effectively ended at sparse regression of the equation
 $$

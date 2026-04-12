@@ -127,7 +127,6 @@ from utils import (
 
 ::: {style="font-size: 1.5em; text-align: center; width: 60%; margin: auto;" }
 ```
-uv init
 uv sync
 ```
 :::
@@ -141,7 +140,9 @@ uv sync
 
 Github Link
 
-[NLSYSID26_Minicourse](https://github.com/TimothyRogers/NLSYSID26_Minicourse){style="word-break: break-word;"}
+:::{style="font-size: 0.6em !important;"}
+[TimothyRogers/NLSYSID26_Minicourse](https://github.com/TimothyRogers/NLSYSID26_Minicourse){style="word-break: break-word;"}
+:::
 
 :::
 
@@ -454,7 +455,7 @@ $$
 
 :::{.fragment .only-center fragment-index=3}
 $$
-x_{t+1} = \frac{2\Delta_t^2 F_t - (2k\Delta_t^2 - 4m)x_t - (2m - c\Delta_t)x_{t-1}}{2m + c\Delta_t}
+x_{t+1} \approx \frac{2\Delta_t^2 F_t - (2k\Delta_t^2 - 4m)x_t - (2m - c\Delta_t)x_{t-1}}{2m + c\Delta_t}
 $$
 :::
 
@@ -502,7 +503,7 @@ plt.show()
 $$
 \dot{y} = \Xi(y)\mathbf{w} + e
 $$
-and try to elimate some $\mathbf{w}$.
+and try to elimate some of $\mathbf{w}$.
 
 ## White-box Models
 
@@ -544,3 +545,20 @@ Tools to do this:
 - How do we know if we did a good job?
 
 
+
+## Structure
+
+| Time | Monday | Tuesday |
+| :--- | :--- | :--- |
+| **09:00 – 09:30** | Registration & Introduction | Equation Discovery 2 |
+| **09:30 – 10:30** | Overview | Equation Discovery 2 |
+| **10:30 – 11:00** | [**Coffee**]{style="background-color: #00d1b2; display: block; border-radius: 3px;"} | Tutorial 2B |
+| **11:00 – 11:30** | Time Delay Embeddings 1 | [**Coffee**]{style="background-color: #00d1b2; display: block; border-radius: 3px;"} |
+| **11:30 – 12:00** | Time Delay Embeddings 1 | White-box modelling |
+| **12:00 – 12:30** | Tutorial 1A | White-box modelling |
+| **12:30 – 13:30** | [**Lunch**]{style="background-color: #00d1b2; display: block; border-radius: 3px;"} | [**Lunch**]{style="background-color: #00d1b2; display: block; border-radius: 3px;"} |
+| **13:30 – 14:30** | Time Delay Embeddings 2 | State space |
+| **14:30 – 15:00** | Tutorial 1B | State space |
+| **15:00 – 15:30** | [**Coffee**]{style="background-color: #00d1b2; display: block; border-radius: 3px;"} | [**Coffee**]{style="background-color: #00d1b2; display: block; border-radius: 3px;"} |
+| **15:30 – 16:30** | Equation Discovery 1 | Latent force approaches |
+| **16:30 – 17:00** | Tutorial 2A | Model choice & decision |
