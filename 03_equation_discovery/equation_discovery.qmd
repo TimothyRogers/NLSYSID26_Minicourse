@@ -20,6 +20,8 @@ format:
 
 ```{python}
 
+# Imports and some useful functions
+
 import numpy as np
 from jax import numpy as jnp
 from jax.random import key, split, PRNGKey, uniform
@@ -106,9 +108,6 @@ def sim_duffing(
     )
 
     return sol
-
-
-
 ```
 
 ## What is "Equation Discovery"?
@@ -220,6 +219,8 @@ for i in range(5):
 fig.tight_layout()
 ```
 
+
+
 ## OLS On A Simple Function
 
 ```{python}
@@ -252,6 +253,20 @@ plt.legend()
 plt.show()
 ```
 
+::: {.content-visible when-format="ipynb"}
+## Tutorial Task 1
+
+If you're not so familiar with these type of ordinary least squares problems, it might be worth trying to build a couple more examples and check things work out ok. 
+
+For example, maybe try 
+$$
+y = 10 * \sin(x) + 0.01*x^4 + n,\; n\sim\mathcal{N}(0, 1e-2\mathbb{I})
+$$
+
+Or you could see what happens as the noise / number of datapoints increases or decreases.
+
+:::
+
 ## Ridge Regression
 
 We can extend the OLS solution to also include some form of *regularisation*, i.e. to try promote weights closer to zero.
@@ -277,6 +292,17 @@ plt.ylabel("y")
 plt.legend()
 plt.show()
 ```
+
+::: {.content-visible when-format="ipynb"}
+## Tutorial Task 2
+
+We have seen that OLS and ridge regression are both working pretty well.
+
+Try changing both the noise on the data and the level of the regularisation $\alpha$ in the ridge regression.
+
+What happens to our results?
+
+:::
 
 ## Sparse Regression
 
@@ -354,6 +380,18 @@ print(f"{w_ridge=}")
 w_stls = stls(X, yn, thresh=0.02)
 print(f"STLS = {terms[w_stls[0]]}: {w_stls[1]}")
 ```
+
+::: {.content-visible when-format="ipynb"}
+## Tutorial Task 3
+
+Again you can check that if you change the function STLS still finds the right terms.
+
+You might also want to explore the effects of changing $\alpha$ (currently 0) and the threshold value. 
+
+The quality of the result change might be dramatic. 
+
+:::
+
 
 # SINDy
 
@@ -770,6 +808,25 @@ print(terms[ac_nd], w_nd)
 
 </div>
 
+::: {.content-visible when-format="ipynb"}
+## Tutorial Task 4
+
+We have seen what a problem this numerical differentiation can cause.
+
+Here are a few things you could think about:
+- What happens if we tweak some of those B-Spline parameters?
+- How might you set these in practice?
+- Perhaps call in one of the benchmarks and try to apply a similar technique? 
+    - Silverbox is basically the Duffing system we have here
+    - EMPS should also have some second order dynamics
+    - Why might it be hard for something like coupled electric drives?
+    - Then F-16 or Cortical Response are v. hard.
+
+:::
+
+
+
+
 # Uncertainty Quantification
 
 ## Why?
@@ -834,6 +891,8 @@ fig.tight_layout()
 plt.show()
 ```
 
+
+
 ## Predictive Distribution
 ```{python}
 # |echo: false
@@ -852,6 +911,25 @@ plt.ylabel("y")
 plt.legend()
 plt.show()
 ```
+
+::: {.content-visible when-format="ipynb"}
+## Tutorial Task 5
+
+You will find that like many of the approaches in this workbook, the bagging is quite sensitive to *hyperparameters*
+
+Again you could vary the function we are learning or change:
+- Number of bootstraps
+- Size of bootstraps
+- Ridge regression vs OLS
+- The size of the dictionary
+
+Another thing to try is to include some **Library Bagging** where we also randomly subsample the columns in each bootstrap.
+
+What effect might this have?
+
+
+:::
+
 
 ## Application in SINDy
 
@@ -898,6 +976,24 @@ plt.tight_layout()
 plt.show()
 ```
 :::
+
+::: {.content-visible when-format="ipynb"}
+## Tutorial Task 6
+
+All the same questions apply when bagging in SINDy. 
+
+The most important question though will be:
+
+- Does bagging help with the numerical differentiation problem?
+
+Then we can ask
+
+- Does it let us use much bigger dictionarys if library bagging?
+- Do we think the unceratinty is "well calibrated"?
+
+
+:::
+
 
 # Bayesian Viewpoint
 
@@ -1017,6 +1113,24 @@ print(f"Posterior Mean on w: {posterior.mu * st / sx}")
 print(f"True Noise Variance: {(0.05 * rms(yddot)) ** 2}")
 print(f"Posterior Expected sn2: {(posterior.b * st**2 / (posterior.a - 1))}")
 ```
+
+
+::: {.content-visible when-format="ipynb"}
+## Tutorial Task 6
+
+Why not try some of the things you had from previously on the OLS/ridge section but in a Bayesian way?
+
+You might also investigate how changing the various priors can affect the results.
+
+Then, I didn't make a very nice way to plot out these results... maybe this could be added. Sorry!
+
+Finally, we have not actually looked at the predicitve distribution over $y$. Try to look up or figure out what this might be. *Hint: It will be in the Student-T family as we need to compute the following integral.*
+
+$$
+p(y^\star|X^\star, \mathcal{D}) =\int  p(y^\star|X^\star, \mathbf{w}, \sigma_n^2)  p(\mathbf{w}, \sigma_n^2 | \mathcal{D}) \text{d}\mathbf{w}\text{d}\sigma_n^2
+$$
+
+:::
 
 ## ARD Priors
 
@@ -1206,6 +1320,8 @@ print(f"Posterior Weight Mean: {infer.posterior.w * st / sx}")
 ```
 
 
+
+
 ## Does it work?
 
 ```{python}
@@ -1277,6 +1393,17 @@ plt.tight_layout()
 plt.show()
 ```
 
+::: {.content-visible when-format="ipynb"}
+## Tutorial Task 7
+
+You can attempt the same things as before, changing the function, changing the prior, changing the number of datapoints. All these will give a feel for how this type of model behaves.
+
+Then again, the tricky challenge is to:
+1. Work out the posterior predictive under $q_\phi(\cdot)$
+2. Try to put all this together on a benchmark example and do the Bayesian ARD equivalent to SINDy
+
+
+:::
 
 ## BINDy...
 
