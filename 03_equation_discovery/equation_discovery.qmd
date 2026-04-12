@@ -11,6 +11,9 @@ format:
         scrollable: true
         self-contained-math: true
         html-math-method: mathjax
+    ipynb: 
+        wrap: none
+        
 ---
 
 # Overview
