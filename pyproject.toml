@@ -20,4 +20,5 @@ dependencies = [
     "optax",
     "numpyro",
     "freelunch @ git+https://github.com/MDCHAMP/FreeLunch.git@1x_theBuffet",
+    "qrcode>=8.2",
 ]
