@@ -264,7 +264,7 @@ y = \Xi(x)\mathbf{w} + e
 <p>This is a super common problem (we have already seen it in ARX and P-NARX!) with a known solution <span class="math display">\[
 \hat{\mathbf{w}} = (\Xi^\text{T}\Xi)^{-1}(\Xi y)
 \]</span></p>
-<div id="829ee0ab" class="cell" data-execution_count="2">
+<div id="84481fcb" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href=""></a><span class="kw">def</span> ols(X, y):</span>
 <span id="cb1-2"><a href=""></a>    <span class="co"># np.linalg.solve(X.T@X, X.T@y)</span></span>
 <span id="cb1-3"><a href=""></a>    <span class="cf">return</span> np.linalg.lstsq(X, y)[<span class="dv">0</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -274,7 +274,7 @@ y = \Xi(x)\mathbf{w} + e
 <h2>Building the Dictionary</h2>
 <p>We can make our dictionary <span class="math inline">\(\Xi(x)\)</span> out of any function of <span class="math inline">\(x\)</span>.</p>
 <p>E.g. <span class="math inline">\(\sin(x)\)</span>, <span class="math inline">\(\exp(x)\)</span>, <span class="math inline">\(x^3\)</span>, <span class="math inline">\(J_\alpha(x)\)</span>.</p>
-<div id="8291ffdf" class="cell" data-execution_count="3">
+<div id="3f0bd351" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href=""></a><span class="kw">def</span> multinomial(X, n):</span>
@@ -303,7 +303,7 @@ y = \Xi(x)\mathbf{w} + e
 <span id="cb2-24"><a href=""></a>    <span class="cf">return</span> np.array(labels)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="587eb3ff" class="cell" data-execution_count="4">
+<div id="06c7b30f" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -315,7 +315,7 @@ y = \Xi(x)\mathbf{w} + e
 </section>
 <section id="ols-on-a-simple-function" class="slide level2">
 <h2>OLS On A Simple Function</h2>
-<div id="2eb9b869" class="cell" data-execution_count="5">
+<div id="a1b85d07" class="cell" data-execution_count="5">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href=""></a><span class="co"># An example on a static function</span></span>
@@ -329,7 +329,7 @@ y = \Xi(x)\mathbf{w} + e
 <span id="cb3-9"><a href=""></a>w_ols <span class="op">=</span> ols(X, yn)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="e315b930" class="cell" data-execution_count="6">
+<div id="8b92a273" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href=""></a>plt.figure()</span>
@@ -353,7 +353,7 @@ y = \Xi(x)\mathbf{w} + e
 <section id="ridge-regression" class="slide level2">
 <h2>Ridge Regression</h2>
 <p>We can extend the OLS solution to also include some form of <em>regularisation</em>, i.e.&nbsp;to try promote weights closer to zero.</p>
-<div id="c902883c" class="cell" data-execution_count="8">
+<div id="25cbb50e" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href=""></a>plt.figure()</span>
@@ -399,7 +399,7 @@ y = \Xi\mathbf{w} + n
 <section id="stls" class="slide level2">
 <h2>STLS</h2>
 <p>Here is one implementation of the STLS approach</p>
-<div id="ca357aaa" class="cell" data-execution_count="9">
+<div id="b11bfbe5" class="cell" data-execution_count="9">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href=""></a><span class="kw">def</span> stls(X, y, thresh, max_iters<span class="op">=</span><span class="dv">50</span>, alpha<span class="op">=</span><span class="fl">0.0</span>):</span>
@@ -426,7 +426,7 @@ y = \Xi\mathbf{w} + n
 <span id="cb6-22"><a href=""></a>    <span class="cf">return</span> active, w <span class="op">*</span> sy <span class="op">/</span> sx[active]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="25f8bdd4" class="cell" data-execution_count="10">
+<div id="6676d8b1" class="cell" data-execution_count="10">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href=""></a><span class="co"># Compare OLS, Ridge and STLS</span></span>
@@ -443,11 +443,11 @@ y = \Xi\mathbf{w} + n
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>w_true=array([ 5. ,  2. , -6.1])
-w_ols=array([ 5.0070141 ,  2.02325436, -0.10231938, -6.20952772,  0.26715814,
-        0.0912054 , -0.16704584])
-w_ridge=array([ 5.00455878,  1.95854714, -0.0675568 , -5.9390978 ,  0.17549245,
-       -0.13631098, -0.10451593])
-STLS = ['1' 'x' 'x^3']: [ 5.0024896  2.0011153 -6.1071978]</code></pre>
+w_ols=array([ 5.00298407,  2.00988554, -0.13090594, -6.18208631,  0.42315831,
+        0.08198904, -0.30990744])
+w_ridge=array([ 4.99968879,  1.94554038, -0.07963919, -5.91319136,  0.28402011,
+       -0.14422335, -0.21361571])
+STLS = ['1' 'x' 'x^3']: [ 4.999636   1.9899845 -6.090098 ]</code></pre>
 </div>
 </div>
 </section></section>
@@ -488,7 +488,7 @@ y_{t+1} = g(y_t, u_t)
 <h2>Linear System</h2>
 <p>Let’s test this on a linear system <span class="math display">\[ \ddot{y} + 20\dot{y} + 10^4 y = u\]</span></p>
 <div class="fragment only-center">
-<div id="b7d55e08" class="cell" data-execution_count="11">
+<div id="2d147c8b" class="cell" data-execution_count="11">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -499,7 +499,7 @@ y_{t+1} = g(y_t, u_t)
 </div>
 </div>
 <div class="fragment">
-<div id="7111009c" class="cell" data-execution_count="12">
+<div id="73156d86" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href=""></a>inputs <span class="op">=</span> jnp.hstack((u(sol.ts)[:, <span class="va">None</span>], sol.ys))</span>
 <span id="cb9-2"><a href=""></a>dictionary <span class="op">=</span> monomials(inputs, <span class="dv">5</span>)</span>
 <span id="cb9-3"><a href=""></a>terms <span class="op">=</span> dict_labels((<span class="st">"u"</span>, <span class="st">"y"</span>, <span class="st">"ydot"</span>), <span class="dv">5</span>)</span>
@@ -519,7 +519,7 @@ Learnt: ['u' 'y' 'ydot'], [ 1.0000001e+00 -9.9999883e+03 -2.0000010e+01]</code><
 <h2>Duffing System</h2>
 <p>Now we can also see the nonlinear case. <span class="math display">\[ \ddot{y} + 20\dot{y} + 10^4 y + 10^9y^3 = u\]</span></p>
 <div class="fragment only-center">
-<div id="801028cc" class="cell" data-execution_count="13">
+<div id="ad44f24a" class="cell" data-execution_count="13">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -530,7 +530,7 @@ Learnt: ['u' 'y' 'ydot'], [ 1.0000001e+00 -9.9999883e+03 -2.0000010e+01]</code><
 </div>
 </div>
 <div class="fragment">
-<div id="6dd90790" class="cell" data-execution_count="14">
+<div id="7bd911fe" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href=""></a>inputs <span class="op">=</span> jnp.hstack((u(sol.ts)[:, <span class="va">None</span>], sol.ys))</span>
 <span id="cb11-2"><a href=""></a>dictionary <span class="op">=</span> monomials(inputs, <span class="dv">5</span>)</span>
 <span id="cb11-3"><a href=""></a>terms <span class="op">=</span> dict_labels((<span class="st">"u"</span>, <span class="st">"y"</span>, <span class="st">"ydot"</span>), <span class="dv">5</span>)</span>
@@ -547,7 +547,7 @@ Learnt: ['u' 'y' 'y^3' 'ydot'], [ 1.00000107e+00 -1.00000000e+04 -1.00000576e+09
 </div>
 </div>
 <div class="fragment">
-<div id="eb617234" class="cell" data-execution_count="15">
+<div id="5bc39a19" class="cell" data-execution_count="15">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -591,7 +591,7 @@ Learnt: ['u' 'y' 'y^3' 'ydot'], [ 1.00000107e+00 -1.00000000e+04 -1.00000576e+09
 \]</span></p>
 </div>
 <div class="fragment">
-<div id="f281d983" class="cell" data-execution_count="18">
+<div id="41f0ccc9" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href=""></a><span class="kw">def</span> finite_difference_first_and_second(x: jnp.ndarray, dt: <span class="bu">float</span>):</span>
 <span id="cb13-2"><a href=""></a>    dx <span class="op">=</span> (x[<span class="dv">2</span>:] <span class="op">-</span> x[:<span class="op">-</span><span class="dv">2</span>]) <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> dt)</span>
 <span id="cb13-3"><a href=""></a>    ddx <span class="op">=</span> (x[<span class="dv">2</span>:] <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> x[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> x[:<span class="op">-</span><span class="dv">2</span>]) <span class="op">/</span> dt<span class="op">**</span><span class="dv">2</span></span>
@@ -599,7 +599,7 @@ Learnt: ['u' 'y' 'y^3' 'ydot'], [ 1.00000107e+00 -1.00000000e+04 -1.00000576e+09
 </div>
 </div>
 <div class="fragment only-center">
-<div id="25940441" class="cell" data-execution_count="19">
+<div id="1e843e65" class="cell" data-execution_count="19">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -610,7 +610,7 @@ Learnt: ['u' 'y' 'y^3' 'ydot'], [ 1.00000107e+00 -1.00000000e+04 -1.00000576e+09
 </div>
 </div>
 <div class="fragment">
-<div id="97391506" class="cell" data-execution_count="20">
+<div id="63e0c38a" class="cell" data-execution_count="20">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href=""></a><span class="co"># Check SINDy works</span></span>
 <span id="cb14-2"><a href=""></a>inputs <span class="op">=</span> jnp.hstack((u(sol.ts)[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>, <span class="va">None</span>], sol.ys[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>][:, <span class="va">None</span>], dy[:, <span class="va">None</span>]))</span>
 <span id="cb14-3"><a href=""></a>dictionary <span class="op">=</span> monomials(inputs, <span class="dv">5</span>)</span>
@@ -629,7 +629,7 @@ Numerical: ['u' 'y' 'y^3' 'ydot'], [ 9.9908209e-01 -1.0005642e+04 -9.9810067e+08
 <h2>Numerical Differentiation problems</h2>
 <p>However, if we have a little bit of noise (3% RMS)</p>
 <div class="fragment only-center">
-<div id="ea76ee81" class="cell" data-execution_count="22">
+<div id="5005d921" class="cell" data-execution_count="22">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -640,7 +640,7 @@ Numerical: ['u' 'y' 'y^3' 'ydot'], [ 9.9908209e-01 -1.0005642e+04 -9.9810067e+08
 </div>
 </div>
 <div class="fragment">
-<div id="6fd9b6b9" class="cell" data-execution_count="23">
+<div id="628120b7" class="cell" data-execution_count="23">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href=""></a><span class="co"># Check SINDy works</span></span>
 <span id="cb16-2"><a href=""></a>inputs <span class="op">=</span> jnp.hstack((u(sol.ts)[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>, <span class="va">None</span>], yobs[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>, <span class="va">None</span>], dy[:, <span class="va">None</span>]))</span>
 <span id="cb16-3"><a href=""></a>dictionary <span class="op">=</span> monomials(inputs, <span class="dv">5</span>)</span>
@@ -650,7 +650,7 @@ Numerical: ['u' 'y' 'y^3' 'ydot'], [ 9.9908209e-01 -1.0005642e+04 -9.9810067e+08
 <span id="cb16-7"><a href=""></a><span class="bu">print</span>(terms[ac_nd], w_nd)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>['u' 'y' 'y^3' 'ydot'] [ 1.00000107e+00 -1.00000000e+04 -1.00000576e+09 -2.00000401e+01]
-['u' 'y' 'y^3'] [ 9.4733429e-01 -1.5211577e+04 -1.3231034e+09]</code></pre>
+['u' 'y' 'y^3'] [ 9.3602234e-01 -1.5152322e+04 -1.2951791e+09]</code></pre>
 </div>
 </div>
 </div>
@@ -659,7 +659,7 @@ Numerical: ['u' 'y' 'y^3' 'ydot'], [ 9.9908209e-01 -1.0005642e+04 -9.9810067e+08
 <h2>Better Numerical Differentiation?</h2>
 <div style="height: 100%; overflow-y: hidden;">
 <p>The trick is to integrate a certain amount of smoothing into the process. Here we fix the differentiation and smoothing in one go by fitting a model<sup>1</sup> to the data which has exact derivatives.</p>
-<div id="6841c0ea" class="cell" data-execution_count="24">
+<div id="4b6d4dd7" class="cell" data-execution_count="24">
 <div class="cell-output cell-output-display">
 <div>
 <figure>
@@ -668,14 +668,27 @@ Numerical: ['u' 'y' 'y^3' 'ydot'], [ 9.9908209e-01 -1.0005642e+04 -9.9810067e+08
 </div>
 </div>
 </div>
-<div id="bdc8d013" class="cell" data-execution_count="25">
+<div id="0c499e4f" class="cell" data-execution_count="25">
 <div class="cell-output cell-output-stdout">
 <pre><code>['u' 'y' 'y^3' 'ydot'] [ 1.00000107e+00 -1.00000000e+04 -1.00000576e+09 -2.00000401e+01]
-['u' 'y' 'y^3' 'ydot'] [ 1.0004486e+00 -1.0031022e+04 -1.0008349e+09 -1.9859030e+01]</code></pre>
+['u' 'y' 'y^3' 'ydot'] [ 9.9605352e-01 -1.0064629e+04 -9.9639885e+08 -1.9818035e+01]</code></pre>
 </div>
 </div>
 </div>
 <aside><ol class="aside-footnotes"><li id="fn2"><p>We are using a cubic b-spline here, see notebook, but many models are possible.</p></li></ol></aside></section></section>
+<section>
+<section id="uncertainty-quantification" class="title-slide slide level1 center">
+<h1>Uncertainty Quantification</h1>
+
+</section>
+<section id="why" class="slide level2">
+<h2>Why?</h2>
+<ul>
+<li>We have already seen a good bit of variability in our results.</li>
+<li>If our use cases are safety critical knowing the scope of possible outputs rather than just a best guess</li>
+<li>Knowing our uncertainty also might tell us something about how much to trust our model (we also saw this in GP-NARX)</li>
+</ul>
+</section></section>
 <section>
 <section id="ensemble-sindy" class="title-slide slide level1 center">
 <h1>Ensemble SINDy</h1>
@@ -683,6 +696,100 @@ Numerical: ['u' 'y' 'y^3' 'ydot'], [ 9.9908209e-01 -1.0005642e+04 -9.9810067e+08
 </section>
 <section id="esindy" class="slide level2">
 <h2>eSINDy</h2>
+<p><a href="https://royalsocietypublishing.org/rspa/article/478/2260/20210904/56618/Ensemble-SINDy-Robust-sparse-model-discovery-in">Ensemble SINDy</a> takes a fairly classical approach to attempt to quantify the uncertainty — bootstrapping.</p>
+<p>When we are bootstrapping, we will look at the variability in the variables of interest if we use only a subset of the data/features. This is the <strong>bagging</strong> (bootstrapping and aggregating) approach.</p>
+<p>Good news is that this is actually pretty simple to do.</p>
+</section>
+<section id="bagging-ols" class="slide level2">
+<h2>Bagging OLS</h2>
+<p>We will adapt our OLS code to do some data bagging</p>
+<div id="36bf9535" class="cell" data-execution_count="26">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href=""></a><span class="co"># An example on a static function</span></span>
+<span id="cb19-2"><a href=""></a>N <span class="op">=</span> <span class="dv">200</span></span>
+<span id="cb19-3"><a href=""></a>x <span class="op">=</span> np.linspace(<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>, N)</span>
+<span id="cb19-4"><a href=""></a>y <span class="op">=</span> <span class="fl">5.0</span> <span class="op">+</span> <span class="fl">2.0</span> <span class="op">*</span> x <span class="op">-</span> <span class="fl">6.1</span> <span class="op">*</span> x<span class="op">**</span><span class="dv">3</span></span>
+<span id="cb19-5"><a href=""></a>w_true <span class="op">=</span> np.array([<span class="fl">5.0</span>, <span class="fl">2.0</span>, <span class="op">-</span><span class="fl">6.1</span>])</span>
+<span id="cb19-6"><a href=""></a>yn <span class="op">=</span> y <span class="op">+</span> <span class="fl">0.05</span> <span class="op">*</span> np.random.standard_normal(y.shape)</span>
+<span id="cb19-7"><a href=""></a></span>
+<span id="cb19-8"><a href=""></a></span>
+<span id="cb19-9"><a href=""></a>X <span class="op">=</span> np.hstack((np.ones_like(x[:, <span class="va">None</span>]), monomials(x[:, <span class="va">None</span>], <span class="dv">6</span>)))</span>
+<span id="cb19-10"><a href=""></a>terms <span class="op">=</span> np.concatenate((np.array([<span class="st">"1"</span>]), dict_labels(<span class="st">"x"</span>,<span class="dv">6</span>)))</span>
+<span id="cb19-11"><a href=""></a></span>
+<span id="cb19-12"><a href=""></a>bootstraps <span class="op">=</span> <span class="dv">1000</span></span>
+<span id="cb19-13"><a href=""></a>bootstrap_size <span class="op">=</span> <span class="dv">30</span></span>
+<span id="cb19-14"><a href=""></a>collect_w <span class="op">=</span> []</span>
+<span id="cb19-15"><a href=""></a></span>
+<span id="cb19-16"><a href=""></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(bootstraps):</span>
+<span id="cb19-17"><a href=""></a>    idx <span class="op">=</span> np.random.choice(N, (bootstrap_size,), replace<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb19-18"><a href=""></a>    wb <span class="op">=</span> ols(X[idx], yn[idx])</span>
+<span id="cb19-19"><a href=""></a>    collect_w.append(wb)</span>
+<span id="cb19-20"><a href=""></a></span>
+<span id="cb19-21"><a href=""></a>collect_w <span class="op">=</span> np.array(collect_w)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div id="6836b639" class="cell" data-execution_count="27">
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="equation_discovery_files/figure-revealjs/cell-28-output-1.png" width="950" height="470"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="predictive-distribution" class="slide level2">
+<h2>Predictive Distribution</h2>
+<div id="331ab8b3" class="cell" data-execution_count="28">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="equation_discovery_files/figure-revealjs/cell-29-output-1.png" class="quarto-figure quarto-figure-center" width="810" height="429"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="application-in-sindy" class="slide level2">
+<h2>Application in SINDy</h2>
+<p>We won’t do library bagging here but it is basically the same idea.</p>
+<div id="209db185" class="cell" data-execution_count="29">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href=""></a><span class="kw">def</span> eSINDy(X, y, threshold<span class="op">=</span><span class="fl">0.01</span>, nboot<span class="op">=</span><span class="dv">500</span>, bootsize<span class="op">=</span><span class="dv">500</span>):</span>
+<span id="cb20-2"><a href=""></a>    nterms <span class="op">=</span> X.shape[<span class="dv">1</span>]</span>
+<span id="cb20-3"><a href=""></a>    rng <span class="op">=</span> np.random.default_rng()</span>
+<span id="cb20-4"><a href=""></a>    inc <span class="op">=</span> np.zeros((<span class="dv">1</span>, nterms))</span>
+<span id="cb20-5"><a href=""></a>    ws <span class="op">=</span> np.zeros((nboot, nterms))</span>
+<span id="cb20-6"><a href=""></a>    <span class="cf">for</span> b <span class="kw">in</span> <span class="bu">range</span>(nboot):</span>
+<span id="cb20-7"><a href=""></a>        idx <span class="op">=</span> rng.choice(X.shape[<span class="dv">0</span>], (bootsize), replace<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb20-8"><a href=""></a>        ac, w <span class="op">=</span> stls(X[idx], y[idx], thresh<span class="op">=</span>threshold)</span>
+<span id="cb20-9"><a href=""></a>        inc <span class="op">+=</span> ac</span>
+<span id="cb20-10"><a href=""></a>        ws[b, ac] <span class="op">=</span> w</span>
+<span id="cb20-11"><a href=""></a>    <span class="co"># N.B. there are other more memory efficient ways to do this, e.g. inc is implicit in ws here.</span></span>
+<span id="cb20-12"><a href=""></a>    <span class="co"># Also ws is sparse (hopefully...)</span></span>
+<span id="cb20-13"><a href=""></a>    <span class="cf">return</span> inc <span class="op">/</span> nboot, ws</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="fragment">
+<div id="a0ee34a2" class="cell" data-execution_count="31">
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="equation_discovery_files/figure-revealjs/cell-32-output-1.png" width="794" height="442"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="equation_discovery_files/figure-revealjs/cell-32-output-2.png" width="949" height="472"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
 </section></section>
 <section>
 <section id="bayesian-viewpoint" class="title-slide slide level1 center">
@@ -691,101 +798,341 @@ Numerical: ['u' 'y' 'y^3' 'ydot'], [ 9.9908209e-01 -1.0005642e+04 -9.9810067e+08
 </section>
 <section id="some-more-background" class="slide level2">
 <h2>Some More Background</h2>
+<p>There is an alternative viewpoint on uncertainty which is described by Bayes <span class="math display">\[
+p(\theta|\mathcal{D}) = \frac{p(\mathcal{D}|\theta)p(\theta)}{p(\mathcal{D})}
+\]</span></p>
+<p>There are many, many different Bayesian models but we will look at a couple for solving “SINDy-type” problems.</p>
+<p>Today we will think only about making the sparse regression <em>more Bayesian</em>.</p>
+</section>
+<section id="bayesian-linear-regression" class="slide level2">
+<h2>Bayesian Linear Regression</h2>
+<p>Consider again our problem <span class="math display">\[
+y = \Xi \mathbf{w} + n
+\]</span></p>
+<p>Let’s express this in terms of distributions, the model gives us the likelihood <span class="math display">\[
+p(y|\mathbf{w}, \Xi) = \mathcal{N}(y | \Xi\mathbf{w}, \sigma_n^2\mathbb{I})
+\]</span></p>
+<div class="fragment">
+<p>We can then choose a <em>prior</em> on <span class="math inline">\(\mathbf{w}\)</span> <span class="math display">\[
+p(\mathbf{w}) = \mathcal{N}(\mu_w, \Sigma_w)
+\]</span></p>
+</div>
+<div class="fragment">
+<p>And maybe also on <span class="math inline">\(\sigma_n^2\)</span>.</p>
+<p><span class="math display">\[
+p(\sigma_n^2) = \mathcal{Ga}^{-1}(a_0, b_0)
+\]</span></p>
+<p>We also say <span class="math inline">\(\Sigma_w = \sigma_n^{-2}\Sigma_0\)</span></p>
+</div>
+</section>
+<section id="bayes-linear-regression-solution" class="slide level2">
+<h2>Bayes Linear Regression Solution</h2>
+<p>With the previous priors and likelihood we can write down the solution of <span class="math display">\[
+p(\mathbf{w}, \sigma_n^2 | \Xi, y) = \mathcal{N}(\mu_n, \frac{b_n}{a_n}\Sigma_n)\mathcal{IG}(a_n, b_n)
+\]</span></p>
+<p>with</p>
+<p><span class="math display">\[
+\begin{aligned}
+\Sigma_n &amp;= (\Xi^\text{T}\Xi + \Sigma_0)^{-1}\\
+\mu_n &amp;= \Sigma_n\left(\Xi y + \Sigma_0\mu_0\right)\\
+a_n &amp;= a_0 + \frac{N}{2}\\
+b_n &amp;= b_0 + \frac{1}{2}\left(y^\text{T}y + \mu_0\Sigma_0^{-1}\mu_0 - \mu_n\Sigma_n^{-1}\mu_n\right)
+\end{aligned}
+\]</span></p>
+</section>
+<section id="coding-bayesian-linear-regression" class="slide level2">
+<h2>Coding Bayesian Linear Regression</h2>
+<div id="845e0201" class="cell" data-execution_count="33">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href=""></a><span class="kw">def</span> blr(prior: NIG, X: np.ndarray, y: np.ndarray):</span>
+<span id="cb21-2"><a href=""></a>    sig <span class="op">=</span> np.linalg.inv(np.linalg.inv(prior.sig) <span class="op">+</span> X.T <span class="op">@</span> X)</span>
+<span id="cb21-3"><a href=""></a>    mu <span class="op">=</span> sig <span class="op">@</span> (np.linalg.solve(prior.sig, prior.mu) <span class="op">+</span> X.T <span class="op">@</span> y)</span>
+<span id="cb21-4"><a href=""></a>    a <span class="op">=</span> prior.a <span class="op">+</span> X.shape[<span class="dv">0</span>] <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb21-5"><a href=""></a>    b <span class="op">=</span> prior.b <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> (</span>
+<span id="cb21-6"><a href=""></a>        prior.mu.T <span class="op">@</span> np.linalg.solve(prior.sig, prior.mu)</span>
+<span id="cb21-7"><a href=""></a>        <span class="op">+</span> (y<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>()</span>
+<span id="cb21-8"><a href=""></a>        <span class="op">-</span> mu.T <span class="op">@</span> np.linalg.solve(sig, mu)</span>
+<span id="cb21-9"><a href=""></a>    )</span>
+<span id="cb21-10"><a href=""></a>    <span class="cf">return</span> NIG(mu, sig, a, b)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div id="69d03fdb" class="cell" data-execution_count="34">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href=""></a>prior <span class="op">=</span> NIG(</span>
+<span id="cb22-2"><a href=""></a>    mu<span class="op">=</span>np.zeros((<span class="dv">4</span>,)),</span>
+<span id="cb22-3"><a href=""></a>    sig<span class="op">=</span><span class="dv">1000</span> <span class="op">*</span> np.identity(<span class="dv">4</span>),</span>
+<span id="cb22-4"><a href=""></a>    a<span class="op">=</span><span class="fl">1.0</span>,</span>
+<span id="cb22-5"><a href=""></a>    b<span class="op">=</span><span class="fl">1e-4</span>,</span>
+<span id="cb22-6"><a href=""></a>)  <span class="co"># fairly broad</span></span>
+<span id="cb22-7"><a href=""></a></span>
+<span id="cb22-8"><a href=""></a><span class="co"># This is just our dictionary</span></span>
+<span id="cb22-9"><a href=""></a>X <span class="op">=</span> np.hstack((u(sol.ts)[:, <span class="va">None</span>], sol.ys, sol.ys[:, <span class="dv">0</span>][:, <span class="va">None</span>] <span class="op">**</span> <span class="dv">3</span>))</span>
+<span id="cb22-10"><a href=""></a>sx <span class="op">=</span> np.linalg.norm(X, axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb22-11"><a href=""></a></span>
+<span id="cb22-12"><a href=""></a><span class="co"># This is a noisy version of our acceleration</span></span>
+<span id="cb22-13"><a href=""></a>target <span class="op">=</span> yddot <span class="op">+</span> <span class="fl">0.05</span> <span class="op">*</span> rms(yddot) <span class="op">*</span> np.random.standard_normal(yddot.shape)</span>
+<span id="cb22-14"><a href=""></a>st <span class="op">=</span> np.linalg.norm(target)</span>
+<span id="cb22-15"><a href=""></a></span>
+<span id="cb22-16"><a href=""></a><span class="co"># We operate on scaled values for X and target for stability as before</span></span>
+<span id="cb22-17"><a href=""></a>posterior <span class="op">=</span> blr(prior, X <span class="op">/</span> sx, target <span class="op">/</span> st)</span>
+<span id="cb22-18"><a href=""></a></span>
+<span id="cb22-19"><a href=""></a><span class="bu">print</span>(<span class="ss">f"OLS Solution: </span><span class="sc">{</span>ols(X, target)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb22-20"><a href=""></a><span class="bu">print</span>(<span class="ss">f"Posterior Mean on w: </span><span class="sc">{</span>posterior<span class="sc">.</span>mu <span class="op">*</span> st <span class="op">/</span> sx<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb22-21"><a href=""></a><span class="bu">print</span>(<span class="ss">f"True Noise Variance: </span><span class="sc">{</span>(<span class="fl">0.05</span> <span class="op">*</span> rms(yddot)) <span class="op">**</span> <span class="dv">2</span><span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb22-22"><a href=""></a><span class="bu">print</span>(<span class="ss">f"Posterior Expected sn2: </span><span class="sc">{</span>(posterior.b <span class="op">*</span> st<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> (posterior.a <span class="op">-</span> <span class="dv">1</span>))<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>OLS Solution: [ 1.0030915e+00 -1.0011052e+04 -2.0139023e+01 -9.9737184e+08]
+Posterior Mean on w: [ 1.0015448e+00 -1.0002505e+04 -2.0087774e+01 -9.9705933e+08]
+True Noise Variance: 1.9697171449661255
+Posterior Expected sn2: 2.647085428237915</code></pre>
+</div>
+</div>
 </section>
 <section id="ard-priors" class="slide level2">
 <h2>ARD Priors</h2>
+<p>So far we haven’t done any “sparse” regression, we have just copied OLS.</p>
+<p>The equivalent to the LASSO problem we saw before will be to put a special prior over <span class="math inline">\(\mathbf{w}\)</span> which “promotes sparsity”.</p>
+<p>That prior is, for each <span class="math inline">\(\mathbf{w}_i\)</span> (corresponding to a column in <span class="math inline">\(\Xi\)</span>) we have another Gamma prior such that <span class="math display">\[
+p(\mathbf{w}, \sigma_n^2) = \mathcal{N}\left(\mathbf{w} | \mu_\mathbf{w}, \sigma_n^-2\begin{bmatrix}\alpha_1 &amp; &amp; 0\\ &amp; \ddots &amp; \\ 0 &amp; &amp; \alpha_D\end{bmatrix}\right)\mathcal{Ga}^{-1}(\sigma_n^{-2} | a_0, b_0)\prod^D\mathcal{Ga}^{-1}(c_0, d_{0,d})
+\]</span></p>
+<p>As might not surprise you this model does not have a closed form solution.</p>
+</section>
+<section id="an-approximate-solution" class="slide level2">
+<h2>An Approximate Solution</h2>
+<p>Most of the time (useful) Bayesian models don’t have closed form solutions. In response there are broadly two main methods to resolve this: <strong>sampling</strong> and <strong>parametric</strong> approximations.</p>
+<p>I am sure Max will explain a bit more but briefly we will use a parametric method called <strong>variational inference</strong> — see <a href="https://arxiv.org/abs/1310.5438">Drugowitsch</a> which we will follow closely.</p>
+<p>We can’t get to <span class="math display">\[
+p(\mathbf{w}, \sigma_n^2 | \mathcal{D}) \propto p(\mathcal{D}|\mathbf{w}, \sigma_n^2) p(\mathbf{w}, \sigma_n^2)
+\]</span></p>
+<p>So we will choose an <strong>approximating family</strong> <span class="math display">\[
+q_\phi(\mathbf{w}, \sigma_n^2) \approx p(\mathbf{w}, \sigma_n^2 | \mathcal{D})
+\]</span> And solve <span class="math display">\[
+\min _{\phi}\left\{\text{KL}\left(q_\phi(\mathbf{w}, \sigma_n^2) \;||\; p(\mathbf{w}, \sigma_n^2 | \mathcal{D})\right)\right\}
+\]</span></p>
+</section>
+<section id="what-is-qcdot" class="slide level2">
+<h2>What is <span class="math inline">\(q(\cdot)\)</span>?</h2>
+<ul>
+<li>We can choose <span class="math inline">\(q_\phi(\cdot)\)</span> to be anything we want, clearly the closer <span class="math inline">\(q_\phi(\cdot)\)</span> can be to the posterior the better!</li>
+<li>There are various strategies (including picking a neural network for <span class="math inline">\(q_\phi(\cdot)\)</span>) but here we will use <strong>mean-field</strong> approximation.</li>
+<li>In the mean-field approach we choose that <span class="math inline">\(q_\phi(\cdot)\)</span> <em>factorises</em> — i.e.&nbsp;we break the dependency between different variables in the posterior.</li>
+<li>For us this looks like: <span class="math display">\[
+q_\phi(\mathbf{w}, \sigma_n^2, \alpha) = q(\mathbf{w}, \sigma_n^2)q(\alpha)
+\]</span> We decouple the weights and measurement noise from the <em>relevance</em> variables <span class="math inline">\(\alpha\)</span>. <span class="math display">\[
+q_\phi(\mathbf{w}, \sigma_n^2, \alpha) =  \mathcal{N}(\bar{\mu}, \sigma_n^{-2}\bar{\Sigma})\mathcal{IG}(\bar{a}, \bar{b})\prod_{d=1}^D\mathcal{Ga}(\bar{c}, \bar{d}_d)
+\]</span></li>
+</ul>
+</section>
+<section id="learning-the-variational-posterior" class="slide level2 scrollable">
+<h2>Learning The Variational Posterior</h2>
+<p>Remember that we are looking for <span class="math display">\[
+\min _{\phi}\left\{\text{KL}\left(q_\phi(\mathbf{w}, \sigma_n^2) \;||\; p(\mathbf{w}, \sigma_n^2 | \mathcal{D})\right)\right\}
+\]</span></p>
+<p>Where we have mean-field assumptions in <span class="math inline">\(q(\cdot)\)</span> <em>and</em> we choose each element to be <em>conditionally conjugate</em> we can do iterative closed-form updates in an algorithm called <strong>Coordinate Ascent Variational Inference</strong>.</p>
+<h3 id="cavi">CAVI</h3>
+<p>For us this is two alternating steps:</p>
+<ol type="1">
+<li>Update <span class="math inline">\(\phi_{\mathbf{w},\sigma_n^2}\)</span> given <span class="math inline">\(\mathbb{E}_{q(\alpha)}\left[\alpha\right]\)</span></li>
+<li>Update <span class="math inline">\(\phi_{\alpha}\)</span> given <span class="math inline">\(\mathbb{E}_{q(\mathbf{w},\sigma_n^2)}\left[\mathbf{w},\sigma_n^2\right]\)</span></li>
+</ol>
+</section>
+<section id="variational-updates" class="slide level2">
+<h2>Variational Updates</h2>
+<p>For ease we will set the prior mean on <span class="math inline">\(\mathbf{w}\)</span> to 0, although the extension is not to painful — you can try it in the notebook yourself.</p>
+<div class="columns">
+<div class="column" style="width:50%;">
+<h3 id="updates-for-mathbfw-and-sigma_n2">Updates for <span class="math inline">\(\mathbf{w}\)</span> and <span class="math inline">\(\sigma_n^2\)</span></h3>
+<p>These will look a lot like our regular BLR but with the extra expectation on <span class="math inline">\(\alpha\)</span> <span class="math display">\[
+\begin{aligned}
+\bar{\Sigma} &amp;= \left(\text{diag}(\mathbb{E}_{q(\alpha)}\left[\alpha\right]) + \Xi^\text{T}\Xi\right)^{-1}\\
+\bar{\mu} &amp;= \bar{\Sigma}\Xi^\text{T}y\\
+\bar{a} &amp;= a_0 + \frac{N}{2}\\
+\bar{b} &amp;= b_0 + \frac{1}{2}\left(y^\text{T}y - \bar{\mu}^\text{T}\bar{\Sigma}^{-1}\bar{\mu}\right)
+\end{aligned}
+\]</span></p>
+</div><div class="column" style="width:50%;">
+<h3 id="updates-for-alpha">Updates for <span class="math inline">\(\alpha\)</span></h3>
+<p>These are a bit more unfamiliar, we need to do for each column <span class="math inline">\(\alpha_d\)</span>. <span class="math display">\[
+\begin{aligned}
+\bar{c} &amp;= c_0 + \frac{1}{2}\\
+\bar{d}_d &amp;= d_0 + \frac{1}{2}\mathbb{E}_{q(\mathbf{w},\sigma_n^2)}\left[\sigma_n^{-2}\mu_d^2\right]
+\end{aligned}
+\]</span></p>
+</div></div>
+<p><span class="math display">\[
+\mathbb{E}_{q(\alpha)}\left[\alpha_d\right] = \bar{c}/\bar{d}_d,\quad \mathbb{E}_{q(\mathbf{w},\sigma_n^2)}\left[\sigma_n^{-2}\mu_d^2\right] = \bar{\mu}_d^2\bar{a}/\bar{b} + \bar{\Sigma}_{dd}
+\]</span></p>
+</section>
+<section id="implementation" class="slide level2">
+<h2>Implementation</h2>
+<div id="7e529dd5" class="cell" data-execution_count="35">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href=""></a><span class="kw">class</span> ARD(NamedTuple):</span>
+<span id="cb24-2"><a href=""></a>    w: np.ndarray  <span class="co"># Weight mean</span></span>
+<span id="cb24-3"><a href=""></a>    V: np.ndarray  <span class="co"># Weight covariance</span></span>
+<span id="cb24-4"><a href=""></a>    a: <span class="bu">float</span>  <span class="co"># Noise a</span></span>
+<span id="cb24-5"><a href=""></a>    b: <span class="bu">float</span>  <span class="co"># Noise b</span></span>
+<span id="cb24-6"><a href=""></a>    c: <span class="bu">float</span>  <span class="co"># Relevance c</span></span>
+<span id="cb24-7"><a href=""></a>    d: np.ndarray  <span class="co"># Relevance d (per column)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div id="12f3fc81" class="cell" data-execution_count="36">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href=""></a><span class="kw">class</span> BARD(NamedTuple):</span>
+<span id="cb25-2"><a href=""></a>    prior: ARD</span>
+<span id="cb25-3"><a href=""></a>    posterior: ARD</span>
+<span id="cb25-4"><a href=""></a></span>
+<span id="cb25-5"><a href=""></a>    <span class="kw">def</span> updateSelf(<span class="va">self</span>, vals):</span>
+<span id="cb25-6"><a href=""></a>        <span class="cf">return</span> BARD(<span class="va">self</span>.prior, ARD(<span class="op">**</span>(<span class="va">self</span>.posterior._asdict() <span class="op">|</span> vals)))</span>
+<span id="cb25-7"><a href=""></a></span>
+<span id="cb25-8"><a href=""></a>    <span class="kw">def</span> updateWeight(<span class="va">self</span>, X, y):</span>
+<span id="cb25-9"><a href=""></a>        VN <span class="op">=</span> np.linalg.inv(<span class="va">self</span>.expect_A() <span class="op">+</span> np.einsum(<span class="st">"ij, ik -&gt; jk"</span>, X, X))</span>
+<span id="cb25-10"><a href=""></a>        wN <span class="op">=</span> VN <span class="op">@</span> np.einsum(<span class="st">"ij,i-&gt;j"</span>, X, y)</span>
+<span id="cb25-11"><a href=""></a>        <span class="cf">return</span> <span class="va">self</span>.updateSelf({<span class="st">"w"</span>: wN, <span class="st">"V"</span>: VN})</span>
+<span id="cb25-12"><a href=""></a></span>
+<span id="cb25-13"><a href=""></a>    <span class="kw">def</span> updateNoise(<span class="va">self</span>, X, y):</span>
+<span id="cb25-14"><a href=""></a>        aN <span class="op">=</span> <span class="va">self</span>.prior.a <span class="op">+</span> y.shape[<span class="dv">0</span>] <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb25-15"><a href=""></a>        bN <span class="op">=</span> <span class="va">self</span>.prior.b <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> (</span>
+<span id="cb25-16"><a href=""></a>            ((X <span class="op">@</span> <span class="va">self</span>.posterior.w <span class="op">-</span> y) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>()</span>
+<span id="cb25-17"><a href=""></a>            <span class="op">+</span> <span class="va">self</span>.posterior.w.T <span class="op">@</span> <span class="va">self</span>.expect_A() <span class="op">@</span> <span class="va">self</span>.posterior.w</span>
+<span id="cb25-18"><a href=""></a>        )</span>
+<span id="cb25-19"><a href=""></a>        <span class="cf">return</span> <span class="va">self</span>.updateSelf({<span class="st">"a"</span>: aN, <span class="st">"b"</span>: bN})</span>
+<span id="cb25-20"><a href=""></a></span>
+<span id="cb25-21"><a href=""></a>    <span class="kw">def</span> updateRelevance(<span class="va">self</span>):</span>
+<span id="cb25-22"><a href=""></a>        cN <span class="op">=</span> <span class="va">self</span>.prior.c <span class="op">+</span> <span class="fl">0.5</span></span>
+<span id="cb25-23"><a href=""></a>        dN <span class="op">=</span> <span class="va">self</span>.prior.d <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">self</span>.except_tw2()</span>
+<span id="cb25-24"><a href=""></a>        <span class="cf">return</span> <span class="va">self</span>.updateSelf({<span class="st">"c"</span>: cN, <span class="st">"d"</span>: dN})</span>
+<span id="cb25-25"><a href=""></a></span>
+<span id="cb25-26"><a href=""></a>    <span class="kw">def</span> expect_A(<span class="va">self</span>):</span>
+<span id="cb25-27"><a href=""></a>        <span class="cf">return</span> np.diag(<span class="va">self</span>.posterior.c <span class="op">/</span> <span class="va">self</span>.posterior.d)</span>
+<span id="cb25-28"><a href=""></a></span>
+<span id="cb25-29"><a href=""></a>    <span class="kw">def</span> except_tw2(<span class="va">self</span>):</span>
+<span id="cb25-30"><a href=""></a>        <span class="cf">return</span> (</span>
+<span id="cb25-31"><a href=""></a>            <span class="va">self</span>.posterior.w<span class="op">**</span><span class="dv">2</span> <span class="op">*</span> <span class="va">self</span>.posterior.a <span class="op">/</span> <span class="va">self</span>.posterior.b</span>
+<span id="cb25-32"><a href=""></a>            <span class="op">+</span> np.diag(<span class="va">self</span>.posterior.V) <span class="op">**</span> <span class="dv">2</span></span>
+<span id="cb25-33"><a href=""></a>        )</span>
+<span id="cb25-34"><a href=""></a></span>
+<span id="cb25-35"><a href=""></a>    <span class="kw">def</span> elbo(<span class="va">self</span>, X, y): ...</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="does-it-work" class="slide level2">
+<h2>Does it work?</h2>
+<p>Here we have the correct terms only in our dictionary — none should be removed.</p>
+<div id="bcc58ffa" class="cell" data-execution_count="37">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href=""></a>prior <span class="op">=</span> ARD(</span>
+<span id="cb26-2"><a href=""></a>    np.zeros((<span class="dv">4</span>,)),</span>
+<span id="cb26-3"><a href=""></a>    <span class="dv">1000</span> <span class="op">*</span> np.identity(<span class="dv">4</span>),</span>
+<span id="cb26-4"><a href=""></a>    <span class="fl">1e-2</span>,</span>
+<span id="cb26-5"><a href=""></a>    <span class="fl">1e-4</span>,</span>
+<span id="cb26-6"><a href=""></a>    <span class="fl">1e-2</span>,</span>
+<span id="cb26-7"><a href=""></a>    <span class="fl">1e-4</span> <span class="op">*</span> np.ones((X.shape[<span class="dv">1</span>])),</span>
+<span id="cb26-8"><a href=""></a>)</span>
+<span id="cb26-9"><a href=""></a></span>
+<span id="cb26-10"><a href=""></a><span class="co"># N.B. We only support zero mean weights currently!</span></span>
+<span id="cb26-11"><a href=""></a>infer <span class="op">=</span> BARD(prior, prior)</span>
+<span id="cb26-12"><a href=""></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">100</span>):</span>
+<span id="cb26-13"><a href=""></a>    infer <span class="op">=</span> infer.updateWeight(X <span class="op">/</span> sx, target <span class="op">/</span> st)</span>
+<span id="cb26-14"><a href=""></a>    infer <span class="op">=</span> infer.updateNoise(X <span class="op">/</span> sx, target <span class="op">/</span> st)</span>
+<span id="cb26-15"><a href=""></a>    infer <span class="op">=</span> infer.updateRelevance()</span>
+<span id="cb26-16"><a href=""></a><span class="bu">print</span>(<span class="ss">f"True weights: </span><span class="sc">{</span>np<span class="sc">.</span>array([<span class="fl">1.0</span>, <span class="fl">1e4</span>, <span class="op">-</span><span class="dv">20</span>, <span class="fl">1e9</span>])<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb26-17"><a href=""></a><span class="bu">print</span>(<span class="ss">f"Posterior Weight Mean: </span><span class="sc">{</span>infer<span class="sc">.</span>posterior<span class="sc">.</span>w <span class="op">*</span> st <span class="op">/</span> sx<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>True weights: [ 1.e+00  1.e+04 -2.e+01  1.e+09]
+Posterior Weight Mean: [ 1.0030888e+00 -1.0010977e+04 -2.0138666e+01 -9.9738656e+08]</code></pre>
+</div>
+</div>
+</section>
+<section id="does-it-work-1" class="slide level2">
+<h2>Does it work?</h2>
+<div id="057607f3" class="cell" data-execution_count="38">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href=""></a>inputs <span class="op">=</span> jnp.hstack((u(sol.ts)[:, <span class="va">None</span>], ysm[:, <span class="va">None</span>], dysm[:, <span class="va">None</span>]))</span>
+<span id="cb28-2"><a href=""></a>order <span class="op">=</span> <span class="dv">5</span></span>
+<span id="cb28-3"><a href=""></a>dictionary <span class="op">=</span> monomials(inputs, order)</span>
+<span id="cb28-4"><a href=""></a>terms <span class="op">=</span> dict_labels((<span class="st">"u"</span>, <span class="st">"y"</span>, <span class="st">"ydot"</span>), order)</span>
+<span id="cb28-5"><a href=""></a>target <span class="op">=</span> ddysm</span>
+<span id="cb28-6"><a href=""></a></span>
+<span id="cb28-7"><a href=""></a>sx <span class="op">=</span> np.linalg.norm(dictionary, axis<span class="op">=</span><span class="dv">0</span>)  <span class="co"># Scale X</span></span>
+<span id="cb28-8"><a href=""></a>st <span class="op">=</span> np.linalg.norm(target)  <span class="co"># Scale y</span></span>
+<span id="cb28-9"><a href=""></a>nterms <span class="op">=</span> dictionary.shape[<span class="dv">1</span>]</span>
+<span id="cb28-10"><a href=""></a></span>
+<span id="cb28-11"><a href=""></a>prior <span class="op">=</span> ARD(</span>
+<span id="cb28-12"><a href=""></a>    w<span class="op">=</span>np.zeros((nterms,)),  <span class="co"># NB does nothing in prior...</span></span>
+<span id="cb28-13"><a href=""></a>    V<span class="op">=</span><span class="dv">1000</span> <span class="op">*</span> np.identity(nterms),</span>
+<span id="cb28-14"><a href=""></a>    a<span class="op">=</span><span class="fl">1e-2</span>,</span>
+<span id="cb28-15"><a href=""></a>    b<span class="op">=</span><span class="fl">1e-4</span>,</span>
+<span id="cb28-16"><a href=""></a>    c<span class="op">=</span><span class="fl">1e-2</span>,</span>
+<span id="cb28-17"><a href=""></a>    d<span class="op">=</span><span class="fl">1e-3</span> <span class="op">*</span> np.ones((nterms)),</span>
+<span id="cb28-18"><a href=""></a>)</span>
+<span id="cb28-19"><a href=""></a></span>
+<span id="cb28-20"><a href=""></a>infer <span class="op">=</span> BARD(prior, prior)</span>
+<span id="cb28-21"><a href=""></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">20</span>):</span>
+<span id="cb28-22"><a href=""></a>    infer <span class="op">=</span> infer.updateWeight(dictionary <span class="op">/</span> sx, target <span class="op">/</span> st)</span>
+<span id="cb28-23"><a href=""></a>    infer <span class="op">=</span> infer.updateNoise(dictionary <span class="op">/</span> sx, target <span class="op">/</span> st)</span>
+<span id="cb28-24"><a href=""></a>    infer <span class="op">=</span> infer.updateRelevance()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div id="aba3183f" class="cell" data-execution_count="39">
+<div class="cell-output cell-output-stdout">
+<pre><code>Term    :  Post Mean :  Relative Variance
+u       :  9.9476e-01,  1.5097e-02
+u^2     : -4.1177e-07,  7.7714e+01
+u^3     :  5.9316e-09,  2.1247e+02
+u^4     : -7.4034e-10,  5.7207e+01
+u^5     :  2.7462e-12,  4.8203e+02
+y       : -9.8729e+03,  2.1469e-02
+y^2     : -5.0169e+00,  2.9853e+02
+y^3     : -1.0554e+09,  4.8282e-02
+y^4     : -2.5881e+06,  4.9416e+01
+y^5     :  2.9471e+12,  8.0576e-01
+ydot    : -1.9769e+01,  3.7536e-02
+ydot^2  :  2.9372e-05,  2.9790e+03
+ydot^3  :  3.7636e-05,  5.2114e+03
+ydot^4  : -3.7884e-03,  9.9339e+01
+ydot^5  : -1.5610e-03,  4.2527e+02</code></pre>
+</div>
+</div>
+<div id="dc33272a" class="cell" data-execution_count="40">
+<div class="cell-output cell-output-display">
+<div>
+<figure>
+<p><img data-src="equation_discovery_files/figure-revealjs/cell-41-output-1.png" width="949" height="473"></p>
+</figure>
+</div>
+</div>
+</div>
 </section>
 <section id="bindy" class="slide level2">
 <h2>BINDy…</h2>
+<ul>
+<li>So far we have taken a very similar approach in all the methods</li>
+<li>We have assumed that terms with small values must be unimportant</li>
+<li>This might actually be a weakness as small terms can greatly affect a dynamic system</li>
+<li>Consider something which is marginally stable — removing a small amount of damping could be catastrophic</li>
+<li>How could you decouple these things? See <a href="https://royalsocietypublishing.org/rspa/article/481/2319/20240620/234350/BINDy-Bayesian-identification-of-nonlinear">BINDy</a></li>
+</ul>
 </section></section>
 <section id="conclusion" class="title-slide slide level1 center">
 <h1>Conclusion</h1>
-<p>We will walk through a variety of useful tools to be able to equation discovery in a way similar to the SINDy approach with a few extensions.</p>
-<!-- 
-
-
-
-## Differentiation
-
-
-
-
-
-## Ensemble SINDy
-
-We won't do library bagging here but it is basically the same idea.
-
-::: {#afa7f0a7 .cell execution_count=26}
-
-::: {.cell-output .cell-output-display}
-![](equation_discovery_files/figure-revealjs/cell-27-output-1.png){width=794 height=442}
-:::
-
-::: {.cell-output .cell-output-display}
-![](equation_discovery_files/figure-revealjs/cell-27-output-2.png){width=950 height=470}
-:::
-:::
-
-
-## Bayesian Approach
-
-::: {#3c224099 .cell execution_count=27}
-
-::: {.cell-output .cell-output-stdout}
-```
-[ 0.36077893 -0.5674999  -0.1436797  -0.46158838]
-[ 9.9616265e-01 -9.9851123e+03 -1.9889685e+01 -1.0003609e+09]
-[ 9.97702181e-01 -9.99361621e+03 -1.99405899e+01 -1.00067814e+09]
-2.678021
-1.9697171
-```
-:::
-:::
-
-
-::: {#297e755e .cell execution_count=28}
-
-::: {.cell-output .cell-output-stdout}
-```
-[ 9.9769491e-01 -9.9936650e+03 -1.9940128e+01 -1.0006745e+09]
-```
-:::
-:::
-
-
-::: {#056a43ab .cell execution_count=29}
-
-::: {.cell-output .cell-output-stdout}
-```
-u: 9.9979e-01, 3.3438e+00
-u^2: -1.2406e-07, -5.7441e+04
-u^3: 1.4188e-08, 1.9783e+04
-u^4: -4.4410e-10, -2.1237e+04
-u^5: 1.7921e-11, 1.6452e+04
-y: -9.9870e+03, -4.6894e+00
-y^2: -2.3920e+01, -1.3932e+04
-y^3: -1.0142e+09, -1.1014e+01
-y^4: -3.1753e+05, -8.8791e+04
-y^5: 6.6756e+11, 7.7091e+02
-ydot: -1.9822e+01, -8.3322e+00
-ydot^2: 1.1398e-03, 1.7079e+04
-ydot^3: -1.5379e-03, -2.8353e+04
-ydot^4: 4.9760e-03, 1.6818e+04
-ydot^5: -1.3740e-02, -1.0763e+04
-```
-:::
-:::
-
-
-::: {#036424d9 .cell execution_count=30}
-
-::: {.cell-output .cell-output-display}
-![](equation_discovery_files/figure-revealjs/cell-31-output-1.png){width=813 height=411}
-:::
-:::
-
-
- -->
+<ul>
+<li>We have looked at a range of “dictionary learners”</li>
+<li>All of these have effectively ended at sparse regression of the equation <span class="math display">\[
+\dot{y} = f(y, u)
+\]</span></li>
+<li>We noted that the major challenges are:
+<ul>
+<li>Getting observations of all the states</li>
+<li>Building a suitable dictionary</li>
+<li>How to effectively set the level of “importance”</li>
+</ul></li>
+</ul>
 
 </section>
 

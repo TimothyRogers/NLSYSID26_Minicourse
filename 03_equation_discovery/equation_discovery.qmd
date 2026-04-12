@@ -772,41 +772,94 @@ print(terms[ac_nd], w_nd)
 ## Why?
 
 - We have already seen a good bit of variability in our results.
-- 
+- If our use cases are safety critical knowing the scope of possible outputs rather than just a best guess
+- Knowing our uncertainty also might tell us something about how much to trust our model (we also saw this in GP-NARX)
 
 # Ensemble SINDy
 
 ## eSINDy
 
+[Ensemble SINDy](https://royalsocietypublishing.org/rspa/article/478/2260/20210904/56618/Ensemble-SINDy-Robust-sparse-model-discovery-in) takes a fairly classical approach to attempt to quantify the uncertainty --- bootstrapping. 
+
+When we are bootstrapping, we will look at the variability in the variables of interest if we use only a subset of the data/features. This is the **bagging** (bootstrapping and aggregating) approach. 
+
+Good news is that this is actually pretty simple to do.
+
+## Bagging OLS
+
+We will adapt our OLS code to do some data bagging
+
+```{python}
+# |echo: true
+# |code-fold: show
+# |fig-align: center
+
+# An example on a static function
+N = 200
+x = np.linspace(-1, 1, N)
+y = 5.0 + 2.0 * x - 6.1 * x**3
+w_true = np.array([5.0, 2.0, -6.1])
+yn = y + 0.05 * np.random.standard_normal(y.shape)
 
 
-# Bayesian Viewpoint
+X = np.hstack((np.ones_like(x[:, None]), monomials(x[:, None], 6)))
+terms = np.concatenate((np.array(["1"]), dict_labels("x",6)))
 
-## Some More Background
+bootstraps = 1000
+bootstrap_size = 30
+collect_w = []
 
-## ARD Priors
+for _ in range(bootstraps):
+    idx = np.random.choice(N, (bootstrap_size,), replace=True)
+    wb = ols(X[idx], yn[idx])
+    collect_w.append(wb)
 
-## BINDy...
+collect_w = np.array(collect_w)
+```
 
-# Conclusion
+```{python}
+fig = plt.figure()
+axs = fig.subplots(1, 7)
+for i in range(7):
+    axs[i].hist(collect_w[:, i])
+    axs[i].set_title(terms[i])
+axs[0].vlines(w_true[0], 0, 500, "r")
+axs[1].vlines(w_true[1], 0, 500, "r")
+axs[3].vlines(w_true[2], 0, 500, "r")
+fig.tight_layout()
 
-We will walk through a variety of useful tools to be able to equation discovery in a way similar to the SINDy approach with a few extensions.
+plt.show()
+```
 
-<!-- 
+## Predictive Distribution
+```{python}
+# |echo: false
+# |code-fold: true
+# |fig-align: center
+plt.figure()
+plt.scatter(x, yn, label=r"$y_n$")
+for b in range(bootstraps):
+    plt.plot(x, X @ collect_w[b], alpha=0.2, c="g")
+plt.plot(x, X @ collect_w[b], alpha=0.2, c="g", label="Bootstraps")
+plt.plot(x, y, c="tab:blue", label=r"$f(x)$")
+plt.plot(x, X @ w_ols, c="tab:orange", label=r"$\Xi \hat{w}_{ols}$")
 
+plt.xlabel("x")
+plt.ylabel("y")
+plt.legend()
+plt.show()
+```
 
+## Application in SINDy
 
-## Differentiation
-
-
-
-
-
-## Ensemble SINDy
 
 We won't do library bagging here but it is basically the same idea.
 
 ```{python}
+# | echo: true
+# | code-fold: show
+
+
 def eSINDy(X, y, threshold=0.01, nboot=500, bootsize=500):
     nterms = X.shape[1]
     rng = np.random.default_rng()
@@ -820,10 +873,15 @@ def eSINDy(X, y, threshold=0.01, nboot=500, bootsize=500):
     # N.B. there are other more memory efficient ways to do this, e.g. inc is implicit in ws here.
     # Also ws is sparse (hopefully...)
     return inc / nboot, ws
+```
 
-
+:::{.fragment}
+```{python}
+terms = dict_labels(("u", "y", "ydot"), 5)
 inc_prob, all_w = eSINDy(dictionary, ddysm, 0.05, nboot=500, bootsize=1000)
+```
 
+```{python}
 plt.figure()
 plt.bar(terms, inc_prob.squeeze())
 plt.xticks(rotation=45, ha="right")
@@ -836,8 +894,69 @@ for i in np.arange(15).reshape(3, 5).T.ravel():
 plt.tight_layout()
 plt.show()
 ```
+:::
 
-## Bayesian Approach
+# Bayesian Viewpoint
+
+## Some More Background
+
+There is an alternative viewpoint on uncertainty which is described by Bayes
+$$
+p(\theta|\mathcal{D}) = \frac{p(\mathcal{D}|\theta)p(\theta)}{p(\mathcal{D})}
+$$
+
+There are many, many different Bayesian models but we will look at a couple for solving "SINDy-type" problems. 
+
+Today we will think only about making the sparse regression *more Bayesian*.
+
+## Bayesian Linear Regression
+
+Consider again our problem 
+$$
+y = \Xi \mathbf{w} + n
+$$
+
+Let's express this in terms of distributions, the model gives us the likelihood
+$$
+p(y|\mathbf{w}, \Xi) = \mathcal{N}(y | \Xi\mathbf{w}, \sigma_n^2\mathbb{I})
+$$
+
+. . .
+
+We can then choose a *prior* on $\mathbf{w}$
+$$
+p(\mathbf{w}) = \mathcal{N}(\mu_w, \Sigma_w)
+$$
+
+. . .
+
+And maybe also on $\sigma_n^2$.
+
+$$
+p(\sigma_n^2) = \mathcal{Ga}^{-1}(a_0, b_0)
+$$
+
+We also say $\Sigma_w = \sigma_n^{-2}\Sigma_0$
+
+## Bayes Linear Regression Solution
+
+With the previous priors and likelihood we can write down the solution of 
+$$
+p(\mathbf{w}, \sigma_n^2 | \Xi, y) = \mathcal{N}(\mu_n, \frac{b_n}{a_n}\Sigma_n)\mathcal{IG}(a_n, b_n)
+$$
+
+with
+
+$$
+\begin{aligned}
+\Sigma_n &= (\Xi^\text{T}\Xi + \Sigma_0)^{-1}\\
+\mu_n &= \Sigma_n\left(\Xi y + \Sigma_0\mu_0\right)\\
+a_n &= a_0 + \frac{N}{2}\\
+b_n &= b_0 + \frac{1}{2}\left(y^\text{T}y + \mu_0\Sigma_0^{-1}\mu_0 - \mu_n\Sigma_n^{-1}\mu_n\right)
+\end{aligned}
+$$
+
+## Coding Bayesian Linear Regression
 
 ```{python}
 class NIG(NamedTuple):
@@ -851,8 +970,11 @@ def blr_known_noise(mu0, sig0, X, y, sn2):
     sig = np.linalg.inv(np.linalg.inv(sig0) + (X.T @ X) / sn2)
     mu = sig @ (np.linalg.solve(sig0, mu0) + (X.T @ y) / sn2)
     return mu, sig
+```
 
-
+```{python}
+#| echo: true
+#| code-fold: show
 def blr(prior: NIG, X: np.ndarray, y: np.ndarray):
     sig = np.linalg.inv(np.linalg.inv(prior.sig) + X.T @ X)
     mu = sig @ (np.linalg.solve(prior.sig, prior.mu) + X.T @ y)
@@ -863,29 +985,157 @@ def blr(prior: NIG, X: np.ndarray, y: np.ndarray):
         - mu.T @ np.linalg.solve(sig, mu)
     )
     return NIG(mu, sig, a, b)
-
-
-prior = NIG(np.zeros((4,)), 1000 * np.identity(4), 1.0, 1e-4)  # fairly broad
-X = np.hstack((u(sol.ts)[:, None], sol.ys, sol.ys[:, 0][:, None] ** 3))
-sx = np.linalg.norm(X, axis=0)
-target = yddot + 0.05 * rms(yddot) * np.random.standard_normal(yddot.shape)
-st = np.linalg.norm(target)
-posterior = blr(prior, X / sx, target / st)
-print(posterior.mu)
-print(posterior.mu * st / sx)
-print(ols(X, target))
-print((posterior.b * st**2 / (posterior.a - 1)))
-print((0.05 * rms(yddot)) ** 2)
 ```
 
 ```{python}
+# | echo: true
+# | code-fold: true
+
+prior = NIG(
+    mu=np.zeros((4,)),
+    sig=1000 * np.identity(4),
+    a=1.0,
+    b=1e-4,
+)  # fairly broad
+
+# This is just our dictionary
+X = np.hstack((u(sol.ts)[:, None], sol.ys, sol.ys[:, 0][:, None] ** 3))
+sx = np.linalg.norm(X, axis=0)
+
+# This is a noisy version of our acceleration
+target = yddot + 0.05 * rms(yddot) * np.random.standard_normal(yddot.shape)
+st = np.linalg.norm(target)
+
+# We operate on scaled values for X and target for stability as before
+posterior = blr(prior, X / sx, target / st)
+
+print(f"OLS Solution: {ols(X, target)}")
+print(f"Posterior Mean on w: {posterior.mu * st / sx}")
+print(f"True Noise Variance: {(0.05 * rms(yddot)) ** 2}")
+print(f"Posterior Expected sn2: {(posterior.b * st**2 / (posterior.a - 1))}")
+```
+
+## ARD Priors
+
+So far we haven't done any "sparse" regression, we have just copied OLS.
+
+The equivalent to the LASSO problem we saw before will be to put a special prior over $\mathbf{w}$ which "promotes sparsity".
+
+That prior is, for each $\mathbf{w}_i$ (corresponding to a column in $\Xi$) we have another Gamma prior such that
+$$
+p(\mathbf{w}, \sigma_n^2) = \mathcal{N}\left(\mathbf{w} | \mu_\mathbf{w}, \sigma_n^-2\begin{bmatrix}\alpha_1 & & 0\\ & \ddots & \\ 0 & & \alpha_D\end{bmatrix}\right)\mathcal{Ga}^{-1}(\sigma_n^{-2} | a_0, b_0)\prod^D\mathcal{Ga}^{-1}(c_0, d_{0,d})
+$$
+
+As might not surprise you this model does not have a closed form solution.
+
+## An Approximate Solution
+
+Most of the time (useful) Bayesian models don't have closed form solutions. In response there are broadly two main methods to resolve this: **sampling** and **parametric** approximations.
+
+I am sure Max will explain a bit more but briefly we will use a parametric method called **variational inference** --- see [Drugowitsch](https://arxiv.org/abs/1310.5438) which we will follow closely.
+
+We can't get to 
+$$
+p(\mathbf{w}, \sigma_n^2 | \mathcal{D}) \propto p(\mathcal{D}|\mathbf{w}, \sigma_n^2) p(\mathbf{w}, \sigma_n^2) 
+$$
+
+So we will choose an **approximating family**
+$$
+q_\phi(\mathbf{w}, \sigma_n^2) \approx p(\mathbf{w}, \sigma_n^2 | \mathcal{D})
+$$
+And solve
+$$
+ \min _{\phi}\left\{\text{KL}\left(q_\phi(\mathbf{w}, \sigma_n^2) \;||\; p(\mathbf{w}, \sigma_n^2 | \mathcal{D})\right)\right\}
+$$
+
+## What is $q(\cdot)$?
+
+- We can choose $q_\phi(\cdot)$ to be anything we want, clearly the closer $q_\phi(\cdot)$ can be to the posterior the better!
+- There are various strategies (including picking a neural network for $q_\phi(\cdot)$) but here we will use **mean-field** approximation. 
+- In the mean-field approach we choose that $q_\phi(\cdot)$ *factorises* --- i.e. we break the dependency between different variables in the posterior.
+- For us this looks like:
+$$
+q_\phi(\mathbf{w}, \sigma_n^2, \alpha) = q(\mathbf{w}, \sigma_n^2)q(\alpha)
+$$
+We decouple the weights and measurement noise from the *relevance* variables $\alpha$.
+$$
+q_\phi(\mathbf{w}, \sigma_n^2, \alpha) =  \mathcal{N}(\bar{\mu}, \sigma_n^{-2}\bar{\Sigma})\mathcal{IG}(\bar{a}, \bar{b})\prod_{d=1}^D\mathcal{Ga}(\bar{c}, \bar{d}_d)
+$$
+
+## Learning The Variational Posterior
+
+Remember that we are looking for
+$$
+ \min _{\phi}\left\{\text{KL}\left(q_\phi(\mathbf{w}, \sigma_n^2) \;||\; p(\mathbf{w}, \sigma_n^2 | \mathcal{D})\right)\right\}
+$$
+
+Where we have mean-field assumptions in $q(\cdot)$ *and* we choose each element to be *conditionally conjugate* we can do iterative closed-form updates in an algorithm called **Coordinate Ascent Variational Inference**.
+
+### CAVI
+For us this is two alternating steps:
+
+1. Update $\phi_{\mathbf{w},\sigma_n^2}$ given $\mathbb{E}_{q(\alpha)}\left[\alpha\right]$
+2. Update $\phi_{\alpha}$ given $\mathbb{E}_{q(\mathbf{w},\sigma_n^2)}\left[\mathbf{w},\sigma_n^2\right]$
+
+## Variational Updates
+
+For ease we will set the prior mean on $\mathbf{w}$ to 0, although the extension is not to painful --- you can try it in the notebook yourself.
+
+::::{.columns}
+
+::: {.column width="50%"}
+
+### Updates for $\mathbf{w}$ and $\sigma_n^2$
+These will look a lot like our regular BLR but with the extra expectation on $\alpha$
+$$
+\begin{aligned}
+\bar{\Sigma} &= \left(\text{diag}(\mathbb{E}_{q(\alpha)}\left[\alpha\right]) + \Xi^\text{T}\Xi\right)^{-1}\\
+\bar{\mu} &= \bar{\Sigma}\Xi^\text{T}y\\
+\bar{a} &= a_0 + \frac{N}{2}\\
+\bar{b} &= b_0 + \frac{1}{2}\left(y^\text{T}y - \bar{\mu}^\text{T}\bar{\Sigma}^{-1}\bar{\mu}\right)
+\end{aligned}
+$$
+
+:::
+
+:::{.column width="50%"}
+
+### Updates for $\alpha$
+These are a bit more unfamiliar, we need to do for each column $\alpha_d$.
+$$
+\begin{aligned}
+\bar{c} &= c_0 + \frac{1}{2}\\
+\bar{d}_d &= d_0 + \frac{1}{2}\mathbb{E}_{q(\mathbf{w},\sigma_n^2)}\left[\sigma_n^{-2}\mu_d^2\right]
+\end{aligned}
+$$
+:::
+
+
+::::
+
+$$
+\mathbb{E}_{q(\alpha)}\left[\alpha_d\right] = \bar{c}/\bar{d}_d,\quad \mathbb{E}_{q(\mathbf{w},\sigma_n^2)}\left[\sigma_n^{-2}\mu_d^2\right] = \bar{\mu}_d^2\bar{a}/\bar{b} + \bar{\Sigma}_{dd}
+$$
+
+## Implementation
+
+```{python}
+# | echo: true
+# | code-fold: show
+
+
 class ARD(NamedTuple):
-    w: np.ndarray
-    V: np.ndarray
-    a: float
-    b: float
-    c: float
-    d: np.ndarray
+    w: np.ndarray  # Weight mean
+    V: np.ndarray  # Weight covariance
+    a: float  # Noise a
+    b: float  # Noise b
+    c: float  # Relevance c
+    d: np.ndarray  # Relevance d (per column)
+```
+
+```{python}
+#| echo: true
+#| code-fold: true
 
 
 class BARD(NamedTuple):
@@ -925,6 +1175,14 @@ class BARD(NamedTuple):
     def elbo(self, X, y): ...
 
 
+```
+
+## Does it work?
+
+Here we have the correct terms only in our dictionary --- none should be removed.
+
+```{python}
+# | echo: true
 prior = ARD(
     np.zeros((4,)),
     1000 * np.identity(4),
@@ -940,21 +1198,24 @@ for _ in range(100):
     infer = infer.updateWeight(X / sx, target / st)
     infer = infer.updateNoise(X / sx, target / st)
     infer = infer.updateRelevance()
-print(infer.posterior.w * st / sx)
+print(f"True weights: {np.array([1.0, 1e4, -20, 1e9])}")
+print(f"Posterior Weight Mean: {infer.posterior.w * st / sx}")
 ```
 
+
+## Does it work?
+
 ```{python}
-# inputs = jnp.hstack((u(sol.ts)[:, None], sol.ys))
+# | echo: true
+# | code-fold: show
 inputs = jnp.hstack((u(sol.ts)[:, None], ysm[:, None], dysm[:, None]))
 order = 5
 dictionary = monomials(inputs, order)
 terms = dict_labels(("u", "y", "ydot"), order)
-# target = yddot + 0.05 * rms(yddot) * np.random.standard_normal(yddot.shape)
 target = ddysm
 
-sx = np.linalg.norm(dictionary, axis=0)
-st = np.linalg.norm(target)
-
+sx = np.linalg.norm(dictionary, axis=0)  # Scale X
+st = np.linalg.norm(target)  # Scale y
 nterms = dictionary.shape[1]
 
 prior = ARD(
@@ -966,42 +1227,70 @@ prior = ARD(
     d=1e-3 * np.ones((nterms)),
 )
 
-# prior = NIG(
-#     mu=np.zeros((nterms,)),  # NB does nothing in prior...
-#     sig=1000 * np.identity(nterms),
-#     a=1e-2,
-#     b=1e-4,
-# )
-# posterior = blr(prior, dictionary, target)
-
-
 infer = BARD(prior, prior)
 for _ in range(20):
     infer = infer.updateWeight(dictionary / sx, target / st)
     infer = infer.updateNoise(dictionary / sx, target / st)
     infer = infer.updateRelevance()
-
-for t, v, s in zip(
-    terms, infer.posterior.w * st / sx, infer.posterior.V.diagonal() * (st / sx) ** 2
-):
-    print(f"{t}: {v:.4e}, {np.sqrt(s) / v:.4e}")
-
-
-# fig = plt.figure()
-# axs = fig.subplots(5, 3)
-# for i in np.arange(15).reshape(3, 5).T.ravel():
-#     s = np.sqrt(infer.posterior.V.diagonal()[i])
-#     axs[i % 5, i // 5].plot()
-#     axs[i % 5, i // 5].set_xlabel(terms[i])
-# plt.tight_layout()
-# plt.show()
 ```
 
 ```{python}
-inputs = jnp.hstack((u(sol.ts)[:, None], sol.ys))
+print(f"Term    :  Post Mean :  Relative Variance")
+for t, v, s in zip(
+    terms,
+    infer.posterior.w * st / sx,
+    infer.posterior.V.diagonal()
+        * (st / sx) ** 2
+        * infer.posterior.b
+        / infer.posterior.a,
+):
+    print(f"{t:<8}: {v: .4e}, {np.sqrt(s) / np.abs(v): .4e}")
 
-plt.figure()
-plt.plot(dictionary/sx)
+```
+
+```{python}
+def plot_gaussian_1d(ax, mu, sig):
+    sx = np.sqrt(sig)
+    xspan = np.linspace(mu - 5 * sx, mu + 5 * sx, 200)
+    pdf = 1 / (sx * 2 * np.pi) * np.exp(-0.5 * ((xspan - mu) / sx) ** 2)
+    ax.plot(xspan, pdf, c="tab:blue")
+    ax.fill_between(xspan, np.zeros_like(pdf), pdf, alpha=0.2, color="tab:blue")
+
+
+fig = plt.figure()
+axs = fig.subplots(5, 3)
+for i in np.arange(15).reshape(3, 5).T.ravel():
+    s = np.sqrt(infer.posterior.V.diagonal()[i])
+    plot_gaussian_1d(
+        axs[i % 5, i // 5],
+        infer.posterior.w[i] * st / sx[i],
+        infer.posterior.V.diagonal()[i]
+        * (st / sx[i]) ** 2
+        * infer.posterior.b
+        / infer.posterior.a,
+    )
+    axs[i % 5, i // 5].set_xlabel(terms[i])
+plt.tight_layout()
 plt.show()
 ```
- -->
+
+
+## BINDy...
+
+- So far we have taken a very similar approach in all the methods
+- We have assumed that terms with small values must be unimportant
+- This might actually be a weakness as small terms can greatly affect a dynamic system 
+- Consider something which is marginally stable --- removing a small amount of damping could be catastrophic
+- How could you decouple these things? See [BINDy](https://royalsocietypublishing.org/rspa/article/481/2319/20240620/234350/BINDy-Bayesian-identification-of-nonlinear)
+
+# Conclusion
+
+- We have looked at a range of "dictionary learners" 
+- All of these have effectively ended at sparse regression of the equation
+$$
+\dot{y} = f(y, u)
+$$
+- We noted that the major challenges are:
+    - Getting observations of all the states
+    - Building a suitable dictionary
+    - How to effectively set the level of "importance"
