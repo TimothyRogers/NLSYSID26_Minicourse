@@ -281,7 +281,7 @@ Max Champneys, Tim Rogers
 <h2>The NARX formulation</h2>
 <p>We can generalise the relationship above for an arbitrary function of lagged input and outputs,</p>
 <p><span class="math display">\[\hat{y}_{t} = \Phi(y_{t-1}, \ldots, y_{t-n_y}, u_t, \ldots, u_{t-n_u+1})\]</span></p>
-<p>The function <span class="math inline">\(\Phi\)</span> acts on all rows of the Hankel matrix and does not depend on time.</p>
+<p>The function <span class="math inline">\(\Phi\)</span> does not depend on time.</p>
 <p>Thus, we have transformed dynamical system ID into simple <strong>static regression</strong>.</p>
 </section>
 <section id="section-3" class="slide level2 center">
@@ -1101,7 +1101,7 @@ Max Champneys, Tim Rogers
 <p>GPs offer flexible kernel regression and quantification of uncertainty with few hyperparameters.</p>
 <p>The nonlinearity is therefore a probabilistic quantity given by,</p>
 <p><span class="math display">\[\Phi(H) \sim \mathcal{GP}\left(m(H),\, k(H, H')\right)\]</span></p>
-<p>with <span class="math inline">\(\mathbf{y} = \phi(H)\)</span> as before.</p>
+<p>with <span class="math inline">\(\mathbf{y} = \Phi(H)\)</span> as before.</p>
 </section>
 <section id="section-49" class="slide level2 center">
 <h2></h2>
@@ -1736,8 +1736,8 @@ These gradients are used by an optimiser (e.g. Adam or SGD) to update $\theta$ 
 </section>
 <section id="section-79" class="slide level2 center">
 <h2></h2>
-<p>On the <strong>linear data</strong>, both OSA and MPO performance are excellent: a small MLP has enough capacity to learn a linear map, and because it sees all training data in one pass, errors do not accumulate badly in MPO (although the performance is still not great).</p>
-<p>On the <strong>Duffing oscillator</strong>, OSA performance is strong - the network has seen the full attractor during training so it can interpolate well one step at a time. MPO is the harder test: without the true history to anchor each step, small errors feed back through the lag terms.</p>
+<p>On the <strong>linear data</strong>, OSA performance is good, but MPO performance shows we are not doing as well as we would like. Probably for a lack of training data.</p>
+<p>On the <strong>Duffing oscillator</strong>, OSA performance is good. MPO is the harder test, without the true history to anchor each step, small errors feed back through the lag terms.</p>
 </section></section>
 <section>
 <section id="tutorial-2" class="title-slide slide level1 center">
@@ -1777,7 +1777,7 @@ These gradients are used by an optimiser (e.g. Adam or SGD) to update $\theta$ 
 </section>
 <section id="section-81" class="slide level2 center">
 <h2></h2>
-<p>In this session we built up a complete picture of nonlinear autoregressive (NARX) models, from simple linear methods to Advanced nonlinear regressors:</p>
+<p>In this session we built up a picture of nonlinear autoregressive (NARX) models, from simple linear methods to Advanced nonlinear regressors:</p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 16%">
