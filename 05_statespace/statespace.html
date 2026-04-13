@@ -231,6 +231,28 @@ S &amp;= CP^+C^\text{T} + R
 <li>Particle Filter</li>
 </ol>
 </section>
+<section id="extended-kalman-filter" class="slide level2">
+<h2>Extended Kalman Filter</h2>
+<p>We have that <span class="math inline">\(x_{t+1} = f(x_t, u_t)\)</span> and <span class="math inline">\(y_t = h(x_t, u_t)\)</span>.</p>
+<p><span class="math display">\[
+\begin{aligned}
+    x_{t+1}|x_t, u_t &amp;\sim \mathcal{N}(m^+, P^+)\\
+    m^+ &amp;= f(m_t, u_t)\\
+    P^+ &amp;= F_tP_tF_t^\text{T} + Q
+\end{aligned}
+\]</span></p>
+<p>Update step from conditioning on the joint model:</p>
+<p><span class="math display">\[
+\begin{aligned}
+x_t | y_t, u_t &amp;\sim \mathcal{N}(m, P)\\
+m &amp;= m^+ + Kv_t\\
+P &amp;= \left(\mathbb{I} - KC\right)P^+\\
+K &amp;= P^+C^\text{T}S^{-1}\\
+v_t &amp;= y_t - h(m^+, u_t)\\
+S &amp;= H_tP^+H_t^\text{T} + R
+\end{aligned}
+\]</span></p>
+</section>
 <section id="particle-filter" class="slide level2 scrollable">
 <h2>Particle Filter</h2>
 <p>When our systems are more nonlinear we need a different approach.</p>
@@ -261,21 +283,120 @@ S &amp;= CP^+C^\text{T} + R
 </div>
 </div>
 </section>
-<section id="how-to-learn-parameters" class="slide level2">
+<section id="how-to-learn-parameters" class="slide level2 scrollable">
 <h2>How to Learn Parameters</h2>
-<p>Optimise whole SSM - energy function</p>
-<p>State-Augmentation Approach</p>
-<p>Something Bayesian</p>
+<p>Our state-space models will typically have some parameters (maybe physical) which we need to learn.</p>
+<p>We have a few options:</p>
+<ol type="1">
+<li>Optimise whole SSM - marginal likelihood / energy function</li>
+<li>State-Augmentation Approach</li>
+<li>Something Bayesian?</li>
+</ol>
+</section>
+<section id="optimising-the-ssm" class="slide level2">
+<h2>Optimising the SSM</h2>
+<ul>
+<li>So far we have taken the probabilistic view on these SSMs</li>
+<li>This gives a perspective on learning the parameters</li>
+</ul>
+<p><span class="math display">\[
+\begin{aligned}
+p(y_{1:T}|\theta) &amp;= \prod_{t=1}^T \int p(y_t | y_{t-1}, \theta)\\
+p(y_{t} | y_{t-1}, \theta) &amp;= \int p(y_t|x_t, \theta)p(x_t| y_{1:t-1}, \theta)\text{d}x_{t}
+\end{aligned}
+\]</span></p>
+<ul>
+<li>Then we want to apply Bayes rule (ideally)</li>
+</ul>
+<p><span class="math display">\[
+p(\theta | y_{1:T}) = \frac{p(y_{1:T}|\theta)p(\theta)}{p(y_{1:T})}
+\]</span></p>
+</section>
+<section id="the-energy-function" class="slide level2">
+<h2>The Energy Function</h2>
+<p>Since we can’t solve the Bayesian inference problem, instead we can find the <em>maximum a posteriori</em> estimate by minimising</p>
+<p><span class="math display">\[
+\varphi(\theta) = -\log p(y_{1:T}|\theta) - \log p(\theta)
+\]</span></p>
+<p>In the KF we can compute this recursively by summing the negative log-likelihoods of</p>
+<p><span class="math display">\[
+p(y_t | x_{t-1}) = \mathcal{N}(Cm_t^+ + Du_t, CP^+C^\text{T} + R)
+\]</span></p>
+<p>In the EKF we can do something similar as an approximation</p>
+<p><span class="math display">\[
+p(y_t | x_{t-1}) = \mathcal{N}(h(m^+,u_t), HP^+H^\text{T} + R)
+\]</span></p>
+<p>In the PF, it’s a bit more tricky but we get,</p>
+<p><span class="math display">\[
+p(y_{1:T}|\theta) \approx \prod_{t=1}^T \left(\frac{1}{M} \sum_{i=1}^M\tilde{w}^{(i)}_t\right)
+\]</span></p>
+</section>
+<section id="state-augmentation" class="slide level2">
+<h2>State Augmentation</h2>
+<p>The problem with the optimisation approach is that we need to run the filter (many) multiple times.</p>
+<p>As an alternative we can just add the parameters as extra states with their own dynamics.</p>
+<p><span class="math display">\[
+\begin{bmatrix}x_{t+1}\\\theta_{t+1}\end{bmatrix} = \begin{bmatrix} f_x(x_{t}, u_t, \theta_t) \\ f_\theta(\theta_t)\end{bmatrix}
+\]</span></p>
+<p>Even for linear SSMs this process will make the problem nonlinear.</p>
+<div class="columns">
+<div class="column">
+<p><strong>Pros</strong>:</p>
+<ul>
+<li>Computationally efficient</li>
+<li>Pretty simple to implement</li>
+</ul>
+</div><div class="column">
+<p><strong>Cons</strong>:</p>
+<ul>
+<li>What model to choose for <span class="math inline">\(f_\theta(\theta_t)\)</span></li>
+<li>May introduce or complicate nonlinearity</li>
+<li>Does <span class="math inline">\(\theta\)</span> really change in time?</li>
+<li>What does uncertainty mean?</li>
+</ul>
+</div></div>
+</section>
+<section id="possible-bayesian-approaches" class="slide level2">
+<h2>Possible Bayesian Approaches</h2>
+<ul>
+<li><p>As is probably no surprise a closed-form Bayesian solution is not available.</p></li>
+<li><h4 id="possibilities">Possibilities:</h4>
+<ul>
+<li>MCMC</li>
+<li>SMC</li>
+<li>Variational inference</li>
+</ul></li>
+</ul>
+<div class="fragment">
+<ul>
+<li>…but very rare to see these</li>
+<li>Even VI has a pretty huge computational cost.</li>
+<li>Is it worth it?</li>
+</ul>
+</div>
+</section>
+<section>
+<section id="possible-state-space-models" class="title-slide slide level1 center">
+<h1>Possible State Space Models</h1>
+
 </section>
 <section id="partial-model" class="slide level2">
 <h2>Partial Model</h2>
 <p>PNLSS</p>
 </section>
-<section id="black-box" class="slide level2">
-<h2>Black Box</h2>
-<p>RNNs GPSSM Neural ODE</p>
-
+<section id="black-boxes" class="slide level2">
+<h2>Black Boxes</h2>
 </section>
+<section id="a-quick-aside-on-rnns" class="slide level2">
+<h2>A Quick Aside on RNNs</h2>
+</section>
+<section id="gpssm" class="slide level2">
+<h2>GPSSM</h2>
+</section>
+<section id="neural-ode" class="slide level2">
+<h2>Neural ODE</h2>
+
+</section></section>
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <p><img src="drg-logo.png" class="slide-logo"></p>
