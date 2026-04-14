@@ -1,0 +1,56 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usetikzlibrary{arrows.meta, positioning, calc}
+
+\begin{document}
+\begin{tikzpicture}[
+    node distance=1.5cm,
+    layer/.style={rectangle, draw, fill=blue!10, minimum width=1.5cm, minimum height=0.8cm, thick},
+    arrow/.style={-Stealth, thick}
+]
+
+% Nodes
+\node (input) at (-5,0) {$x_t$};
+\node[layer] (hidden) [above=of input] {$h_t$};
+\node (output) [above=of hidden] {$y_t$};
+
+% Connections
+\draw[arrow] (input) -- (hidden);
+\draw[arrow] (hidden) -- (output);ı
+
+% Recurrent loop
+\draw[arrow] (hidden.east) .. controls +(0.8,0.5) and +(0.8,-0.5) .. (hidden.east) 
+    node[midway, right] {$W_h$};
+
+
+% Time step t-1
+\node (x_prev) {$x_{t-1}$};
+\node[layer] (h_prev) [above=of x_prev] {$h_{t-1}$};
+\node (y_prev) [above=of h_prev] {$y_{t-1}$};
+
+% Time step t
+\node (x_t) [right=of x_prev] {$x_t$};
+\node[layer] (h_t) [above=of x_t] {$h_t$};
+\node (y_t) [above=of h_t] {$y_t$};
+
+% Time step t+1
+\node (x_next) [right=of x_t] {$x_{t+1}$};
+\node[layer] (h_next) [above=of x_next] {$h_{t+1}$};
+\node (y_next) [above=of h_next] {$y_{t+1}$};
+
+% Vertical Connections
+\draw[arrow] (x_prev) -- (h_prev); \draw[arrow] (h_prev) -- (y_prev);
+\draw[arrow] (x_t) -- (h_t);       \draw[arrow] (h_t) -- (y_t);
+\draw[arrow] (x_next) -- (h_next); \draw[arrow] (h_next) -- (y_next);
+
+% Horizontal Connections (Recurrence)
+\draw[arrow] (h_prev) -- (h_t) node[midway, above] {$W_h$};
+\draw[arrow] (h_t) -- (h_next) node[midway, above] {$W_h$};
+
+% Ellipses for continuity
+\node[left=0.5cm of h_prev] (dots_left) {$\dots$};
+\draw[arrow] (dots_left) -- (h_prev);
+\node[right=0.5cm of h_next] (dots_right) {$\dots$};
+\draw[arrow] (h_next) -- (dots_right);
+
+\end{tikzpicture}
+\end{document}
