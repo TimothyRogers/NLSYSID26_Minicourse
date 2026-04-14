@@ -610,7 +610,7 @@ Q &amp;= \int_{0}^\Delta \exp_m\left\{(\Delta-\tau F\right\}LqL^\text{T}\exp_m\l
 A &amp; QA^{-\text{T}} \\ 0 &amp; A^{-1}
 \end{bmatrix} = \exp_m\left(\Delta\begin{bmatrix} F &amp; LqL^\text{T}\\ 0 &amp; -F^\text{T}\end{bmatrix}\right)
 \]</span></p>
-<div id="06f0cb00" class="cell" data-execution_count="4">
+<div id="417f58a9" class="cell" data-execution_count="4">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href=""></a><span class="kw">def</span> van_loan(</span>
@@ -628,7 +628,7 @@ A &amp; QA^{-\text{T}} \\ 0 &amp; A^{-1}
 </section>
 <section id="samples-from-the-prior" class="slide level2">
 <h2>Samples from the Prior</h2>
-<div id="8e17aab5" class="cell" data-execution_count="5">
+<div id="732a7018" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href=""></a><span class="kw">class</span> GaussianState(NamedTuple):</span>
@@ -670,7 +670,7 @@ A &amp; QA^{-\text{T}} \\ 0 &amp; A^{-1}
 <span id="cb2-37"><a href=""></a>_, xsamples <span class="op">=</span> scan(_step, (prng, x0.sample(prng0, <span class="dv">10</span>)), xs<span class="op">=</span><span class="va">None</span>, length<span class="op">=</span><span class="dv">500</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div id="22447ef4" class="cell" data-execution_count="6">
+<div id="0f6a7444" class="cell" data-execution_count="6">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -682,7 +682,7 @@ A &amp; QA^{-\text{T}} \\ 0 &amp; A^{-1}
 </section>
 <section id="checking-it-works" class="slide level2">
 <h2>Checking It Works</h2>
-<div id="849c1df0" class="cell" data-execution_count="7">
+<div id="3a92ee56" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -691,7 +691,7 @@ A &amp; QA^{-\text{T}} \\ 0 &amp; A^{-1}
 </div>
 </div>
 </div>
-<div id="cd52959a" class="cell" data-execution_count="9">
+<div id="07d47cb0" class="cell" data-execution_count="9">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href=""></a><span class="kw">class</span> KalmanInitial(NamedTuple):</span>
@@ -787,7 +787,7 @@ A &amp; QA^{-\text{T}} \\ 0 &amp; A^{-1}
 </section>
 <section id="observed-data" class="slide level2">
 <h2>Observed Data</h2>
-<div id="567ea79c" class="cell" data-execution_count="11">
+<div id="5adae9d8" class="cell" data-execution_count="11">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -799,7 +799,7 @@ A &amp; QA^{-\text{T}} \\ 0 &amp; A^{-1}
 </section>
 <section id="filter" class="slide level2">
 <h2>Filter</h2>
-<div id="f19767a9" class="cell" data-execution_count="12">
+<div id="864c8b0d" class="cell" data-execution_count="12">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -811,7 +811,7 @@ A &amp; QA^{-\text{T}} \\ 0 &amp; A^{-1}
 </section>
 <section id="smoother" class="slide level2">
 <h2>Smoother</h2>
-<div id="245e4d72" class="cell" data-execution_count="13">
+<div id="45652242" class="cell" data-execution_count="13">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>

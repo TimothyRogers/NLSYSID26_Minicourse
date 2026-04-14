@@ -1,0 +1,961 @@
+---
+title: "State Space Methods"
+author: "Tim Rogers"
+format:
+    ipynb:
+        self-contained-math: true
+        html-math-method: mathjax
+---
+
+## Why State Space?
+
+![](imgs/SSM.png){width=80%, fig-align="center"}
+
+## A General SSM
+
+We get a richer model which separates *transition* and *observation*.
+$$
+\begin{aligned}
+    x_{t+1} &\sim f_\theta(x_t, u_t)\\
+    y_{t} &\sim g_\theta(x_t, u_t)\\
+\end{aligned}
+$$
+
+In a Bayesian world these $f(\cdot)$ and $g(\cdot)$ are distributions which also encode the process and measurement noise.
+
+**Problem**: We now also have unknown *states* $\mathbf{x}_{0:T}$ which we must also learn.
+
+We will consider the filtering task
+$$
+p(x_t | y_{1:t})
+$$
+and smoothing
+$$
+p(x_t | y_{1:T})
+$$
+
+## Tasks Using SSMs
+
+![](imgs/grey_slide.png){width=80%, fig-align="center"}
+
+### Challenges
+
+1. Unknown states
+2. Unknown states and parameters
+3. Unknown states, parameters and partial model
+4. Unknown states and model
+
+## The Linear Case
+
+The linear filtering/smoothing case is solveable in closed form using the famous Kalman Filter
+
+$$
+\begin{aligned}
+x_{t+1} &= Ax_t + Bu_t + v_t, \quad &v_t\sim\mathcal{N}(0,Q)\\
+y_{t} &= Cx_t + Du_t + w_t, \quad &w_t\sim\mathcal{N}(0,R)\\
+\end{aligned}
+$$
+
+We progress in two steps:
+
+1. Prediction - move $x_t$ forward in time
+2. Update - adjust $x_t$ to match $y_t$
+
+This will be the basis of nonlinear filtering as well so worth understanding.
+
+## The Kalman Filter
+
+Prediction step from affine transformation on a Gaussian:
+
+$$
+\begin{aligned}
+    x_{t+1}|x_t, u_t &\sim \mathcal{N}(m^+, P^+)\\
+    m^+ &= Am_t + Bu_t\\
+    P^+ &= AP_tA^\text{T} + Q 
+\end{aligned}
+$$
+
+Update step from conditioning on the joint model:
+
+$$
+\begin{aligned}
+x_t | y_t, u_t &\sim \mathcal{N}(m, P)\\
+m &= m^+ + Kv_t\\
+P &= \left(\mathbb{I} - KC\right)P^+\\
+K &= P^+C^\text{T}S^{-1}\\
+v_t &= y_t - (Cm^+ + Du_t)\\
+S &= CP^+C^\text{T} + R
+\end{aligned}
+$$
+
+
+![](imgs/Figure%2078.png){width=90%, fig-align="center"}
+
+![](imgs/Figure%2078_zoom.png){width=90%, fig-align="center"}
+
+
+## Nonlinear Case
+
+```{python}
+import numpy as np
+from jax import numpy as jnp
+from jax.random import key, split, PRNGKey, uniform
+from itertools import chain, combinations_with_replacement
+from matplotlib import pyplot as plt
+from typing import NamedTuple, Callable, Tuple, AnyStr
+import diffrax
+
+
+def multisine(
+    prng: PRNGKey,
+    f0: float,
+    fmax: float,
+    nf: int,
+) -> Callable:
+    """Generate Multisine
+
+    Factory for consistent multisine generation which provides a deterministic
+    closure with fixed random phases and frequency spacings.
+
+    Args:
+        prng (PRNGKey): prng key
+        f0 (float): start frequency
+        fmax (float): end frequency
+        nf (int): number of frequencies
+
+    Returns:
+        Callable: multisine callable t (T, 1) or (T, ) -> y (T, )
+    """
+
+    _, prng = split(prng)
+    phi = 2 * jnp.pi * uniform(prng, (1, nf))  # (1, nf)
+    freqs = jnp.linspace(f0, fmax, nf)[None]  # (1, nf)
+
+    def _multisine(t: jnp.ndarray) -> jnp.ndarray:
+        return jnp.sin(jnp.atleast_2d(t.squeeze()).T * freqs + phi).sum(1) / nf
+
+    return _multisine
+
+
+class Duffing(NamedTuple):
+    m: float
+    c: float
+    k: float
+    k3: float
+
+
+def sim_duffing(
+    t: jnp.ndarray,
+    props: Duffing,
+    u: Callable,
+    y0: jnp.ndarray = jnp.array([0.0, 0.0]),
+    dt0=1e-4,
+):
+
+    def ode_field(t, y, args):
+        dy = jnp.array(
+            [
+                y[1],
+                (
+                    u(t).squeeze()
+                    - y[0] * props.k
+                    - y[1] * props.c
+                    - y[0] ** 3 * props.k3
+                )
+                / props.m,
+            ]
+        )
+        return dy
+
+    tend = t[-1]
+    term = diffrax.ODETerm(ode_field)
+    solver = diffrax.Dopri5()
+    saveat = diffrax.SaveAt(ts=t)
+    sol = diffrax.diffeqsolve(
+        term,
+        solver,
+        dt0=dt0,
+        t0=0.0,
+        t1=tend,
+        y0=y0,
+        saveat=saveat,
+        max_steps=int(1e6),
+    )
+
+    return sol
+
+# Duffing system
+props = Duffing(1.0, 20.0, 1e4, 1e9)  # N.B. 0 cubic stiffness = linear
+prng = key(0)
+u = lambda tt: 100 * multisine(prng, 60, 200, 50)(tt)
+# u = lambda tt: jnp.sin(80*tt)
+t = jnp.linspace(0, 4, 8001)
+sol = sim_duffing(t, props, u)
+yddot = (
+    u(sol.ts)
+    - props.k * sol.ys[:, 0]
+    - props.c * sol.ys[:, 1]
+    - props.k3 * sol.ys[:, 0] ** 3
+) / props.m
+```
+
+In the nonlinear case we don't have a closed form to compute the filtering or smoothing distribution so need to rely on some approximations.
+
+Three of the most popular families are:
+
+1. Extended Kalman Filter
+2. [Unscented Kalman Filter]{.fragment .highlight-red}
+3. Particle Filter
+
+
+## Extended Kalman Filter
+
+We have that $x_{t+1} = f(x_t, u_t)$ and $y_t = h(x_t, u_t)$.
+
+$$
+\begin{aligned}
+    x_{t+1}|x_t, u_t &\sim \mathcal{N}(m^+, P^+)\\
+    m^+ &= f(m_t, u_t)\\
+    P^+ &= F_tP_tF_t^\text{T} + Q 
+\end{aligned}
+$$
+
+Update step from conditioning on the joint model:
+
+$$
+\begin{aligned}
+x_t | y_t, u_t &\sim \mathcal{N}(m, P)\\
+m &= m^+ + Kv_t\\
+P &= \left(\mathbb{I} - KC\right)P^+\\
+K &= P^+C^\text{T}S^{-1}\\
+v_t &= y_t - h(m^+, u_t)\\
+S &= H_tP^+H_t^\text{T} + R
+\end{aligned}
+$$
+
+
+## Particle Filter
+
+When our systems are more nonlinear we need a different approach. 
+
+
+We want to approximate $p(x_t|x_{t-1}, y_t)$ as a (weighted) set of point masses by doing *sequential importance-sampling resampling*.
+
+At each step:
+
+1. Propose a set of particles from $q(x_t | x_{t-1})$ --- commonly $p(x_{t}|x_{t-1})$
+2. Calculate the weights of those particles:
+$$
+\tilde{w}_{t}^{(i)} = w_{t-1}^{(i)}\frac{p(y_t|x_t)p(x_t|x_{t-1})}{q(x_t|x_{t-1})}
+$$ 
+3. Normalise the weights 
+4. (Optional) resample according to weights
+
+
+![](imgs/propagation.png){width=80%, fig-align="center"}
+
+
+![](imgs/resampling.png){width=80%, fig-align="center"}
+
+
+## How to Learn Parameters
+
+Our state-space models will typically have some parameters (maybe physical) which we need to learn.
+
+We have a few options:
+
+1. Optimise whole SSM - marginal likelihood / energy function
+2. State-Augmentation Approach
+3. Something Bayesian?
+
+## Optimising the SSM
+
+- So far we have taken the probabilistic view on these SSMs
+- This gives a perspective on learning the parameters
+
+$$
+\begin{aligned}
+p(y_{1:T}|\theta) &= \prod_{t=1}^T \int p(y_t | y_{t-1}, \theta)\\
+p(y_{t} | y_{t-1}, \theta) &= \int p(y_t|x_t, \theta)p(x_t| y_{1:t-1}, \theta)\text{d}x_{t}
+\end{aligned}
+$$
+
+- Then we want to apply Bayes rule (ideally)
+
+$$
+p(\theta | y_{1:T}) = \frac{p(y_{1:T}|\theta)p(\theta)}{p(y_{1:T})}
+$$
+
+
+## The Energy Function
+
+Since we can't solve the Bayesian inference problem, instead we can find the *maximum a posteriori* estimate by minimising
+
+$$
+\varphi(\theta) = -\log p(y_{1:T}|\theta) - \log p(\theta)
+$$
+
+In the KF we can compute this recursively by summing the negative log-likelihoods of 
+
+$$
+p(y_t | x_{t-1}) = \mathcal{N}(Cm_t^+ + Du_t, CP^+C^\text{T} + R)
+$$
+
+In the EKF we can do something similar as an approximation
+
+$$
+p(y_t | x_{t-1}) = \mathcal{N}(h(m^+,u_t), HP^+H^\text{T} + R)
+$$
+
+In the PF, it's a bit more tricky but we get,
+
+$$
+p(y_{1:T}|\theta) \approx \prod_{t=1}^T \left(\frac{1}{M} \sum_{i=1}^M\tilde{w}^{(i)}_t\right)
+$$
+
+## State Augmentation
+
+The problem with the optimisation approach is that we need to run the filter (many) multiple times.
+
+As an alternative we can just add the parameters as extra states with their own dynamics.
+
+$$
+\begin{bmatrix}x_{t+1}\\\theta_{t+1}\end{bmatrix} = \begin{bmatrix} f_x(x_{t}, u_t, \theta_t) \\ f_\theta(\theta_t)\end{bmatrix}
+$$
+
+Even for linear SSMs this process will make the problem nonlinear.
+
+::::{.columns}
+
+::: {.column}
+**Pros**:
+
+- Computationally efficient
+- Pretty simple to implement
+
+:::
+
+::: {.column}
+**Cons**:
+
+- What model to choose for $f_\theta(\theta_t)$
+- May introduce or complicate nonlinearity
+- Does $\theta$ really change in time?
+- What does uncertainty mean?
+
+:::
+
+::::
+
+## Possible Bayesian Approaches
+
+- As is probably no surprise a closed-form Bayesian solution is not available.
+
+- #### Possibilities:
+
+    - MCMC
+    - SMC
+    - Variational inference
+
+
+- ...but very rare to see these
+- Even VI has a pretty huge computational cost.
+- Is it worth it?
+
+
+# Possible State Space Models
+
+## A Quick Aside on RNNs
+
+- The recurrent neural network structure actually defines a state-space type model.
+- In the simple case we will have 
+
+![](imgs/rnn.png)
+
+## White Box Models
+
+- We can of course write down the state-space model from our knowledge of the physics.
+- There is one tricky part if we think about the transition probability
+
+$$
+f(x_t | x_{t-1}, u_{t-1}) 
+$$
+
+- Then we can apply whatever approach for parameter learning we think is reasonable
+
+
+## Partial Model
+
+- We often don't know the physical model exactly but might have some sort of partial model
+- A good example of this might be something like PNLSS where we have some knowledge about an underlying linear system
+
+$$
+\begin{aligned}
+x_{t+1} &= Ax_t + Bu_t + f(x_t, u_t)\\
+y_t &= Cx_t + Du_t + g(x_t, u_t)
+\end{aligned}
+$$
+
+![](imgs/5dof_nlsys.png){width="80%" fig-align="center"}
+
+
+## Black Boxes
+
+- There is no reason I need to use physical knowledge to build up the linear part
+- Instead we can use some *best linear approximation*
+- Then we can move to add in the nonlinear parts.
+- Perhaps the "simplest" option is to make the transition and observation models be polynomial in the mean and with additive Gaussian noise.
+
+$$
+\begin{aligned}
+f(x_t | x_{t-1}, u_{t-1})  &= \mathcal{N}(\phi_f(x_{t-1}, u_{t-1}), Q)\\
+g(y_t | x_t, u_t) &= \mathcal{N}(\phi_g(x_t, u_t), R)
+\end{aligned}
+$$
+
+## GPSSM
+
+- Repeatedly we have seen how when there is a nice polynomial regression Tim/Max love to replace it with a GP
+- Here is no exception, it is possible to think
+
+$$
+\begin{aligned}
+f(x_t | x_{t-1}, u_{t-1})  &= \mathcal{GP}(\cdot)\\
+g(y_t | x_t, u_t) &= \mathcal{GP}(\cdot)
+\end{aligned}
+$$
+
+- However we have a couple of challenges
+    1. These GPs will likely be multi-output
+    2. We can't see $x_t$ so how do we learn a GP
+- I recommend reading the thesis of [Roger Frigola](https://mlg.eng.cam.ac.uk/pub/pdf/Fri15.pdf)
+- Note, severe non-identifiability if you choose $f(\cdot)$ and $g(\cdot)$ to be both GPs 
+
+
+## Neural ODE
+
+- In exactly the same way we can say our dynamics is governed by a neural network, see [Chen 2018](https://proceedings.neurips.cc/paper_files/paper/2018/file/69386f6bb1dfed68692a24c8686939b9-Paper.pdf). 
+- This is not in our probabilistic framework as everything is just a neural network
+- The model consists of:
+    1. An encoder network 
+    2. A dynamics network embedded inside an ODE solver
+
+# A Couple of Nice Tricks
+
+## Gaussian Processes Are SSMs
+
+- We can rewrite some GPs as SSMs, I'll use this later.
+- For certain covariance functions we can express the GP as a 
+
+```{python}
+from typing import Tuple, NamedTuple
+
+from jax import numpy as jnp
+from jax.scipy.linalg import expm
+
+from jax.lax import scan
+
+from jax.random import key, split, normal
+
+from jax import config
+
+from matplotlib import pyplot as plt
+
+# N.B. sharp bit one, by default only single precision in JAX
+config.update("jax_enable_x64", True)
+```
+
+The key reference will be Jouni Hartikainen and Simo Sarrka ([paper](https://users.aalto.fi/~ssarkka/pub/gp-ts-kfrts.pdf)).
+
+In essence we will follow a few key steps in the derivation:
+
+1. Choose your GP kernel, $k(x,x')$
+2. Take a Fourier transform to get spectral density $S(\omega) = \mathcal{F}{k(x,x')}$
+3. Rearrage as rational function in $\boldsymbol{i}\omega$ - equivalent transfer function
+4. Write the transfer function as a stochastic differential equation
+
+
+## Example with Matérn Kernel
+
+Now we won't actually derive this model because of time but will take the Matern 3/2 kernel as an example.
+
+$$
+k(x,x') = \sigma_f^2 \left(1+\frac{\sqrt{3}r}{\ell}\right)\exp\left\{-\frac{\sqrt{3}r}{\ell}\right\}
+$$
+
+where $r=\sqrt{(x-x')^2}$. It has a spectral density
+
+$$
+S(\omega) = \sigma_f^2 \frac{9\sqrt{\pi}}{\ell^3}\left(\frac{3}{\ell^2} + 4\pi^2\omega^2\right)^{-2}\propto\frac{1}{(\lambda - \boldsymbol{i}\omega)^2}
+$$
+
+
+## Matérn as an SDE
+Then finally we will get, 
+
+$$
+d\mathbf{x} = \underbrace{\begin{bmatrix}0 & 1 \\ -\lambda^2 & -2\lambda\end{bmatrix}}_F\mathbf{x}\;dt + \underbrace{\begin{bmatrix} 0 \\ 1 \end{bmatrix}}_L \;d\beta
+$$
+
+Where $\lambda = \frac{\sqrt{3}}{\ell}$ and $d\beta$ is a white noise process with spectral density
+
+$$
+q = 4\lambda^3\sigma_f^2
+$$
+
+For later it will also be interesting what happens as $t\to \infty$ which will give zero mean and a covariance of 
+
+$$
+P_\infty = \begin{bmatrix}\sigma_f^2 & 0 \\ 0 & \lambda^2\sigma_f^2\end{bmatrix}
+$$
+
+## Implementing Matérn as SSM
+
+```{python}
+def matern32_ssm(
+    sf2: float, ll: float
+) -> Tuple[jnp.ndarray, jnp.ndarray, float, jnp.ndarray]:
+    lam = jnp.sqrt(3) / ll
+    F = jnp.array([[0, 1], [-(lam**2), -2 * lam]])
+    L = jnp.array([[0, 1]]).T
+    q = 4 * lam**3 * sf2
+    P0 = jnp.diag(jnp.array([sf2, lam**2 * sf2]))
+
+    return F, L, q, P0  # Continuous time
+```
+
+This gives us a Stochastic Differential Equation, but that's not much use really... 
+
+$$
+dx = F x dt + Ld\beta
+$$
+
+Since this is linear we can discretise exactly!!! No numerical error!
+
+We know that
+
+$$
+x_{t+1} \sim \mathcal{N}(A x_t, Q)
+$$
+
+The question is what are $A$ and $Q$.
+
+There is a kind of neat trick where we can split apart the SDE into an ODE for each of the mean and covariance
+
+$$
+\begin{align*}
+\frac{\partial m}{\partial t} &= \mathbb{E}\left[f(x,t)\right]\\
+\frac{\partial P}{\partial t} &= \mathbb{E}\left[f(x,t)-(x-m)^\text{T}\right] + \mathbb{E}\left[(x-m)f(x,t)^\text{T}\right] + \mathbb{E}\left[L(x,t) QL(x,t)^\text{T}\right]
+\end{align*}
+$$
+
+## Discretising the SDE
+
+$$
+\begin{align*}
+A &= \exp_m\left\{\Delta F\right\}\\
+Q &= \int_{0}^\Delta \exp_m\left\{(\Delta-\tau F\right\}LqL^\text{T}\exp_m\left\{(\Delta-\tau F\right\}^\text{T}d\tau
+\end{align*}
+$$
+
+Solving (in particular $Q$) is actually very unstable, remember it must stay positive definite so we will use a Van Loan trick.
+
+$$
+\begin{bmatrix}
+A & QA^{-\text{T}} \\ 0 & A^{-1}
+\end{bmatrix} = \exp_m\left(\Delta\begin{bmatrix} F & LqL^\text{T}\\ 0 & -F^\text{T}\end{bmatrix}\right)
+$$
+
+```{python}
+# | echo: true
+# | code-fold: show
+
+def van_loan(
+    F: jnp.ndarray, L: jnp.ndarray, q: float, dt: float
+) -> Tuple[jnp.ndarray, jnp.ndarray]:
+    D = F.shape[0]
+    phi = jnp.block([[F, q * L @ L.T], [jnp.zeros_like(F), -F.T]])
+    phi = expm(dt * phi)
+    A = phi[:D, :D]
+    Q = phi[:D, D:] @ A.T
+
+    return A, Q
+```
+
+## Samples from the Prior
+
+
+```{python}
+# | echo: true
+# | code-fold: true
+
+
+class GaussianState(NamedTuple):
+    m: jnp.ndarray
+    S: jnp.ndarray
+
+    @property
+    def d(self):
+        return self.m.shape[0]
+
+    def sample(self, prng, samps=1):
+        return self.m[:, None] + jnp.linalg.cholesky(self.S) @ normal(
+            prng, (self.d, samps)
+        )
+
+
+F, L, q, P0 = matern32_ssm(2.0, 1.5)
+A, Q = van_loan(F, L, q, 0.05)
+x0 = GaussianState(
+    jnp.zeros(
+        2,
+    ),
+    P0,
+)
+
+
+def _step(carry, xs):
+    prng, xsamps = carry
+
+    _, prng = split(prng)
+
+    xp = A @ xsamps + jnp.linalg.cholesky(Q) @ normal(prng, (2, 10))
+
+    return (prng, xp), xp
+
+
+prng = key(105)  # 0x69
+prng0, prng = split(prng)
+_, xsamples = scan(_step, (prng, x0.sample(prng0, 10)), xs=None, length=500)
+```
+
+
+```{python}
+# | fig-align: center
+plt.figure()
+plt.plot(xsamples[:, 0, :])
+```
+
+## Checking It Works
+
+```{python}
+# | fig-align: center
+ftrue = xsamples[:, 0, 0]
+_, prng = split(prng)
+noise = jnp.sqrt(1e-1)*normal(prng, ftrue.shape)
+y = ftrue + noise
+
+plt.figure()
+plt.plot(ftrue)
+plt.plot(jnp.arange(500), y, ".")
+
+```
+
+
+
+```{python}
+
+from jax import numpy as jnp
+from jax.lax import scan
+from jax.scipy.linalg import solve_triangular
+from jax.typing import ArrayLike
+from jax.random import key, PRNGKey, split, normal
+
+from typing import NamedTuple, Tuple
+
+```
+
+
+```{python}
+# | code-fold: true
+# | echo: true
+
+
+class KalmanInitial(NamedTuple):
+    x0: ArrayLike
+    P0: ArrayLike
+
+
+class KalmanAuto(NamedTuple):
+    A: ArrayLike
+    C: ArrayLike
+    Q: ArrayLike
+    R: ArrayLike
+
+    @property
+    def Dx(self):
+        return self.A.shape[0]
+
+    @property
+    def Dy(self):
+        return self.C.shape[0]
+
+    def _predict(self, x: ArrayLike, P: ArrayLike):
+        return self.A.dot(x), self.A.dot(P).dot(self.A.T) + self.Q
+
+    def _update(self, x: ArrayLike, P: ArrayLike, y: ArrayLike):
+        r = y - self.C.dot(x)
+        S = self.C.dot(P).dot(self.C.T) + self.R
+        K = jnp.linalg.solve(S, self.C.dot(P)).T
+        x = x + K.dot(r)
+        P = (jnp.identity(self.Dx) - K.dot(self.C)).dot(P)
+        return x, P
+
+    def simulate(self, init: KalmanInitial, T: int, k: PRNGKey):
+        LQ = jnp.linalg.cholesky(self.Q)
+        LR = jnp.linalg.cholesky(self.R)
+        _, k = split(k)
+        x0 = init.x0 + jnp.linalg.cholesky(init.P0).dot(normal(k, self.Dx))
+
+        def _sim_step(carry, ins):
+            x, k = carry
+            _, k = split(k)
+            x = self.A.dot(x) + LQ.dot(normal(k, (self.Dx,)))
+            y = self.C.dot(x) + LR.dot(normal(k, (self.Dy)))
+            return (x, k), (x, y)
+
+        _, k = split(k)
+        _, (x, y) = scan(_sim_step, (x0, k), None, T)
+
+        return (x, y), x0
+
+    def filter(self, init: KalmanInitial, y: ArrayLike):
+        def _step(carry, xs):
+            y = xs
+            preds = self._predict(*carry)
+            states = self._update(*preds, y)
+            return states, states
+
+        _, states = scan(_step, (init[0], init[1]), y)
+        return states
+
+    def smooth(self, x0: KalmanInitial, filtered: Tuple[ArrayLike, ArrayLike]):
+        final = filtered[0][-1], filtered[1][-1]
+        filtered = (
+            jnp.vstack((x0[0], filtered[0][:-1])),
+            jnp.vstack((x0[1][None], filtered[1][:-1])),
+        )
+
+        def _step(carry, xs):
+            xx, PP = carry  # smoothed mean and cov at k+1
+            xf, Pf = xs  # Filter mean and cov at k
+            xp, Pp = self._predict(xf, Pf)  # Pred meand and cov at k+1
+
+            G = jnp.linalg.solve(Pp, self.A.dot(Pf)).T
+            ms = xf + G.dot(xx - xp)
+            Ps = Pf + G.dot(PP - Pp).dot(G.T)
+
+            return (ms, Ps), (ms, Ps)
+
+        _, smoothed = scan(_step, final, filtered, reverse=True)
+
+        # BUT smoothed is t=0,..., T-1
+        # filter is t=1,..., T
+        # So let's do a little rejig
+
+        m0, P0 = smoothed[0][0], smoothed[1][0]
+        smoothed = (
+            jnp.vstack((smoothed[0][1:], final[0][None])),
+            jnp.vstack((smoothed[1][1:], final[1][None])),
+        )
+        return (m0, P0), smoothed
+```
+
+
+```{python}
+
+class KalmanDriven(NamedTuple):
+    A: ArrayLike
+    B: ArrayLike
+    C: ArrayLike
+    D: ArrayLike
+    Q: ArrayLike
+    R: ArrayLike
+
+    @property
+    def Dx(self):
+        return self.A.shape[0]
+
+    @property
+    def Dy(self):
+        return self.C.shape[0]
+
+    @property
+    def Du(self):
+        return self.B.shape[1]
+
+    def _predict(self, x: ArrayLike, P: ArrayLike, u: ArrayLike):
+        return self.A.dot(x) + self.B.dot(u), self.A.dot(P).dot(self.A.T) + self.Q
+
+    def _update(self, x: ArrayLike, P: ArrayLike, u: ArrayLike, y: ArrayLike):
+        r = y - self.C.dot(x) - self.D.dot(u)
+        S = self.C.dot(P).dot(self.C.T) + self.R
+        K = jnp.linalg.solve(S, self.C.dot(P)).T
+        x = x + K.dot(r)
+        P = (jnp.identity(self.Dx) - K.dot(self.C)).dot(P)
+        return x, P
+
+    def simulate(
+        self, init: KalmanInitial, T: int, k: PRNGKey, u: ArrayLike
+    ) -> Tuple[Tuple[ArrayLike, ArrayLike], ArrayLike]:
+        # N.B. u runs from t=0,...,T so T+1 long
+
+        LQ = jnp.linalg.cholesky(self.Q)
+        LR = jnp.linalg.cholesky(self.R)
+        _, k = split(k)
+        x0 = init.x0 + jnp.linalg.cholesky(init.P0).dot(normal(k, self.Dx))
+
+        def _sim_step(carry, ins):
+            x, k = carry
+            # Need input at t=k to predict x_k+1 then t=k+1 for y_k+1
+            u_k, u_kp = ins
+            _, k = split(k)
+            x = self.A.dot(x) + self.B.dot(u_k) + LQ.dot(normal(k, (self.Dx,)))
+            y = self.C.dot(x) + self.D.dot(u_kp) + LR.dot(normal(k, (self.Dy)))
+            return (x, k), (x, y)
+
+        _, k = split(k)
+        _, (x, y) = scan(_sim_step, (x0, k), (u[:-1], u[1:]), T)
+
+        return (x, y), x0
+
+    def filter(self, init: KalmanInitial, y: ArrayLike, u: ArrayLike):
+        def _step(carry, xs):
+            u_k, u_kp, y = xs
+            preds = self._predict(*carry, u_k)
+            states = self._update(*preds, u_kp, y)
+            return states, states
+
+        _, states = scan(_step, (init[0], init[1]), (u[:-1], u[1:], y))
+        return states
+
+    def smooth(
+        self, x0: KalmanInitial, filtered: Tuple[ArrayLike, ArrayLike], u: ArrayLike
+    ):
+        final = filtered[0][-1], filtered[1][-1]
+        filtered = (
+            jnp.vstack((x0[0], filtered[0][:-1])),
+            jnp.vstack((x0[1][None], filtered[1][:-1])),
+        )
+
+        def _step(carry, xs):
+            xx, PP = carry  # smoothed mean and cov at k+1
+            xf, Pf, uu = xs  # Filter mean and cov at k
+            xp, Pp = self._predict(xf, Pf, uu)  # Pred meand and cov at k+1
+
+            G = jnp.linalg.solve(Pp, self.A.dot(Pf)).T
+            ms = xf + G.dot(xx - xp)
+            Ps = Pf + G.dot(PP - Pp).dot(G.T)
+
+            return (ms, Ps), (ms, Ps)
+
+        _, smoothed = scan(_step, final, (*filtered, u[:-1]), reverse=True)
+
+        # BUT smoothed is t=0,..., T-1
+        # filter is t=1,..., T
+        # So let's do a little rejig
+
+        m0, P0 = smoothed[0][0], smoothed[1][0]
+        smoothed = (
+            jnp.vstack((smoothed[0][1:], final[0][None])),
+            jnp.vstack((smoothed[1][1:], final[1][None])),
+        )
+        return (m0, P0), smoothed
+
+```
+
+## Observed Data
+
+```{python}
+# | fig-align: center
+
+kf = KalmanAuto(A, jnp.array([[1, 0]]), Q, jnp.array([[1e-1]]))
+x0 = KalmanInitial(*x0)
+xsamps = kf.simulate(x0, 500, prng)
+
+plt.figure()
+plt.plot(xsamps[0][1], ".")
+plt.xlabel("t")
+plt.ylabel("y")
+plt.show()
+```
+
+## Filter 
+```{python}
+#| fig-align: center
+
+xf = kf.filter(x0, y)
+
+plt.figure()
+plt.plot(xf[0][:, 0])
+plt.fill_between(
+    jnp.arange(500),
+    xf[0][:, 0] - 3 * jnp.sqrt(xf[1][:, 0, 0]),
+    xf[0][:, 0] + 3 * jnp.sqrt(xf[1][:, 0, 0]),
+    edgecolor="none",
+    alpha=0.2,
+)
+plt.plot(ftrue)
+plt.xlabel("t")
+plt.ylabel("y")
+plt.show()
+```
+
+
+## Smoother
+```{python}
+# | fig-align: center
+
+xs = kf.smooth(x0, xf)
+
+plt.figure()
+plt.plot(xs[1][0][:, 0])
+plt.fill_between(
+    jnp.arange(500),
+    xs[1][0][:, 0] - 3 * jnp.sqrt(xs[1][1][:, 0, 0]),
+    xs[1][0][:, 0] + 3 * jnp.sqrt(xs[1][1][:, 0, 0]),
+    edgecolor="none",
+    alpha=0.2,
+)
+plt.plot(ftrue)
+plt.xlabel("t")
+plt.ylabel("y")
+plt.show()
+# plt.plot(y, ".")
+```
+$\renewcommand{\vec}[1]{\mathbf{#1}}$
+
+## Solving ODEs as SSMs
+
+- Remember one of the tricky things to do was to work out how to write down transition densities if we have just an ODE.
+- What if we could just use an SSM as the ODE solver?!? See [PN](https://www.probabilistic-numerics.org/research/ode/)
+- We know:
+$$
+\dot{\vec{y}} =  f(\vec{y}) \implies \dot{\vec{y}} - f(\vec{y}) = 0
+$$
+
+If I set $\vec{x} = \left[\vec{y}, \dot{\vec{y}}\right]$ and choose some dynamic model which I can integrate exactly then:
+
+$$
+\dot{\vec{x}}= A_c \vec{x} + L w(t)\rightarrow p(\vec{x}_{t+1}|\vec{x}_t) = \mathcal{N} \left(A\vec{x},Q\right)
+$$
+
+and at every time point of interest:
+
+$$
+p(\vec{z}_t|\vec{x}_t) = \mathcal{N}\left(\;0\; \vert\; \vec{x}_t^{(1)} - f\left(\vec{x}_t^{(0)}\right), R\right)
+$$
+
+
+
+## Does it work?
+
+![](imgs/training_posterior_TD.png){width="80%" fig-align="center"}
+
+## Conclusions
+
+- SSM is a very rich model class, this is great for us
+- We do need to give some thought to how we actually build up the model
+- You can pretty much pick and mix between the model construction and the learning methods
+- Some nice ways to think about machine learning models in this viewpoint
+- We can even start casting other problems as SSMs
